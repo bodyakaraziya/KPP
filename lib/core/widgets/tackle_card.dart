@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/auth/providers/auth_provider.dart';
 import '../models/tackle.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_snackbar.dart';
@@ -461,6 +463,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   }
                   final item = Tackle(
                     id: widget.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                    userId: context.read<AuthProvider>().user?.uid ?? '',
                     category: _selectedCategory,
                     name: name,
                     notes: _notesCtrl.text.trim(),

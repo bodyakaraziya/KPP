@@ -1,20 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_snackbar.dart';
+import '../../../core/repositories/storage_repository.dart';
 
 class PhotoPickerDialog extends StatefulWidget {
-  static const List<String> demoPhotos = [
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&h=600&q=80&crop=face',
-    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&h=600&q=80&crop=face',
-    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=600&h=600&q=80&crop=face',
-    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&h=600&q=80&crop=face',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&h=600&q=80&crop=face',
-  ];
-
   final ValueChanged<String?> onSelect;
+  final StorageRepository storage;
+  final String userId;
 
-  const PhotoPickerDialog({super.key, required this.onSelect});
+  const PhotoPickerDialog({
+    super.key,
+    required this.onSelect,
+    required this.storage,
+    required this.userId,
+  });
 
   @override
   State<PhotoPickerDialog> createState() => _PhotoPickerDialogState();
@@ -23,6 +27,8 @@ class PhotoPickerDialog extends StatefulWidget {
 class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
   final _urlController = TextEditingController();
   String? _urlError;
+  XFile? _pickedImage;
+  bool _isUploading = false;
 
   @override
   void dispose() {
@@ -30,34 +36,97 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
     super.dispose();
   }
 
-  void _selectCustomUrl() {
-    String rawValue = _urlController.text.trim();
-    if (rawValue.isEmpty) {
-      setState(() => _urlError = 'Введіть посилання на аватар');
-      return;
+  bool get _hasSelection => _pickedImage != null || _urlController.text.trim().isNotEmpty;
+
+  Future<void> _pickFromSource(ImageSource source) async {
+    if (_isUploading) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 80,
+        maxWidth: 1024,
+      );
+      if (picked == null) return;
+      if (!mounted) return;
+      setState(() {
+        _pickedImage = picked;
+        _urlController.clear();
+        _urlError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        title: 'Помилка',
+        message: 'Не вдалося обрати зображення. Спробуйте ще раз.',
+        isError: true,
+      );
+    }
+  }
+
+  Future<void> _setAvatar() async {
+    if (!_hasSelection || _isUploading) return;
+
+    String? url;
+
+    final picked = _pickedImage;
+    if (picked != null) {
+      setState(() => _isUploading = true);
+      try {
+        final timestamp = DateTime.now().millisecondsSinceEpoch;
+        url = await widget.storage.uploadFile(
+          picked,
+          '${widget.userId}/avatar_$timestamp.jpg',
+        );
+      } catch (e) {
+        if (!mounted) return;
+        showAppSnackBar(
+          context,
+          title: 'Помилка завантаження',
+          message: 'Не вдалося завантажити фото. Спробуйте ще раз.',
+          isError: true,
+        );
+        setState(() => _isUploading = false);
+        return;
+      }
+    } else {
+      final raw = _urlController.text.trim();
+      if (raw.isEmpty) return;
+      url = raw.contains('://') ? raw : 'https://$raw';
+      final uri = Uri.tryParse(url);
+      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+        setState(() => _urlError = 'Введіть коректне посилання, що починається з https://');
+        return;
+      }
     }
 
-    // Якщо протокол не вказано, використовуємо HTTPS.
-    if (!rawValue.contains('://')) rawValue = 'https://$rawValue';
-
-    final uri = Uri.tryParse(rawValue);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      setState(() => _urlError = 'Введіть коректне посилання, що починається з https://');
-      return;
-    }
-
-    widget.onSelect(rawValue);
+    if (!mounted) return;
+    widget.onSelect(url);
     Navigator.pop(context);
   }
 
-  Widget _buildUrlPreview() {
-    var value = _urlController.text.trim();
-    if (!value.contains('://')) value = 'https://$value';
-    final uri = Uri.tryParse(value);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      return const SizedBox.shrink();
+  Widget _buildPreview() {
+    final picked = _pickedImage;
+    if (picked != null) {
+      return _imagePreview(
+        Image.file(File(picked.path), width: 120, height: 120, fit: BoxFit.cover),
+      );
     }
+    final text = _urlController.text.trim();
+    if (text.isNotEmpty) {
+      var value = text;
+      if (!value.contains('://')) value = 'https://$value';
+      final uri = Uri.tryParse(value);
+      if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
+        return _imagePreview(
+          Image.network(value, width: 120, height: 120, fit: BoxFit.cover),
+        );
+      }
+    }
+    return const SizedBox.shrink();
+  }
 
+  Widget _imagePreview(Image image) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -67,24 +136,41 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Image.network(
-            value,
-            key: ValueKey(value),
-            width: 96,
-            height: 96,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Container(
-              width: 96,
-              height: 96,
-              color: Colors.grey[200],
-              alignment: Alignment.center,
-              child: const Icon(Icons.broken_image_outlined),
-            ),
-          ),
+        ClipOval(
+          child: image,
         ),
       ],
+    );
+  }
+
+  Widget _buildSourceButton({
+    required IconData icon,
+    required String label,
+    required ImageSource source,
+  }) {
+    return Expanded(
+      child: TextButton.icon(
+        onPressed: _isUploading ? null : () => _pickFromSource(source),
+        style: TextButton.styleFrom(
+          backgroundColor: AppColors.lightTealBg,
+          foregroundColor: AppColors.primaryTeal,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        icon: _isUploading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(icon, size: 18),
+        label: Text(
+          label,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ),
     );
   }
 
@@ -115,7 +201,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Виберіть з галереї або вкажіть посилання',
+                  'Зробіть фото або виберіть з галереї',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -125,90 +211,18 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () {
-                        widget.onSelect(null);
-                        Navigator.pop(context);
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: AppColors.lightTealBg,
-                        foregroundColor: AppColors.primaryTeal,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text(
-                        'Скинути',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                  _buildSourceButton(
+                    icon: Icons.camera_alt_outlined,
+                    label: 'Камера',
+                    source: ImageSource.camera,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () {
-                        widget.onSelect(PhotoPickerDialog.demoPhotos[0]);
-                        Navigator.pop(context);
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: AppColors.lightTealBg,
-                        foregroundColor: AppColors.primaryTeal,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.image_outlined, size: 18),
-                      label: const Text(
-                        'Галерея',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                  _buildSourceButton(
+                    icon: Icons.image_outlined,
+                    label: 'Галерея',
+                    source: ImageSource.gallery,
                   ),
                 ],
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
-                children: PhotoPickerDialog.demoPhotos.map((url) {
-                  return GestureDetector(
-                    onTap: () {
-                      widget.onSelect(url);
-                      Navigator.pop(context);
-                    },
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.network(
-                        url,
-                        width: 82,
-                        height: 82,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 82,
-                          height: 82,
-                          color: Colors.grey[300],
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.image,
-                            size: 28,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
               ),
               const SizedBox(height: 18),
               TextField(
@@ -228,18 +242,19 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   ),
                 ),
                 onChanged: (_) {
-                  setState(() => _urlError = null);
+                  setState(() {
+                    _urlError = null;
+                    _pickedImage = null;
+                  });
                 },
               ),
-              if (_urlController.text.trim().isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _buildUrlPreview(),
-              ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
+              _buildPreview(),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: _selectCustomUrl,
+                  onPressed: _hasSelection && !_isUploading ? _setAvatar : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryTeal,
                     foregroundColor: Colors.white,
@@ -252,20 +267,57 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   label: const Text('Встановити аватар'),
                 ),
               ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Скасувати',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTeal,
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: _isUploading
+                          ? null
+                          : () {
+                              widget.onSelect(null);
+                              Navigator.pop(context);
+                            },
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      label: const Text(
+                        'Скинути',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: _isUploading ? null : () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text(
+                        'Скасувати',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryTeal,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -278,10 +330,16 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
 Future<void> showPhotoPickerDialog({
   required BuildContext context,
   required ValueChanged<String?> onSelect,
+  required StorageRepository storage,
+  required String userId,
 }) {
   return showDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
-    builder: (ctx) => PhotoPickerDialog(onSelect: onSelect),
+    builder: (ctx) => PhotoPickerDialog(
+      onSelect: onSelect,
+      storage: storage,
+      userId: userId,
+    ),
   );
 }

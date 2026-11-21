@@ -1,13 +1,19 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/auth/providers/auth_provider.dart';
+import '../../features/trips/providers/trips_provider.dart';
 import '../models/water_body.dart';
+import '../repositories/storage_repository.dart';
 import '../theme/app_theme.dart';
 import 'app_filter_dropdown.dart';
 import '../utils/app_snackbar.dart';
-import '../../features/trips/widgets/fish_photo_dialog.dart';
+import '../../features/trips/widgets/photo_picker_dialog.dart';
 
 class WaterBodyCard extends StatelessWidget {
   final String imageUrl;
@@ -198,7 +204,8 @@ class _WaterBodyFormSheetContentState
   late final TextEditingController _nameCtrl;
   late final TextEditingController _locationCtrl;
   late final TextEditingController _notesCtrl;
-  String? _customImageUrl; // власне обране фото, перекриває initialImageUrl
+  String? _customImageUrl; // існуюче посилання (з initialImageUrl)
+  XFile? _customImageFile; // ново вибране локальне фото (ще не завантажене у хмару)
 
 
   final List<String> _waterTypes = const [
@@ -220,6 +227,7 @@ class _WaterBodyFormSheetContentState
     _nameCtrl = TextEditingController(text: widget.initialName ?? '');
     _locationCtrl = TextEditingController(text: widget.initialLocation ?? '');
     _notesCtrl = TextEditingController(text: widget.initialNotes ?? '');
+    _customImageUrl = widget.initialImageUrl;
   }
 
   @override
@@ -231,12 +239,12 @@ class _WaterBodyFormSheetContentState
   }
 
   Future<void> _pickPhoto() async {
-    final url = await showDialog<String?>(
+    final file = await showDialog<XFile?>(
       context: context,
-      builder: (_) => const FishPhotoDialog(),
+      builder: (_) => const PhotoPickerDialog(),
     );
-    if (mounted && url != null) {
-      setState(() => _customImageUrl = url);
+    if (mounted && file != null) {
+      setState(() => _customImageFile = file);
     }
   }
 
@@ -325,26 +333,36 @@ class _WaterBodyFormSheetContentState
                 child: Stack(
                   children: [
                     // Фото водойми
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.network(
-                        photoUrl,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: 110,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: double.infinity,
-                          height: 110,
-                          color: Colors.grey[300],
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.image,
-                            size: 32,
-                            color: Colors.grey[600],
+                    _customImageFile != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.file(
+                              File(_customImageFile!.path),
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 110,
+                            ),
+                          )
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.network(
+                              photoUrl,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 110,
+                              errorBuilder: (context, error, stackTrace) => Container(
+                                width: double.infinity,
+                                height: 110,
+                                color: Colors.grey[300],
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.image,
+                                  size: 32,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                     // Накладка з кнопкою зміни фото
                     Container(
                       decoration: BoxDecoration(
@@ -424,7 +442,7 @@ class _WaterBodyFormSheetContentState
               width: double.infinity,
               height: 52,
               child: ElevatedButton.icon(
-                onPressed: () {
+                onPressed: () async {
                   final name = _nameCtrl.text.trim();
                   if (name.isEmpty) {
                     showAppSnackBar(
@@ -434,16 +452,59 @@ class _WaterBodyFormSheetContentState
                     );
                     return;
                   }
+                  // Збираємо всі значення, що потребують context, до будь-яких await.
+                  final uid = context.read<AuthProvider>().user?.uid ?? '';
+                  final storage = context.read<StorageRepository>();
+
+                  String? uploadedUrl;
+                  if (_customImageFile != null) {
+                    final path =
+                        '$uid/water_body_photos/${DateTime.now().millisecondsSinceEpoch}.jpg';
+                    try {
+                      uploadedUrl = await storage.uploadFile(
+                        _customImageFile!,
+                        path,
+                      );
+                    } catch (e) {
+                      if (!mounted) return;
+                      // ignore: use_build_context_synchronously
+                      showAppSnackBar(
+                        context,
+                        message: 'Помилка завантаження фото: $e',
+                        isError: true,
+                      );
+                      return;
+                    }
+                  }
+
+                  // Якщо завантажено нове фото і було старе — видаляємо старе зі сховища.
+                  if (uploadedUrl != null &&
+                      _customImageUrl != null &&
+                      _customImageUrl!.isNotEmpty) {
+                    final oldPath =
+                        TripsProvider.storagePathFromUrl(_customImageUrl!);
+                    if (oldPath != null) {
+                      try {
+                        await storage.deleteFile(oldPath);
+                      } catch (_) {
+                        // Фото вже видалене або недоступне — продовжуємо.
+                      }
+                    }
+                  }
+
                   final body = WaterBody(
                     id: widget.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                    userId: uid,
                     name: name,
                     type: _selectedType,
                     location: _locationCtrl.text.trim(),
                     notes: _notesCtrl.text.trim(),
-                    imageUrl: photoUrl,
+                    imageUrl: uploadedUrl ?? _customImageUrl ?? photoUrl,
                     tripsCount: widget.initialTripsCount,
                   );
                   widget.onSave?.call(body);
+                  if (!mounted) return;
+                  // ignore: use_build_context_synchronously
                   showAppSnackBar(
                     context,
                     message: widget.isEditing
@@ -451,6 +512,8 @@ class _WaterBodyFormSheetContentState
                         : 'Нову водойму додано!',
                     isError: false,
                   );
+                  if (!mounted) return;
+                  // ignore: use_build_context_synchronously
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(

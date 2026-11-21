@@ -1,6 +1,7 @@
 /// Модель водойми (озеро, річка, затока тощо).
 class WaterBody {
   final String id;
+  final String userId; // власник запиру (опція А — персональний журнал)
   final String name;
   final String type;
   final String location;
@@ -10,6 +11,7 @@ class WaterBody {
 
   WaterBody({
     required this.id,
+    required this.userId,
     required this.name,
     required this.type,
     required this.location,
@@ -20,6 +22,7 @@ class WaterBody {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'userId': userId,
         'name': name,
         'type': type,
         'location': location,
@@ -30,6 +33,7 @@ class WaterBody {
 
   factory WaterBody.fromJson(Map<String, dynamic> json) => WaterBody(
         id: json['id'] as String,
+        userId: json['userId'] as String? ?? '',
         name: json['name'] as String,
         type: json['type'] as String,
         location: json['location'] as String,
@@ -40,6 +44,7 @@ class WaterBody {
 
   WaterBody copyWith({
     String? id,
+    String? userId,
     String? name,
     String? type,
     String? location,
@@ -49,6 +54,7 @@ class WaterBody {
   }) {
     return WaterBody(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       name: name ?? this.name,
       type: type ?? this.type,
       location: location ?? this.location,

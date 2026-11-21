@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/repositories/storage_repository.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/repositories/auth_repository.dart';
 import '../../statistics/screens/statistics_screen.dart';
 import '../../tackle/screens/tackle_screen.dart';
+import '../../trips/providers/trips_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/app_settings_card.dart';
 import '../widgets/email_confirmation_banner.dart';
@@ -51,6 +53,10 @@ class _ProfileScreenState extends State<ProfileScreen>
   bool _isPasswordFormOpen = false;
   bool _isMenuOpen = false;
 
+  // Статистика профілю
+  double _totalCatchWeight = 0;
+  late final TripsProvider _tripsProvider;
+
   @override
   void initState() {
     super.initState();
@@ -60,8 +66,13 @@ class _ProfileScreenState extends State<ProfileScreen>
     _currentPasswordCtrl = TextEditingController();
     _newPasswordCtrl = TextEditingController();
     _confirmPasswordCtrl = TextEditingController();
+    _tripsProvider = context.read<TripsProvider>();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_refreshEmailStatus());
+    unawaited(_loadStats());
+    // Перераховувати загальну вагу при зміні списку виїздів (наприклад, коли
+    // потік Firestore видасть дані після ініціалізації екрана).
+    _tripsProvider.addListener(_onTripsChanged);
   }
 
   @override
@@ -73,6 +84,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   void dispose() {
+    _tripsProvider.removeListener(_onTripsChanged);
     WidgetsBinding.instance.removeObserver(this);
     _emailStatusTimer?.cancel();
     _firstNameCtrl.dispose();
@@ -82,6 +94,20 @@ class _ProfileScreenState extends State<ProfileScreen>
     _newPasswordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadStats() async {
+    final weight = await _tripsProvider.getTotalCatchWeight();
+    if (!mounted) return;
+    setState(() {
+      _totalCatchWeight = weight;
+    });
+  }
+
+  /// Перераховує загальну вагу улову, коли список виїздів у TripsProvider
+  /// оновився (наприклад, коли потік Firestore видасть дані після ініціалізації).
+  void _onTripsChanged() {
+    unawaited(_loadStats());
   }
 
   void _startEmailStatusPolling() {
@@ -259,10 +285,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
       if (!mounted) return;
 
-      setState(() {
-        _isPersonalExpanded = false; // Закриваємо панельку після збереження
-      });
-
       showAppSnackBar(
         context,
         message: emailChanged
@@ -362,6 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     // Дані користувача беруться реактивно з AuthProvider (лаба №5, завдання 3.1–3.2).
     final auth = context.watch<AuthProvider>();
     final settings = context.watch<SettingsProvider>();
+    final tripsProvider = context.watch<TripsProvider>();
     final user = auth.user;
     final profile = auth.profile;
 
@@ -418,6 +441,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                             name: firstName,
                             avatarUrl: avatarUrl,
                             initial: initial,
+                            tripsCount: tripsProvider.tripsCount,
+                            speciesCount: tripsProvider.speciesCount,
+                            totalCatchWeight: _totalCatchWeight,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),
                           const SizedBox(height: 14),
@@ -560,11 +586,34 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   void _showPickPhotoDialog() {
+    final storage = SupabaseStorageRepository();
+    final auth = context.read<AuthProvider>();
     showPhotoPickerDialog(
       context: context,
       onSelect: (url) async {
         try {
-          await context.read<AuthProvider>().updateAvatar(url);
+          // Запам'ятовуємо старий аватар перед оновленням профілю.
+          final oldAvatar = auth.profile?.photoURL ?? auth.user?.photoURL;
+
+          // Спочатку зберігаємо новий URL аватара у профілі, щоб при помилці
+          // старий файл залишався на місці (не було ситуації, коли аватар
+          // видалився, а новий не встановився).
+          await auth.updateAvatar(url);
+
+          // Після успішного оновлення профілю видаляємо попередній файл зі сховища
+          // (коли встановлюємо новий аватар або при повному скиданні — url == null).
+          // Не видаляємо файл, який щойно завантажили як новий аватар.
+          if (oldAvatar != null && oldAvatar.isNotEmpty && oldAvatar != url) {
+            final path = TripsProvider.storagePathFromUrl(oldAvatar);
+            if (path != null) {
+              try {
+                await storage.deleteFile(path);
+              } catch (_) {
+                // Фото вже видалене або недоступне — продовжуємо.
+              }
+            }
+          }
+
           if (!mounted) return;
           setState(() {});
           showAppSnackBar(
@@ -582,6 +631,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           );
         }
       },
+      storage: storage,
+      userId: context.read<AuthProvider>().user?.uid ?? '',
     );
   }
 

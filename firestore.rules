@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    /// Повертає true, якщо запит робить авторизований власник документа:
+    /// поле `userId` документа збігається з uid поточного користувача.
+    function isOwner(doc) {
+      return request.auth != null && doc.data.userId == request.auth.uid;
+    }
+
+    /// Кожен користувач бачить і змінює лише свої записи (опція А).
+    match /users/{userId} {
+      allow read: if isOwner(resource);
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(resource);
+    }
+
+    match /trips/{tripId} {
+      allow read: if isOwner(resource);
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(resource);
+
+      // Улов lives у підколекції trips/{tripId}/catches. Наслідує права власника батьківського виїзду.
+      match /catches/{catchId} {
+        allow read: if isOwner(get(/databases/$(database)/documents/trips/$(tripId)));
+        allow create: if isOwner(get(/databases/$(database)/documents/trips/$(tripId)));
+        allow update, delete: if isOwner(get(/databases/$(database)/documents/trips/$(tripId)));
+      }
+    }
+
+    match /water_bodies/{waterBodyId} {
+      allow read: if isOwner(resource);
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(resource);
+    }
+
+    match /tackle/{tackleId} {
+      allow read: if isOwner(resource);
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(resource);
+    }
+  }
+}

@@ -1,6 +1,7 @@
 /// Модель приладки / снасті.
 class Tackle {
   final String id;
+  final String userId; // власник запису (опція А — персональний журнал)
   final String category;
   final String name;
   final String notes;
@@ -8,6 +9,7 @@ class Tackle {
 
   Tackle({
     required this.id,
+    required this.userId,
     required this.category,
     required this.name,
     required this.notes,
@@ -16,6 +18,7 @@ class Tackle {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'userId': userId,
         'category': category,
         'name': name,
         'notes': notes,
@@ -24,6 +27,7 @@ class Tackle {
 
   factory Tackle.fromJson(Map<String, dynamic> json) => Tackle(
         id: json['id'] as String,
+        userId: json['userId'] as String? ?? '',
         category: json['category'] as String,
         name: json['name'] as String,
         notes: json['notes'] as String,
@@ -32,6 +36,7 @@ class Tackle {
 
   Tackle copyWith({
     String? id,
+    String? userId,
     String? category,
     String? name,
     String? notes,
@@ -39,6 +44,7 @@ class Tackle {
   }) {
     return Tackle(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       category: category ?? this.category,
       name: name ?? this.name,
       notes: notes ?? this.notes,

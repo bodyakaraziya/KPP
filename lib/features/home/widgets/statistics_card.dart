@@ -2,173 +2,233 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/models/catch_item.dart';
+import '../../../core/models/trip.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../statistics/models/statistics_data.dart';
 
 /// Картка "Статистика сезону" на екрані Головна.
-/// Показує реальну узагальнену статистику з TripsProvider за весь час.
-class StatisticsCard extends StatelessWidget {
+/// Показує реальну узагальнену статистику з TripsProvider за весь час,
+/// завантажуючи улови з підколекції `catches` кожного виїзду.
+class StatisticsCard extends StatefulWidget {
   final VoidCallback onStatisticsTap;
 
   const StatisticsCard({super.key, required this.onStatisticsTap});
 
   @override
-  Widget build(BuildContext context) {
-    final trips = context.watch<TripsProvider>().trips;
-    final stats = computeStats(
-      trips: trips,
-      period: StatPeriod.allTime,
-    );
-    final records = stats['records'] as List;
-    final topRecord = records.isNotEmpty ? records.first as Map<String, dynamic> : null;
+  State<StatisticsCard> createState() => _StatisticsCardState();
+}
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Column(
+class _StatisticsCardState extends State<StatisticsCard> {
+  Future<Map<String, List<CatchItem>>>? _catchesFuture;
+  String? _tripsKey;
+
+  /// Завантажує улов для кожного виїзду з підколекції `trips/{tripId}/catches`
+  /// і повертає мапу, ключовану за id виїзду.
+  Future<Map<String, List<CatchItem>>> _loadCatches(List<Trip> trips) async {
+    final result = <String, List<CatchItem>>{};
+    final tripsProvider = context.read<TripsProvider>();
+    for (final t in trips) {
+      try {
+        result[t.id] = await tripsProvider.getCatches(t.id);
+      } catch (_) {
+        result[t.id] = const <CatchItem>[];
+      }
+    }
+    return result;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tripsProvider = context.watch<TripsProvider>();
+    final trips = tripsProvider.trips;
+
+    // Перезавантажуємо уволи, якщо список виїздів змінився або оновився улов.
+    final key = '${trips.map((t) => t.id).join('|')}|${tripsProvider.catchUpdateVersion}';
+    if (_catchesFuture == null || _tripsKey != key) {
+      _tripsKey = key;
+      _catchesFuture = _loadCatches(trips);
+    }
+
+    return FutureBuilder<Map<String, List<CatchItem>>>(
+      future: _catchesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackground,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            ),
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final catchesByTripId = snapshot.data ?? const <String, List<CatchItem>>{};
+        final stats = computeStats(
+          trips: trips,
+          period: StatPeriod.allTime,
+          catchesByTripId: catchesByTripId,
+        );
+        final records = stats['records'] as List;
+        final topRecord = records.isNotEmpty ? records.first as Map<String, dynamic> : null;
+        final bestCatch = stats['bestCatch'] as String?;
+        final hasBestCatch = bestCatch != null && bestCatch != '—';
+
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackground,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Статистика сезону',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              SizedBox(height: 2),
-              Text(
-                'Ваші досягнення та динаміка улову',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatMiniBox(
-                  icon: Icons.calendar_today_outlined,
-                  iconBgColor: AppColors.lightTealBg,
-                  iconColor: AppColors.primaryTeal,
-                  label: 'ВИЇЗДІВ ЗА ВЕСЬ ЧАС',
-                  value: stats['tripsCount'] as String,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatMiniBox(
-                  icon: Icons.set_meal_outlined,
-                  iconBgColor: AppColors.lightGreenBg,
-                  iconColor: AppColors.accentGreen,
-                  label: 'ЗАГАЛЬНИЙ УЛОВ',
-                  value: stats['totalWeight'] as String,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.lightAmberBg.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppColors.lightAmberBg,
-                    borderRadius: BorderRadius.circular(12),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Статистика сезону',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.emoji_events_outlined,
-                    color: AppColors.accentAmber,
-                    size: 20,
+                  SizedBox(height: 2),
+                  Text(
+                    'Ваші досягнення та динаміка улову',
+                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildStatMiniBox(
+                      icon: Icons.calendar_today_outlined,
+                      iconBgColor: AppColors.lightTealBg,
+                      iconColor: AppColors.primaryTeal,
+                      label: 'ВИЇЗДІВ ЗА ВЕСЬ ЧАС',
+                      value: stats['tripsCount'] as String,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildStatMiniBox(
+                      icon: Icons.set_meal_outlined,
+                      iconBgColor: AppColors.lightGreenBg,
+                      iconColor: AppColors.accentGreen,
+                      label: 'ЗАГАЛЬНИЙ УЛОВ',
+                      value: stats['totalWeight'] as String,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.lightAmberBg.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'НАЙКРАЩИЙ ТРОФЕЙ',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 0.4,
-                        ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AppColors.lightAmberBg,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      SizedBox(height: 2),
+                      child: const Icon(
+                        Icons.emoji_events_outlined,
+                        color: AppColors.accentAmber,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'НАЙКРАЩИЙ ТРОФЕЙ',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textSecondary,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            topRecord != null &&
+                                    topRecord['name'] != null &&
+                                    (topRecord['name'] as String).isNotEmpty
+                                ? '${topRecord['name']} · ${topRecord['spot']}'
+                                : '—',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (hasBestCatch) ...[
+                      const SizedBox(width: 8),
                       Text(
-                        topRecord != null
-                            ? '${topRecord['name']} · ${topRecord['spot']}'
-                            : 'Немає даних',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        bestCatch,
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.accentAmber,
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  topRecord != null ? topRecord['weight'] as String : '—',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.accentAmber,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: TextButton(
-              onPressed: onStatisticsTap,
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.lightTealBg,
-                foregroundColor: AppColors.primaryTeal,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: TextButton(
+                  onPressed: widget.onStatisticsTap,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.lightTealBg,
+                    foregroundColor: AppColors.primaryTeal,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Детальна статистика',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(width: 6),
+                      Icon(Icons.chevron_right, size: 18),
+                    ],
+                  ),
                 ),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Детальна статистика',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  SizedBox(width: 6),
-                  Icon(Icons.chevron_right, size: 18),
-                ],
-              ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

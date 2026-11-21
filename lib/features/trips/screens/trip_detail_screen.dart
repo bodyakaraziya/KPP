@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/widgets/trip_card.dart';
 import '../providers/trips_provider.dart';
@@ -139,33 +140,39 @@ class TripDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // 5. Картка "Улов"
-                TripDetailSectionCard(
-                  title: 'Улов',
-                  badgeText: '${trip.catchItems.length} риби',
-                  child: trip.catchItems.isEmpty
-                      ? const Text(
-                          'Улов не додано',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                        )
-                      : Column(
-                          children: [
-                            for (int i = 0; i < trip.catchItems.length; i++)
-                              ...[
-                                TripDetailCatchItem(
-                                  imageUrl: trip.catchItems[i].imageUrl,
-                                  fishName: trip.catchItems[i].fishName,
-                                  weight: trip.catchItems[i].weight,
-                                  length: trip.catchItems[i].length,
-                                  time: trip.catchItems[i].time,
-                                ),
-                                if (i < trip.catchItems.length - 1)
-                                  const SizedBox(height: 12),
+                StreamBuilder<List<CatchItem>>(
+                  stream: context.read<TripsProvider>().watchCatches(trip.id),
+                  builder: (context, snapshot) {
+                    final catches = snapshot.data ?? [];
+                    return TripDetailSectionCard(
+                      title: 'Улов',
+                      badgeText: '${catches.length} риби',
+                      child: catches.isEmpty
+                          ? const Text(
+                              'Улов не додано',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                              ),
+                            )
+                          : Column(
+                              children: [
+                                for (int i = 0; i < catches.length; i++)
+                                  ...[
+                                    TripDetailCatchItem(
+                                      imageUrl: catches[i].imageUrl,
+                                      fishName: catches[i].fishName,
+                                      weight: catches[i].weight,
+                                      length: catches[i].length,
+                                      time: catches[i].time,
+                                    ),
+                                    if (i < catches.length - 1)
+                                      const SizedBox(height: 12),
+                                  ],
                               ],
-                          ],
-                        ),
+                            ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
 

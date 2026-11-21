@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/trip.dart';
-import '../../../core/models/catch_item.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../trips/screens/trip_detail_screen.dart';
 import 'recent_trip_card.dart';
@@ -25,13 +24,8 @@ class RecentTripsSection extends StatelessWidget {
   }
 
   String _catchSummary(Trip trip) {
-    final best = CatchItem.maxByWeight(trip.catchItems);
-    if (best != null) {
-      return best.weight.isNotEmpty
-          ? '${best.fishName} ${best.weight} кг'
-          : best.fishName;
-    }
-    return 'Без улову';
+    final first = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
+    return first.isNotEmpty ? first : 'Без улову';
   }
 
   @override

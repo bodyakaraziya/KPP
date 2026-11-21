@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../trips/providers/trips_provider.dart';
+import '../../../core/models/catch_item.dart';
+import '../../../core/models/trip.dart';
 import '../models/statistics_data.dart';
 import '../widgets/activity_chart_card.dart';
 import '../widgets/best_water_body_card.dart';
@@ -21,6 +23,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   DateTimeRange? _customDateRange;
 
   final List<String> _periods = const ['Тиждень', 'Місяць', 'Рік', 'Весь час'];
+
+  Future<Map<String, List<CatchItem>>>? _catchesFuture;
+  String? _catchesKey;
 
   /// Перетворює вибраний індекс періоду на StatPeriod для обчислень.
   StatPeriod get _statPeriod {
@@ -116,14 +121,31 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     final tripsProvider = context.watch<TripsProvider>();
-    final stats = computeStats(
-      trips: tripsProvider.trips,
-      period: _statPeriod,
-      customStart: _customDateRange?.start,
-      customEnd: _customDateRange?.end,
-    );
+    final trips = tripsProvider.trips;
 
-    return Scaffold(
+    // Перезавантажуємо улови для виїздів, якщо список виїздів змінився.
+    final tripsKey = trips.map((t) => t.id).join('|');
+    if (_catchesFuture == null || _catchesKey != tripsKey) {
+      _catchesKey = tripsKey;
+      _catchesFuture = _loadCatches(trips);
+    }
+
+    return FutureBuilder<Map<String, List<CatchItem>>>(
+      future: _catchesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _buildLoading();
+        }
+        final catchesByTripId = snapshot.data ?? const <String, List<CatchItem>>{};
+        final stats = computeStats(
+          trips: trips,
+          period: _statPeriod,
+          customStart: _customDateRange?.start,
+          customEnd: _customDateRange?.end,
+          catchesByTripId: catchesByTripId,
+        );
+
+        return Scaffold(
       backgroundColor: AppColors.backgroundBottom,
       body: Container(
         decoration: const BoxDecoration(
@@ -231,6 +253,41 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ),
     );
+      },
+    );
+  }
+
+  Widget _buildLoading() => Scaffold(
+        backgroundColor: AppColors.backgroundBottom,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(
+                  'Завантаження улову...',
+                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  /// Завантажує улов для кожного виїзду з підколекції `trips/{tripId}/catches`
+  /// і повертає мапу, ключовану за id виїзду.
+  Future<Map<String, List<CatchItem>>> _loadCatches(List<Trip> trips) async {
+    final result = <String, List<CatchItem>>{};
+    for (final t in trips) {
+      try {
+        result[t.id] = await context.read<TripsProvider>().getCatches(t.id);
+      } catch (_) {
+        result[t.id] = const <CatchItem>[];
+      }
+    }
+    return result;
   }
 
   Widget _buildHeader() {

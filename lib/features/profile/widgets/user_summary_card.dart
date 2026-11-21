@@ -8,6 +8,9 @@ class UserSummaryCard extends StatelessWidget {
   final String? avatarUrl;
   final String initial;
   final VoidCallback onAvatarTap;
+  final int tripsCount;
+  final int speciesCount;
+  final double totalCatchWeight;
 
   const UserSummaryCard({
     super.key,
@@ -15,6 +18,9 @@ class UserSummaryCard extends StatelessWidget {
     this.avatarUrl,
     required this.initial,
     required this.onAvatarTap,
+    required this.tripsCount,
+    required this.speciesCount,
+    required this.totalCatchWeight,
   });
 
   Widget _buildAvatar() {
@@ -167,26 +173,35 @@ class UserSummaryCard extends StatelessWidget {
           const Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 16),
 
-          // Статистика: 18 виїзди | 86,4 кг улов | 12 видів
+          // Статистика: reais значення (виїзди, кг улов, види)
           IntrinsicHeight(
             child: Row(
               children: [
                 Expanded(
-                  child: _buildStatColumn(value: '18', label: 'виїзди'),
+                  child: _buildStatColumn(
+                    value: tripsCount.toString(),
+                    label: 'виїзди',
+                  ),
                 ),
                 const VerticalDivider(
                   color: AppColors.cardBorder,
                   thickness: 1,
                 ),
                 Expanded(
-                  child: _buildStatColumn(value: '86,4', label: 'кг улов'),
+                  child: _buildStatColumn(
+                    value: totalCatchWeight.toStringAsFixed(1).replaceAll('.', ','),
+                    label: 'кг улов',
+                  ),
                 ),
                 const VerticalDivider(
                   color: AppColors.cardBorder,
                   thickness: 1,
                 ),
                 Expanded(
-                  child: _buildStatColumn(value: '12', label: 'видів'),
+                  child: _buildStatColumn(
+                    value: speciesCount.toString(),
+                    label: 'видів',
+                  ),
                 ),
               ],
             ),

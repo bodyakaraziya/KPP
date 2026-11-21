@@ -1,74 +1,134 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/models/tackle.dart';
+import '../../../core/repositories/tackle_repository.dart';
+import '../../auth/repositories/auth_repository.dart';
 
-/// Управляє списком снастей: завантаження, створення, редагування, видалення
-/// та filtracija за категорією (лаба №5, завдання 3.3–3.4).
-///
-/// Стан фільтрації НЕ зберігається в провайдері. Кожен екрані керує своїми
-/// фільтрами локально та викликає [filterTackles] для отримання
-/// відфільтрованого списку.
+/// Управляє списком снастей поточного користувача: завантаження з Firestore,
+/// створення, редагування, видалення та фільтрація за категорією (лаба №6).
+/// Кожен користувач бачить лише свої записи (опція А).
 class TackleProvider extends ChangeNotifier {
+  final TackleRepository _repository;
+  final AuthRepository _authRepository;
+
   final List<Tackle> _tackles = [];
+  StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<List<Tackle>>? _tacklesSubscription;
+  String? _currentUserId;
+  bool _loading = false;
+  String? _error;
 
-  /// Повний, невідфільтрований список снастей.
   List<Tackle> get tackles => List.unmodifiable(_tackles);
-  /// Повний, невідфільтрований список — використовується для лічильників,
-  /// щоб фільтр лише ховав записи, а не змінював цифри.
   List<Tackle> get allTackles => List.unmodifiable(_tackles);
+  bool get isLoading => _loading;
+  String? get error => _error;
 
-  /// Унікальні категорії снастей для фільтра.
   List<String> get categories {
     final names = _tackles.map((t) => t.category).toSet().toList()..sort();
     return names;
   }
 
-  void loadTackle(List<Tackle> items) {
-    _tackles
-      ..clear()
-      ..addAll(items);
+  TackleProvider(this._repository, this._authRepository) {
+    _authSubscription = _authRepository.authStateChanges.listen((user) {
+      if (user != null) {
+        _currentUserId = user.uid;
+        _bind(user.uid);
+      } else {
+        _currentUserId = null;
+        _unbind();
+      }
+    });
+  }
+
+  void _bind(String userId) {
+    _unbind();
+    _setLoading(true);
+    _tacklesSubscription = _repository.watchTackle(userId).listen(
+      (items) {
+        _tackles
+          ..clear()
+          ..addAll(items);
+        _setLoading(false);
+      },
+      onError: (e) {
+        _error = 'Помилка завантаження снастей: $e';
+        _setLoading(false);
+      },
+    );
+  }
+
+  Future<void> _unbind() async {
+    await _tacklesSubscription?.cancel();
+    _tacklesSubscription = null;
+    _tackles.clear();
     notifyListeners();
   }
 
-  void addTackle(Tackle item) {
-    _tackles.add(item);
+  void _setLoading(bool value) {
+    _loading = value;
     notifyListeners();
   }
 
-  void updateTackle(String id, Tackle updated) {
-    final index = _tackles.indexWhere((t) => t.id == id);
-    if (index != -1) {
-      _tackles[index] = updated;
-      notifyListeners();
+  void _setError(String? value) {
+    _error = value;
+    if (value != null) notifyListeners();
+  }
+
+  Future<void> addTackle(Tackle item) async {
+    _setError(null);
+    try {
+      await _repository.addTackle(item);
+    } catch (e) {
+      _setError('Помилка збереження снасті: $e');
+      rethrow;
     }
   }
 
-  void deleteTackle(String id) {
-    _tackles.removeWhere((t) => t.id == id);
-    notifyListeners();
-  }
-
-  /// Збільшує лічильник виїздів для снасті з таким ім'ям.
-  void incrementTripsCount(String tackleName) {
-    final index = _tackles.indexWhere((t) => t.name == tackleName);
-    if (index != -1) {
-      _tackles[index] = _tackles[index].copyWith(tripsCount: _tackles[index].tripsCount + 1);
-      notifyListeners();
+  Future<void> updateTackle(String id, Tackle updated) async {
+    _setError(null);
+    try {
+      await _repository.updateTackle(updated);
+    } catch (e) {
+      _setError('Помилка оновлення снасті: $e');
+      rethrow;
     }
   }
 
-  /// Зменшує лічильник виїздів для снасті з таким ім'ям (не нижче за 0).
-  void decrementTripsCount(String tackleName) {
-    final index = _tackles.indexWhere((t) => t.name == tackleName);
-    if (index != -1) {
-      _tackles[index] = _tackles[index].copyWith(
-        tripsCount: (_tackles[index].tripsCount - 1).clamp(0, 100000),
-      );
-      notifyListeners();
+  Future<void> deleteTackle(String id) async {
+    _setError(null);
+    try {
+      await _repository.deleteTackle(id);
+    } catch (e) {
+      _setError('Помилка видалення снасті: $e');
+      rethrow;
     }
   }
 
-  /// Фільтрує снасті за категорією та пошуковим запитом. Не зберігає стан фільтра.
+  Future<void> incrementTripsCount(String name) async {
+    if (_currentUserId == null) return;
+    _setError(null);
+    try {
+      await _repository.incrementTripsCount(name, _currentUserId!);
+      notifyListeners();
+    } catch (e) {
+      _setError('Помилка оновлення лічильника снасті: $e');
+    }
+  }
+
+  Future<void> decrementTripsCount(String name) async {
+    if (_currentUserId == null) return;
+    _setError(null);
+    try {
+      await _repository.decrementTripsCount(name, _currentUserId!);
+      notifyListeners();
+    } catch (e) {
+      _setError('Помилка оновлення лічильника снасті: $e');
+    }
+  }
+
   List<Tackle> filterTackles({String? category, String? searchQuery}) {
     var result = _tackles;
     if (category != null && category.isNotEmpty) {
@@ -81,57 +141,10 @@ class TackleProvider extends ChangeNotifier {
     return result;
   }
 
-  static List<Tackle> demoTackle() {
-    return [
-      Tackle(
-        id: 'tackle-1',
-        category: 'Вудка',
-        name: 'Спіннинг Favorite X1 2.1м',
-        notes: 'Тест 7–28г. Основний спіннинг для щуки.',
-        tripsCount: 1,
-      ),
-      Tackle(
-        id: 'tackle-2',
-        category: 'Котушка',
-        name: 'Shimano Nasci C3000',
-        notes: 'Передавальне число 6.2:1. Бездоганна намотка.',
-        tripsCount: 1,
-      ),
-      Tackle(
-        id: 'tackle-3',
-        category: 'Вудка',
-        name: 'Brain Apex Feeder 3.6м',
-        notes: 'Фідерне вудилище, тест до 90г.',
-        tripsCount: 1,
-      ),
-      Tackle(
-        id: 'tackle-4',
-        category: 'Приманка',
-        name: 'Lucky John Tioga 3.5" Pearl',
-        notes: 'Їстівний силікон для джигу на судака та щуки.',
-        tripsCount: 1,
-      ),
-      Tackle(
-        id: 'tackle-5',
-        category: 'Приманка',
-        name: 'Воблер Rapala X-Rap 10',
-        notes: 'Суспендер для твічингу на глибині 1.2–1.8м.',
-        tripsCount: 1,
-      ),
-      Tackle(
-        id: 'tackle-6',
-        category: 'Наживка',
-        name: 'Helicopter Rig з кукурудзою',
-        notes: 'Монтаж для лову коропа та великого ляща.',
-        tripsCount: 0,
-      ),
-      Tackle(
-        id: 'tackle-7',
-        category: 'Наживка',
-        name: "Черв'як дощовий",
-        notes: 'Універсальна наживка для поплавця та фідера.',
-        tripsCount: 0,
-      ),
-    ];
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _tacklesSubscription?.cancel();
+    super.dispose();
   }
 }

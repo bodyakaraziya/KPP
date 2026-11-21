@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import '../../../core/models/user_profile.dart';
 import '../../../core/utils/validators.dart';
@@ -100,6 +101,16 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository.signIn(email: email, password: password);
 
+      // Спроба входу в Supabase Auth (не блокує основний функціонал, потрібно лише для завантаження фото)
+      try {
+        await Supabase.instance.client.auth.signInWithPassword(
+          email: email,
+          password: password,
+        );
+      } catch (e) {
+        debugPrint('Supabase sign-in failed: $e');
+      }
+
       final user = _repository.currentUser;
       if (user != null && !user.emailVerified) {
         await _repository.signOut();
@@ -129,6 +140,17 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         displayName: displayName,
       );
+
+      // Також створюємо обліковий запис у Supabase Auth, щоб завантаження фото працювало
+      // Не блокуємо основний реєстрацію, якщо Supabase Auth недоступний
+      try {
+        await Supabase.instance.client.auth.signUp(
+          email: email,
+          password: password,
+        );
+      } catch (e) {
+        debugPrint('Supabase sign-up failed: $e');
+      }
     } catch (e) {
       _setError(authErrorMessage(e));
     } finally {
@@ -156,6 +178,14 @@ class AuthProvider extends ChangeNotifier {
       await _repository.signOut();
     } catch (e) {
       _setError(authErrorMessage(e));
+      _setLoading(false);
+      return;
+    }
+    // Вихід із Supabase Auth не блокує основний вихід із системи
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (e) {
+      debugPrint('Supabase sign-out failed: $e');
     } finally {
       _setLoading(false);
     }
@@ -186,7 +216,9 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// Оновлення аватара.
+  /// Оновлення аватара. Помилка пробігає далі (rethrow), щоб викликаючий код
+  /// міг показати реальне повідомлення та не видалити старий аватар, якщо
+  /// новий photoURL не вдалося зберегти.
   Future<void> updateAvatar(String? photoURL) async {
     _setLoading(true);
     _setError(null);
@@ -195,6 +227,7 @@ class AuthProvider extends ChangeNotifier {
       await _repository.saveProfileAvatar(photoURL);
     } catch (e) {
       _setError(authErrorMessage(e));
+      rethrow;
     } finally {
       _setLoading(false);
     }

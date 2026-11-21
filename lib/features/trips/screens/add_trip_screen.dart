@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/models/water_body.dart';
 import '../../../core/models/catch_item.dart';
+import '../../../core/repositories/storage_repository.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/tackle_card.dart';
 import '../../../core/widgets/water_body_card.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../providers/trips_provider.dart';
 import '../../water_bodies/providers/water_bodies_provider.dart';
 import '../../tackle/providers/tackle_provider.dart';
@@ -53,9 +56,10 @@ class _AddTripScreenState extends State<AddTripScreen> {
     _selectedTackle
       ..clear()
       ..addAll(widget.trip?.tackle ?? const <String>[]);
-    _catchItems
-      ..clear()
-      ..addAll(widget.trip?.catchItems ?? []);
+    _catchItems.clear();
+    if (widget.trip != null) {
+      _loadExistingCatches();
+    }
 
     final tripDate = widget.trip?.date;
     final today = DateTime.now();
@@ -74,6 +78,14 @@ class _AddTripScreenState extends State<AddTripScreen> {
     _startTimeCtrl.addListener(_recomputeDuration);
     _endTimeCtrl.addListener(_recomputeDuration);
     _durationText = widget.trip?.duration ?? _computeDuration(_startTimeCtrl.text, _endTimeCtrl.text);
+  }
+
+  Future<void> _loadExistingCatches() async {
+    if (widget.trip == null) return;
+    final catches = await context.read<TripsProvider>().getCatches(widget.trip!.id);
+    if (mounted) {
+      setState(() => _catchItems..clear()..addAll(catches));
+    }
   }
 
   @override
@@ -147,23 +159,24 @@ class _AddTripScreenState extends State<AddTripScreen> {
     return '0 год 0 хв';
   }
 
-  void _saveTrip() {
+  Future<void> _saveTrip() async {
     final date = _parseDate(_dateCtrl.text);
     final start = _startTimeCtrl.text.trim();
     final end = _endTimeCtrl.text.trim();
+    final userId = context.read<AuthProvider>().user?.uid ?? '';
 
-    // brakte: локація та фото беруться з обраної водойми,
-    // щоб не зберігати захардкожені дані.
+    // Локація береться з обраної водойми, щоб не зберігати захардкожені дані.
+    // Фото виїзду є власною істоюю — НЕ копіюється з водойми, вони незалежні.
     final waterBody = context.read<WaterBodiesProvider>().allWaterBodies.firstWhere(
       (wb) => wb.name == _selectedWaterBody,
       orElse: () => WaterBody(
         id: '',
+        userId: userId,
         name: _selectedWaterBody,
         type: '',
         location: '',
         notes: '',
-        imageUrl:
-            'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
+        imageUrl: '',
       ),
     );
     final location =
@@ -172,7 +185,8 @@ class _AddTripScreenState extends State<AddTripScreen> {
             : _selectedWaterBody;
 
     final trip = Trip(
-      id: widget.trip?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.trip?.id ?? const Uuid().v4(),
+      userId: userId,
       waterBodyName: _selectedWaterBody,
       location: location,
       date: date,
@@ -183,55 +197,132 @@ class _AddTripScreenState extends State<AddTripScreen> {
       weather: _selectedWeather,
       wind: _windCtrl.text.trim(),
       pressure: _pressureCtrl.text.trim(),
-      imageUrl: waterBody.imageUrl,
+      // Фото виїзду — власна істоюя. При створенні копіюємо фото водойми
+      // як початкове значення; при редагуванні зберігаємо існуюче фото виїзду,
+      // щоб подальші зміни фото водойми на нього не впливали.
+      imageUrl: widget.trip?.imageUrl ?? waterBody.imageUrl,
       tackle: _selectedTackle.toList(),
-      catchItems: List.of(_catchItems),
+      fishNames: _catchItems
+          .map((c) => c.fishName.trim())
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList(),
       notes: _notesCtrl.text.trim(),
     );
 
-    if (widget.trip != null) {
-      // Редагування: якщо водойма змінилась — зменшуємо лічильник старої та збільшуємо нову.
-      final oldWaterBody = widget.trip?.waterBodyName;
-      if (oldWaterBody != null && oldWaterBody != _selectedWaterBody) {
-        context.read<WaterBodiesProvider>().decrementTripsCount(oldWaterBody);
-      }
-      context.read<WaterBodiesProvider>().incrementTripsCount(_selectedWaterBody);
+    final tripsProvider = context.read<TripsProvider>();
+    final waterBodiesProvider = context.read<WaterBodiesProvider>();
+    final tackleProvider = context.read<TackleProvider>();
+    final storage = context.read<StorageRepository>();
 
-      // Синхронізуємо лічильники виїздів для снастей: зменшуємо ті, що випали з виїзду,
-      // та збільшуємо нові.
-      final oldTackle = widget.trip?.tackle ?? const <String>[];
-      final newTackle = trip.tackle;
-      for (final name in oldTackle) {
-        if (!newTackle.contains(name)) {
-          context.read<TackleProvider>().decrementTripsCount(name);
+    try {
+      // Завантажуємо нові фото улову у Supabase Storage перед збереженням виїзду.
+      // Фото вантажиться лише коли користувач фактично зберігає виїзд (створити або оновити),
+      // а не одразу при виборі з галереї.
+      for (var i = 0; i < _catchItems.length; i++) {
+        final c = _catchItems[i];
+        if (c.imageFile != null) {
+          // Якщо фото заміняється — видаляємо старе зі сховища.
+          if (c.imageUrl.isNotEmpty) {
+            final oldPath = TripsProvider.storagePathFromUrl(c.imageUrl);
+            if (oldPath != null) {
+              try {
+                await storage.deleteFile(oldPath);
+              } catch (_) {
+                // Фото вже видалене або недоступне — продовжуємо.
+              }
+            }
+          }
+          final path =
+              '$userId/catch_photos/${DateTime.now().millisecondsSinceEpoch}.jpg';
+          final url = await storage.uploadFile(c.imageFile!, path);
+          _catchItems[i] = c.copyWith(imageUrl: url, imageFile: null);
         }
       }
-      for (final name in newTackle) {
-        if (!oldTackle.contains(name)) {
-          context.read<TackleProvider>().incrementTripsCount(name);
-        }
-      }
 
-      context.read<TripsProvider>().updateTrip(trip.id, trip);
-      showAppSnackBar(
-        context,
-        message: 'Зміни збережено!',
-        isError: false,
-      );
-    } else {
-      context.read<TripsProvider>().addTrip(trip);
-      context.read<WaterBodiesProvider>().incrementTripsCount(_selectedWaterBody);
-      // Кожна обрана снасть отримує +1 до лічильника виїздів.
-      for (final name in trip.tackle) {
-        context.read<TackleProvider>().incrementTripsCount(name);
+      if (widget.trip != null) {
+        // Редагування: якщо водойма змінилась — зменшуємо лічильник старої та збільшуємо нову.
+        final oldWaterBody = widget.trip?.waterBodyName;
+        if (oldWaterBody != null && oldWaterBody != _selectedWaterBody) {
+          waterBodiesProvider.decrementTripsCount(oldWaterBody);
+          waterBodiesProvider.incrementTripsCount(_selectedWaterBody);
+        }
+
+        // Синхронізуємо лічильники виїздів для снастей: зменшуємо ті, що випали з виїзду,
+        // та збільшуємо нові.
+        final oldTackle = widget.trip?.tackle ?? const <String>[];
+        final newTackle = trip.tackle;
+        for (final name in oldTackle) {
+          if (!newTackle.contains(name)) {
+            tackleProvider.decrementTripsCount(name);
+          }
+        }
+        for (final name in newTackle) {
+          if (!oldTackle.contains(name)) {
+            tackleProvider.incrementTripsCount(name);
+          }
+        }
+
+        await tripsProvider.updateTrip(trip.id, trip);
+
+        // Синхронізуємо улов у підколекції `trips/{tripId}/catches`: видаляємо старі
+        // позиції та додаємо поточні.
+        final existing = await tripsProvider.getCatches(trip.id);
+        final newIds = _catchItems.map((c) => c.id).toSet();
+
+        // Видаляємо фото зі сховища для уловів, що видаляються.
+        for (final c in existing) {
+          if (!newIds.contains(c.id) && c.imageUrl.isNotEmpty) {
+            final path = TripsProvider.storagePathFromUrl(c.imageUrl);
+            if (path != null) {
+              try {
+                await storage.deleteFile(path);
+              } catch (_) {
+                // Фото вже видалене або недоступне — продовжуємо.
+              }
+            }
+          }
+          await tripsProvider.deleteCatch(trip.id, c.id);
+        }
+        for (final c in _catchItems) {
+          await tripsProvider.addCatch(trip.id, c.copyWith(tripId: trip.id));
+        }
+
+        if (!mounted) return;
+        showAppSnackBar(
+          context,
+          message: 'Зміни збережено!',
+          isError: false,
+        );
+      } else {
+        await tripsProvider.addTrip(trip);
+        waterBodiesProvider.incrementTripsCount(_selectedWaterBody);
+        // Кожна обрана снасть отримує +1 до лічильника виїздів.
+        for (final name in trip.tackle) {
+          tackleProvider.incrementTripsCount(name);
+        }
+        // Зберігаємо позиції улову у підколекції виїзду.
+        for (final c in _catchItems) {
+          await tripsProvider.addCatch(trip.id, c.copyWith(tripId: trip.id));
+        }
+        if (!mounted) return;
+        showAppSnackBar(
+          context,
+          message: 'Виїзд успішно збережено!',
+          isError: false,
+        );
       }
-      showAppSnackBar(
-        context,
-        message: 'Виїзд успішно збережено!',
-        isError: false,
-      );
+    } catch (e) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: 'Не вдалося зберегти виїзд: $e',
+          isError: true,
+        );
+      }
+      return;
     }
-    Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   /// Додати нову водойму через форму та обрти нею виїзд.

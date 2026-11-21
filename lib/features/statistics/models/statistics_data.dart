@@ -2,6 +2,7 @@
 /// Джерело даних — `TripsProvider` (список виїздів із уловом).
 library;
 
+import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 
 /// Період, за який рахують статистику.
@@ -159,6 +160,7 @@ Map<String, dynamic> computeStats({
   DateTime? customStart,
   DateTime? customEnd,
   String? fishType,
+  required Map<String, List<CatchItem>> catchesByTripId,
 }) {
   final now = DateTime.now();
   late final String periodLabel;
@@ -167,11 +169,10 @@ Map<String, dynamic> computeStats({
   DateTime? rangeStart;
   DateTime? rangeEnd;
 
-  // Виїзди після фільтра за видом риби.
+  // Виїзди після фільтра за видом риби (види беруться з денормалізованого поля fishNames).
   final filtered = List<Trip>.from(trips);
   if (fishType != null && fishType.isNotEmpty && fishType != 'Усі види') {
-    filtered.retainWhere((t) =>
-        t.catchItems.any((c) => c.fishName == fishType));
+    filtered.retainWhere((t) => t.fishNames.contains(fishType));
   }
 
   switch (period) {
@@ -234,7 +235,7 @@ Map<String, dynamic> computeStats({
   final speciesSpot = <String, String>{};
 
   for (final t in counted) {
-    for (final c in t.catchItems) {
+    for (final c in catchesByTripId[t.id] ?? const []) {
       final w = _parseWeight(c.weight);
       totalKg += w;
 
@@ -264,7 +265,7 @@ Map<String, dynamic> computeStats({
   }).toList();
 
   final totalWeight = _formatKg(totalKg);
-  final bestCatch = bestKg > 0 ? _formatKg(bestKg) : '0 кг';
+  final bestCatch = bestKg > 0 ? _formatKg(bestKg) : '—';
   if (counted.isNotEmpty && bestKg == 0) {
     bestWaterBody = 'Без улову';
   }

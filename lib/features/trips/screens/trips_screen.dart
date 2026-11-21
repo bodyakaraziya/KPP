@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/models/catch_item.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../core/widgets/trip_card.dart';
@@ -151,14 +150,14 @@ class _TripsScreenState extends State<TripsScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
                     final trip = trips[index];
-                    final bestCatch = CatchItem.maxByWeight(trip.catchItems);
+                    final fishName = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
                     return TripCard(
                       imageUrl: trip.imageUrl,
                       temperature: trip.temperature,
                       date: _formatDate(trip.date),
                       location: trip.location,
-                      fishName: bestCatch?.fishName ?? '',
-                      weight: CatchItem.formatWeight(bestCatch?.weight ?? ''),
+                      fishName: fishName,
+                      weight: '',
                       onTap: () {
                         Navigator.push(
                           context,

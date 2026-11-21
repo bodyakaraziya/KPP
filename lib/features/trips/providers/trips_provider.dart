@@ -1,24 +1,85 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
+import '../../../core/repositories/catch_repository.dart';
+import '../../../core/repositories/storage_repository.dart';
+import '../../../core/repositories/trip_repository.dart';
+import '../../auth/repositories/auth_repository.dart';
 
-/// Управляє списком виїздів: завантаження, створення, редагування, видалення,
-/// фільтрація та сортування (лаба №5, завдання 2 і 3.3–3.4).
+/// Управляє списком виїздів поточного користувача: завантаження з Firestore,
+/// створення, редагування, видалення, фільтрація та сортування (лаба №6).
 ///
-/// Стан фільтрації НЕ зберігається в провайдері (싱лтон, спільний для всіх екранів).
-/// Кожен екрані керує своїми фільтрами локально та викликає [filterTrips] для отримання
-/// відфільтрованого списку.
+/// Підписка на дані автоматично прив'язується до стану автентифікації:
+/// кожен користувач бачить лише свої записи (опція А).
 class TripsProvider extends ChangeNotifier {
+  final TripRepository _repository;
+  final CatchRepository _catchRepository;
+  final AuthRepository _authRepository;
+  final StorageRepository _storageRepository;
+
   final List<Trip> _trips = [];
+  StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<List<Trip>>? _tripsSubscription;
+  bool _loading = false;
+  String? _error;
 
-  /// Повний, невідфільтрований список виїздів.
+  /// Повний список виїздів поточного користувача.
   List<Trip> get trips => List.unmodifiable(_trips);
+  bool get isLoading => _loading;
+  String? get error => _error;
 
-  /// Унікальні види риби для фільтра.
+  /// Унікальні види риби для фільтра (рахується з поточного списку).
   List<String> get fishTypes {
-    final types = _trips.expand((t) => t.catchItems.map((c) => c.fishName)).toSet().toList()..sort();
+    final types = _trips.expand((t) => t.fishNames).toSet().toList()..sort();
     return types;
+  }
+
+  /// Загальна кількість виїздів.
+  int get tripsCount => _trips.length;
+
+  /// Кількість унікальних видів риби.
+  int get speciesCount => fishTypes.length;
+
+  /// Зміна версії при додаванні/оновленні/видаленні улову — використовується
+  /// для тригера перерахування статистики на екранах.
+  int _catchUpdateVersion = 0;
+  int get catchUpdateVersion => _catchUpdateVersion;
+
+  /// Загальна вага улову по всіх виїздах (кг).
+  Future<double> getTotalCatchWeight() async {
+    double total = 0;
+    for (final trip in _trips) {
+      try {
+        final catches = await _catchRepository.getCatches(trip.id);
+        for (final c in catches) {
+          total += CatchItem.weightValue(c.weight);
+        }
+      } catch (_) {
+        // Пропускаємо помилки завантаження улову окремих виїздів.
+      }
+    }
+    return total;
+  }
+
+  /// Вага найвагомішої окремої риби (найкращий трофей) по всіх виїздах (кг).
+  Future<double> getBestCatchWeight() async {
+    double best = 0;
+    for (final trip in _trips) {
+      try {
+        final catches = await _catchRepository.getCatches(trip.id);
+        for (final c in catches) {
+          final w = CatchItem.weightValue(c.weight);
+          if (w > best) best = w;
+        }
+      } catch (_) {
+        // Пропускаємо помилки завантаження улову окремих виїздів.
+      }
+    }
+    return best;
   }
 
   /// Унікальні назви водойм для випадаючого фільтра.
@@ -27,33 +88,182 @@ class TripsProvider extends ChangeNotifier {
     return names;
   }
 
-  /// Завантажити список виїздів (замість поточного).
-  void loadTrips(List<Trip> trips) {
-    _trips
-      ..clear()
-      ..addAll(trips);
+  TripsProvider(
+    this._repository,
+    this._catchRepository,
+    this._authRepository,
+    this._storageRepository,
+  ) {
+    _authSubscription = _authRepository.authStateChanges.listen((user) {
+      if (user != null) {
+        _bind(user.uid);
+      } else {
+        _unbind();
+      }
+    });
+  }
+
+  void _bind(String userId) {
+    _unbind();
+    _setLoading(true);
+    _tripsSubscription = _repository.watchTrips(userId).listen(
+      (trips) {
+        _trips
+          ..clear()
+          ..addAll(trips);
+        _setLoading(false);
+      },
+      onError: (e) {
+        _error = 'Помилка завантаження виїздів: $e';
+        _setLoading(false);
+      },
+    );
+  }
+
+  Future<void> _unbind() async {
+    await _tripsSubscription?.cancel();
+    _tripsSubscription = null;
+    _trips.clear();
     notifyListeners();
   }
+
+  void _setLoading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
+
+  void _setError(String? value) {
+    _error = value;
+    if (value != null) notifyListeners();
+  }
+
+  String _fishName(Trip t) => t.fishNames.isNotEmpty ? t.fishNames.first : '';
 
   /// Додати новий виїзд.
-  void addTrip(Trip trip) {
-    _trips.add(trip);
-    notifyListeners();
-  }
-
-  /// Редагувати існуючий виїзд за id.
-  void updateTrip(String id, Trip updated) {
-    final index = _trips.indexWhere((t) => t.id == id);
-    if (index != -1) {
-      _trips[index] = updated;
-      notifyListeners();
+  Future<void> addTrip(Trip trip) async {
+    _setError(null);
+    try {
+      await _repository.addTrip(trip);
+    } catch (e) {
+      _setError('Помилка збереження виїзду: $e');
+      rethrow;
     }
   }
 
-  /// Видалити виїзд за id.
-  void deleteTrip(String id) {
-    _trips.removeWhere((t) => t.id == id);
-    notifyListeners();
+  /// Редагувати існуючий виїзд за id.
+  Future<void> updateTrip(String id, Trip updated) async {
+    _setError(null);
+    try {
+      await _repository.updateTrip(updated);
+    } catch (e) {
+      _setError('Помилка оновлення виїзду: $e');
+      rethrow;
+    }
+  }
+
+  /// Видалити виїзд за id разом з усіма фото улову з хмарного сховища.
+  Future<void> deleteTrip(String id) async {
+    _setError(null);
+    try {
+      // Збираємо посилання на фото улову перед видаленням записів із Firestore.
+      final catches = await _catchRepository.getCatches(id);
+
+      // Видаляємо сам виїзд і його улов із Firestore (включаючи документи підколекції catches).
+      await _repository.deleteTrip(id);
+
+      // Видаляємо файли фото з Supabase Storage.
+      // Помилки видалення файлів не блокують видалення виїзду.
+      for (final c in catches) {
+        final path = storagePathFromUrl(c.imageUrl);
+        if (path != null) {
+          try {
+            await _storageRepository.deleteFile(path);
+          } catch (_) {
+            // Фото вже видалене або недоступне — продовжуємо.
+          }
+        }
+      }
+    } catch (e) {
+      _setError('Помилка видалення виїзду: $e');
+      rethrow;
+    }
+  }
+
+  /// Витягує об'єктний шлях файлу з публічного URL Supabase Storage.
+  /// Формат URL: https://{project}.supabase.co/storage/v1/object/public/photos/{path}
+  static String? storagePathFromUrl(String url) {
+    final marker = '/public/photos/';
+    final idx = url.indexOf(marker);
+    if (idx < 0) return null;
+    return url.substring(idx + marker.length);
+  }
+
+  /// Подивитися улов виїзду (підколекція `trips/{tripId}/catches`).
+  Stream<List<CatchItem>> watchCatches(String tripId) =>
+      _catchRepository.watchCatches(tripId);
+
+  /// Отримати улов виїзду за раз.
+  Future<List<CatchItem>> getCatches(String tripId) =>
+      _catchRepository.getCatches(tripId);
+
+  /// Додати позицію улову до виїзду.
+  Future<void> addCatch(String tripId, CatchItem catchItem) async {
+    _setError(null);
+    try {
+      await _catchRepository.addCatch(tripId, catchItem);
+      _catchUpdateVersion++;
+      notifyListeners();
+    } catch (e) {
+      _setError('Помилка збереження улову: $e');
+      rethrow;
+    }
+  }
+
+  /// Оновити позицію улову.
+  Future<void> updateCatch(String tripId, CatchItem catchItem) async {
+    _setError(null);
+    try {
+      await _catchRepository.updateCatch(tripId, catchItem);
+      _catchUpdateVersion++;
+      notifyListeners();
+    } catch (e) {
+      _setError('Помилка оновлення улову: $e');
+      rethrow;
+    }
+  }
+
+  /// Видалити позицію улову разом із її фото з хмарного сховища.
+  Future<void> deleteCatch(String tripId, String catchId) async {
+    _setError(null);
+    try {
+      // Отримуємо посилання на фото до видалення документу з Firestore.
+      final catches = await _catchRepository.getCatches(tripId);
+      CatchItem? item;
+      for (final c in catches) {
+        if (c.id == catchId) {
+          item = c;
+          break;
+        }
+      }
+      final path = item != null ? storagePathFromUrl(item.imageUrl) : null;
+
+      await _catchRepository.deleteCatch(tripId, catchId);
+
+      // Видаляємо файл фото з Supabase Storage.
+      // Помилки видалення файлу не блокують видалення позиції улову.
+      if (path != null) {
+        try {
+          await _storageRepository.deleteFile(path);
+        } catch (_) {
+          // Фото вже видалене або недоступне — продовжуємо.
+        }
+      }
+      _catchUpdateVersion++;
+      notifyListeners();
+    } catch (e) {
+      _setError('Помилка видалення улову: $e');
+      rethrow;
+    }
   }
 
   /// Фільтрує та сортує виїзди за вказаними параметрами.
@@ -89,7 +299,7 @@ class TripsProvider extends ChangeNotifier {
       return t.date.isAfter(cutoff);
     }).where((t) {
       if (fishType == null || fishType.isEmpty || fishType == 'Усі види') return true;
-      return t.catchItems.any((c) => c.fishName == fishType);
+      return t.fishNames.contains(fishType);
     }).where((t) {
       if (dateRange == null) return true;
       return !t.date.isBefore(dateRange.start) && !t.date.isAfter(dateRange.end);
@@ -117,99 +327,10 @@ class TripsProvider extends ChangeNotifier {
     return result;
   }
 
-  String _fishName(Trip t) {
-    if (t.catchItems.isNotEmpty) return t.catchItems.first.fishName;
-    return '';
-  }
-
-  /// Набір демо-даних для перевірки UI (замість реального бекенду).
-  static List<Trip> demoTrips() {
-    return [
-      Trip(
-        id: 'trip-1',
-        waterBodyName: 'Дніпровська затока',
-        location: 'Дніпровська затока',
-        date: DateTime(2026, 5, 24, 6, 20),
-        startTime: '06:20',
-        endTime: '12:00',
-        duration: '5 год 40 хв',
-        temperature: '+18°C',
-        weather: 'Сонячно',
-        wind: '3 м/с',
-        pressure: '752 мм',
-        imageUrl:
-            'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
-        tackle: ['Спіннинг Favorite X1 2.1м', 'Shimano Nasci C3000'],
-        catchItems: [
-          CatchItem(
-            fishName: 'Щука',
-            weight: '4,8 кг',
-            length: '72 см',
-            time: '08:15',
-          ),
-        ],
-        notes: 'Вранці клювало активно.',
-      ),
-      Trip(
-        id: 'trip-2',
-        waterBodyName: 'Озеро Біле',
-        location: 'Озеро Біле',
-        date: DateTime(2026, 5, 18, 5, 45),
-        startTime: '05:45',
-        endTime: '11:00',
-        duration: '5 год 15 хв',
-        temperature: '+14°C',
-        weather: 'Хмарно',
-        wind: '2 м/с',
-        pressure: '755 мм',
-        imageUrl:
-            'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80',
-        tackle: ['Brain Apex Feeder 3.6м'],
-        catchItems: [
-          CatchItem(fishName: 'Окунь', weight: '2,1 кг', length: '35 см', time: '07:30'),
-        ],
-        notes: 'Чиста вода, піщане дно.',
-      ),
-      Trip(
-        id: 'trip-3',
-        waterBodyName: 'Річка Десна',
-        location: 'Річка Десна',
-        date: DateTime(2026, 5, 10, 7, 0),
-        startTime: '07:00',
-        endTime: '13:00',
-        duration: '6 год 0 хв',
-        temperature: '+21°C',
-        weather: 'Сонячно',
-        wind: '4 м/с',
-        pressure: '750 мм',
-        imageUrl:
-            'https://images.unsplash.com/photo-1499363536502-87642509e31b?auto=format&fit=crop&w=900&q=80',
-        tackle: ['Воблер Rapala X-Rap 10'],
-        catchItems: [
-          CatchItem(fishName: 'Судак', weight: '3,4 кг', length: '60 см', time: '09:45'),
-        ],
-        notes: 'Тиха річка.',
-      ),
-      Trip(
-        id: 'trip-4',
-        waterBodyName: 'Київське водосховище',
-        location: 'Київське водосховище',
-        date: DateTime(2026, 5, 2, 5, 15),
-        startTime: '05:15',
-        endTime: '10:30',
-        duration: '5 год 15 хв',
-        temperature: '+16°C',
-        weather: 'Дощ',
-        wind: '3 м/с',
-        pressure: '748 мм',
-        imageUrl:
-            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
-        tackle: ['Lucky John Tioga 3.5" Pearl'],
-        catchItems: [
-          CatchItem(fishName: 'Лящ', weight: '5,2 кг', length: '58 см', time: '08:00'),
-        ],
-        notes: 'Клювало на червяка.',
-      ),
-    ];
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _tripsSubscription?.cancel();
+    super.dispose();
   }
 }
