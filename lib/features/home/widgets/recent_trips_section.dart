@@ -8,7 +8,7 @@ import '../../trips/screens/trip_detail_screen.dart';
 import 'recent_trip_card.dart';
 
 /// Секція "Останні виїзди" на екрані Головна.
-/// Показує реально два останні виїзди з TripsProvider; якщо виїздів немає — повідомляє користувача.
+/// Показує реально три останні виїзди з TripsProvider; якщо виїздів немає — повідомляє користувача.
 class RecentTripsSection extends StatelessWidget {
   const RecentTripsSection({super.key});
 
@@ -36,9 +36,9 @@ class RecentTripsSection extends StatelessWidget {
     final tripsProvider = context.watch<TripsProvider>();
     final allTrips = tripsProvider.trips;
 
-    // Два останні виїзди (найсвіжіші за датою)
+    // Три останні виїзди (найсвіжіші за датою)
     final sorted = List<Trip>.of(allTrips)..sort((a, b) => b.date.compareTo(a.date));
-    final recent = sorted.take(2).toList();
+    final recent = sorted.take(3).toList();
 
     Widget sectionHeader() {
       return Column(

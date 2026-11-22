@@ -17,8 +17,10 @@ class ArsenalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<TackleProvider>();
     final tackles = provider.allTackles;
-    // Останні додані снасті (найсвіжіші першими)
-    final recent = tackles.reversed.take(2).toList();
+    // Найпопулярніші снасті за кількістю виїздів (tripsCount)
+    final popular = [...tackles]
+      ..sort((a, b) => b.tripsCount.compareTo(a.tripsCount));
+    final topPopular = popular.take(2).toList();
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -50,7 +52,7 @@ class ArsenalCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          if (recent.isEmpty) ...[
+          if (topPopular.isEmpty) ...[
             // Порожній стан — снастей ще немає
             Container(
               width: double.infinity,
@@ -89,9 +91,9 @@ class ArsenalCard extends StatelessWidget {
               ),
             ),
           ] else ...[
-            ...recent.map((t) => _buildTackleItem(t)),
+            ...topPopular.map((t) => _buildTackleItem(t)),
           ],
-          SizedBox(height: recent.isEmpty ? 30 : 18),
+          SizedBox(height: topPopular.isEmpty ? 30 : 18),
 
           SizedBox(
             width: double.infinity,
