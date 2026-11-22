@@ -7,6 +7,7 @@ import '../../../core/widgets/tackle_card.dart';
 import '../../trips/widgets/trip_form_helpers.dart';
 import '../providers/tackle_provider.dart';
 import '../widgets/tackle_category_filters.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 class TackleScreen extends StatefulWidget {
   const TackleScreen({super.key});
@@ -167,7 +168,7 @@ class _TackleScreenState extends State<TackleScreen> {
                       category: t.category,
                       name: t.name,
                       notes: t.notes,
-                      tripsCount: '${t.tripsCount} виїздів',
+                      tripsCount: '${t.tripsCount} ${pluralize(t.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
                       onTap: () => showTackleFormSheet(
                         context,
                         isEditing: true,

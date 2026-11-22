@@ -11,6 +11,7 @@ import '../providers/trips_provider.dart';
 import '../widgets/trips_filters_bar.dart';
 import 'add_trip_screen.dart';
 import 'trip_detail_screen.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
@@ -133,7 +134,7 @@ class _TripsScreenState extends State<TripsScreen> {
 
                 // 3. Лічильник записів (реактивно з провайдера)
                 Text(
-                  '${trips.length} записи',
+                  '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

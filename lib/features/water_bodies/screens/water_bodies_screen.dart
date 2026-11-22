@@ -7,6 +7,7 @@ import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../core/widgets/water_body_card.dart';
 import '../providers/water_bodies_provider.dart';
 import '../widgets/water_body_type_filter.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 class WaterBodiesScreen extends StatefulWidget {
   const WaterBodiesScreen({super.key});
@@ -88,7 +89,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
 
                 // Лічильник записів
                 Text(
-                  '${provider.totalCount} записів',
+                  '${provider.totalCount} ${pluralize(provider.totalCount, 'запис', 'записи', 'записів')}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -109,7 +110,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                       imageUrl: wb.imageUrl,
                       type: wb.type,
                       name: wb.name,
-                      subtitle: '${wb.location} · ${wb.tripsCount} виїздів',
+                      subtitle: '${wb.location} · ${wb.tripsCount} ${pluralize(wb.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
                       onTap: () => showWaterBodyFormSheet(
                             context,
                             isEditing: true,

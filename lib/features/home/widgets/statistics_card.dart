@@ -6,6 +6,7 @@ import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../statistics/models/statistics_data.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 /// Картка "Статистика сезону" на екрані Головна.
 /// Показує реальну узагальнену статистику з TripsProvider за весь час,
@@ -113,7 +114,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       icon: Icons.calendar_today_outlined,
                       iconBgColor: AppColors.lightTealBg,
                       iconColor: AppColors.primaryTeal,
-                      label: 'ВИЇЗДІВ ЗА ВЕСЬ ЧАС',
+                      label: '${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів').toUpperCase()} ЗА ВЕСЬ ЧАС',
                       value: stats['tripsCount'] as String,
                     ),
                   ),

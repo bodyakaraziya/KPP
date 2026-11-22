@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 /// Картка з аватаром, ім'ям та статистикою користувача.
 class UserSummaryCard extends StatelessWidget {
@@ -193,7 +194,7 @@ class UserSummaryCard extends StatelessWidget {
                 Expanded(
                   child: _buildStatColumn(
                     value: tripsCount.toString(),
-                    label: 'виїзди',
+                    label: pluralize(tripsCount, 'виїзд', 'виїзди', 'виїздів'),
                   ),
                 ),
                 const VerticalDivider(
@@ -213,7 +214,7 @@ class UserSummaryCard extends StatelessWidget {
                 Expanded(
                   child: _buildStatColumn(
                     value: speciesCount.toString(),
-                    label: 'видів',
+                    label: pluralize(speciesCount, 'вид', 'види', 'видів'),
                   ),
                 ),
               ],
