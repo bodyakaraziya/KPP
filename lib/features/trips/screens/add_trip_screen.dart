@@ -168,6 +168,17 @@ class _AddTripScreenState extends State<AddTripScreen> {
     final end = _endTimeCtrl.text.trim();
     final userId = context.read<AuthProvider>().user?.uid ?? '';
 
+    // Склеюємо обрану дату з часом початку виїзду, щоб у trip.date був reaisний час,
+    // а не північ (00:00), який залишається якщо брати тільки дату.
+    final startParts = start.trim().split(':');
+    final tripDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(startParts[0]),
+      int.parse(startParts[1]),
+    );
+
     // Локація береться з обраної водойми, щоб не зберігати захардкожені дані.
     // Фото виїзду є власною істоюю — НЕ копіюється з водойми, вони незалежні.
     final waterBody = context.read<WaterBodiesProvider>().allWaterBodies.firstWhere(
@@ -195,7 +206,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
       userId: userId,
       waterBodyName: _selectedWaterBody,
       location: location,
-      date: date,
+      date: tripDate,
       startTime: start,
       endTime: end,
       duration: _durationText,

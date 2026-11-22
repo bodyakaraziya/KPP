@@ -167,6 +167,8 @@ class TackleCard extends StatelessWidget {
                   // Нотатки / опис
                   Text(
                     notes,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,

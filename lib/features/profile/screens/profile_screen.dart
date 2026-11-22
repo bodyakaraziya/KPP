@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/services/account_cleanup_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
@@ -54,7 +52,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   bool _isEditingPersonal = false;
   bool _isPasswordFormOpen = false;
   bool _isMenuOpen = false;
-  bool _isDeleting = false;
 
   // Дата останньої зміни пароля (для відношеного часу "оновлено X тому")
   DateTime? _passwordUpdatedAt;
@@ -388,104 +385,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> _signOut() => context.read<AuthProvider>().signOut();
 
-  /// Безповоротно видаляє обліковий запис і пов'язані з ним дані:
-  /// профіль, виїзди, улова, водойми, снасті та аватери.
-  /// Потребує поточного пароля для повторної автентифікації Firebase.
-  Future<void> _deleteAccount() async {
-    final user = _authRepository.currentUser;
-    if (user == null || user.email == null) return;
 
-    final confirmed = await _showDeleteConfirmDialog();
-    if (confirmed != true || !mounted) return;
 
-    final password = await _askDeletePassword();
-    if (password == null || !mounted) return;
-
-    final storage = context.read<StorageRepository>();
-    final authProvider = context.read<AuthProvider>();
-
-    setState(() => _isDeleting = true);
-    try {
-      // Спочатку видаляємо дані, поки ще є автентифікований сеанс
-      // (правила безпеки Firestore дозволяють видаляти лише свої документи).
-      await _authRepository.reauthenticate(email: user.email!, password: password);
-
-      await AccountCleanupService(
-        firestore: FirebaseFirestore.instance,
-        storage: storage,
-      ).deleteUserData(user.uid);
-
-      // Тепер саме обліковий запис у Firebase Auth.
-      await _authRepository.deleteCurrentUser();
-      await authProvider.signOut();
-
-      if (!mounted) return;
-      showAppSnackBar(
-        context,
-        message: 'Обліковий запис і всі дані видалено.',
-        isError: false,
-      );
-    } on Exception catch (e) {
-      if (!mounted) return;
-      showAppSnackBar(
-        context,
-        title: 'Не вдалося видалити обліковий запис',
-        message: e.toString().replaceFirst('Exception: ', ''),
-        isError: true,
-      );
-    } finally {
-      if (mounted) setState(() => _isDeleting = false);
-    }
-  }
-
-  /// Діалог підтвердження безповоротного видалення. Повертає true, якщо користувач підтвердив.
-  Future<bool?> _showDeleteConfirmDialog() => showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Видалити обліковий запис?'),
-          content: const Text(
-            'Це безповоротно видалить ваш профіль, всі виїзди, улов, '
-            'водойми та снасті, а також аватар. Відновити дані неможливо.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Скасувати'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFB3261E),
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Видалити'),
-            ),
-          ],
-        ),
-      );
-
-  /// Діалог введення поточного пароля для повторної автентифікації.
-  Future<String?> _askDeletePassword() {
-    final ctrl = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Підтвердження паролем'),
-        content: TextField(
-          controller: ctrl,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Поточний пароль'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Скасувати')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-            child: const Text('Продовжити'),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -650,32 +551,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                               icon: const Icon(Icons.logout_rounded, size: 20),
                               label: const Text(
                                 'Вийти з профілю',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: _isDeleting ? null : _deleteAccount,
-                              style: TextButton.styleFrom(
-                                backgroundColor: const Color(0xFFFCEEEE),
-                                foregroundColor: const Color(0xFFB3261E),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 13,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              icon: const Icon(Icons.delete_forever_rounded, size: 20),
-                              label: const Text(
-                                'Видалити обліковий запис і дані',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,

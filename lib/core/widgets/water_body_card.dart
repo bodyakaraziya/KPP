@@ -20,6 +20,7 @@ class WaterBodyCard extends StatelessWidget {
   final String type;
   final String name;
   final String location;
+  final String notes;
   final String tripsCount;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
@@ -31,6 +32,7 @@ class WaterBodyCard extends StatelessWidget {
     required this.type,
     required this.name,
     required this.location,
+    required this.notes,
     required this.tripsCount,
     this.onTap,
     this.onEdit,
@@ -117,16 +119,30 @@ class WaterBodyCard extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
+                  if (location.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
+                  ],
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      notes,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
