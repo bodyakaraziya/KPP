@@ -64,31 +64,70 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Підписка на оновлення профілю користувача у Firestore.
+  ///
+  /// Також виправляє розбіжності між Firebase Auth та Firestore:
+  /// якщо в Firestore немає імені, але воно є в Firebase Auth — записуємо його
+  /// у Firestore, і навпаки. Так імена зареєстрованих раніше користувачів
+  /// (коли профіль ще не писався або ім'я втрачено) відновлюється автоматично
+  /// при наступному вході.
   void _loadProfile(String uid) {
     _profileSubscription?.cancel();
     _profileSubscription = _repository.watchUserProfile(uid).listen((data) {
+      final authName = (_user?.displayName ?? '').trim();
+      String displayName;
+
       if (data != null) {
-        _profile = UserProfile(
-          uid: uid,
-          displayName: (data['displayName'] as String? ?? '').isNotEmpty
-              ? data['displayName'] as String
-              : (_user?.displayName ?? 'Користувач'),
-          email: data['email'] as String? ?? _user?.email,
-          phone: data['phone'] as String?,
-          photoURL: (data['photoURL'] as String? ?? '').isNotEmpty
-              ? data['photoURL'] as String
-              : _user?.photoURL,
-        );
+        final storedName = (data['displayName'] as String? ?? '').trim();
+        if (storedName.isNotEmpty) {
+          displayName = storedName;
+          // Синхронізуємо ім'я у Firebase Auth, якщо там воно відсутнє або інше.
+          if (authName.isEmpty || authName != storedName) {
+            unawaited(_applyAuthDisplayName(storedName));
+          }
+        } else if (authName.isNotEmpty) {
+          displayName = authName;
+          // Профіль у Firestore існує, але без імені — дописуємо з Firebase Auth.
+          unawaited(_saveDisplayNameToFirestore(authName));
+        } else {
+          displayName = 'Користувач';
+        }
+      } else if (authName.isNotEmpty) {
+        // Профілю ще немає у Firestore — створюємо з ім'ям із Firebase Auth.
+        displayName = authName;
+        unawaited(_saveDisplayNameToFirestore(authName));
       } else {
-        _profile = UserProfile(
-          uid: uid,
-          displayName: _user?.displayName ?? 'Користувач',
-          email: _user?.email,
-          photoURL: _user?.photoURL,
-        );
+        displayName = 'Користувач';
       }
+
+      _profile = UserProfile(
+        uid: uid,
+        displayName: displayName,
+        email: data != null ? data['email'] as String? : _user?.email,
+        phone: data != null ? data['phone'] as String? : null,
+        photoURL: (data != null && (data['photoURL'] as String? ?? '').isNotEmpty)
+            ? data['photoURL'] as String
+            : _user?.photoURL,
+      );
       notifyListeners();
     });
+  }
+
+  /// Оновлює displayName в Firebase Auth (не блокує завантаження профілю).
+  Future<void> _applyAuthDisplayName(String name) async {
+    try {
+      await _repository.updateProfile(displayName: name);
+    } catch (_) {
+      // Не блокуємо роботу програми через помилку синхронізації імені.
+    }
+  }
+
+  /// Зберігає ім'я у Firestore-профілі (не блокує завантаження профілю).
+  Future<void> _saveDisplayNameToFirestore(String name) async {
+    try {
+      await _repository.ensureProfileName(name);
+    } catch (_) {
+      // Не блокуємо роботу програми через помилку запису профілю.
+    }
   }
 
   /// Вхід користувача.
@@ -105,6 +144,31 @@ class AuthProvider extends ChangeNotifier {
       // може бути застарілим і користувача відразу розлогує, навіть якщо він
       // вже перейшов за посиланням із листа підтвердження.
       await _repository.reloadCurrentUser();
+
+      // Синхронізуємо локального користувача з актуальними даними з Firebase.
+      // reloadCurrentUser оновлює FirebaseAuth.currentUser, а AuthProvider._user
+      // може залишатися застарілим (іншим об'єктом без displayName).
+      _user = _repository.currentUser;
+
+      // Примусово стягуємо ім'я з Firebase Auth у Firestore, щоб воно
+      // з'явилося відразу після входу, а не лише після перезапуску додатка.
+      try {
+        final currentUser = _repository.currentUser;
+        final displayName = currentUser?.displayName;
+        if (currentUser != null && displayName != null && displayName.isNotEmpty) {
+          await _repository.ensureProfileName(displayName);
+          _profile = UserProfile(
+            uid: currentUser.uid,
+            displayName: displayName,
+            email: currentUser.email,
+            phone: null,
+            photoURL: currentUser.photoURL,
+          );
+          notifyListeners();
+        }
+      } catch (_) {
+        // Не блокуємо вхід через помилку синхронізації імені.
+      }
 
       // Спроба входу в Supabase Auth (не блокує основний функціонал, потрібно лише для завантаження фото)
       try {
@@ -145,6 +209,21 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         displayName: displayName,
       );
+
+      // Оновлюємо поточного користувача з Firebase, щоб displayName та
+      // emailVerified були актуальними одразу після реєстрації. Інакше в цьому
+      // ж сеансі може залишатися застарілий стан і ім'я показується як «Користувач»,
+      // а зміни особистих даних/фото не застосовуються до перезапуску додатку.
+      await _repository.reloadCurrentUser();
+
+      // Захист: якщо ім'я не записалося у Firestore під час реєстрації
+      // (помилка мережі, правила безпеки Firestore тощо), дописуємо його
+      // з Firebase Auth. Якщо ім'я там уже є — зміни не буде.
+      final current = _repository.currentUser;
+      final name = current?.displayName;
+      if (name != null && name.isNotEmpty) {
+        unawaited(_repository.ensureProfileName(name));
+      }
 
       // Також створюємо обліковий запис у Supabase Auth, щоб завантаження фото працювало
       // Не блокуємо основний реєстрацію, якщо Supabase Auth недоступний
@@ -227,6 +306,15 @@ class AuthProvider extends ChangeNotifier {
       if (displayName != null) {
         await _repository.updateProfile(displayName: displayName);
       }
+      // Оновлюємо профіль у пам'яті відразу, щоб зміни з'явилися без перезапуску.
+      _profile = UserProfile(
+        uid: _user!.uid,
+        displayName: name.isNotEmpty ? name : (_profile?.displayName ?? _user!.displayName ?? ''),
+        email: email ?? _profile?.email ?? _user!.email,
+        phone: phone ?? _profile?.phone ?? '',
+        photoURL: _profile?.photoURL ?? _user!.photoURL,
+      );
+      notifyListeners();
     } catch (e) {
       _setError(authErrorMessage(e));
     } finally {
@@ -243,6 +331,18 @@ class AuthProvider extends ChangeNotifier {
     try {
       if (_user == null) throw Exception('Користувач не авторизований');
       await _repository.saveProfileAvatar(photoURL);
+      // Примусово оновлюємо профіль у пам'яті, щоб аватар з'явився відразу,
+      // а не лише після перезапуску додатка.
+      if (_user != null) {
+        _profile = UserProfile(
+          uid: _user!.uid,
+          displayName: _profile?.displayName ?? _user!.displayName ?? '',
+          email: _profile?.email ?? _user!.email,
+          phone: _profile?.phone,
+          photoURL: photoURL,
+        );
+        notifyListeners();
+      }
     } catch (e) {
       _setError(authErrorMessage(e));
       rethrow;
