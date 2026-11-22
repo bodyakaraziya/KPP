@@ -35,6 +35,7 @@ class AppFilterDropdown<T> extends StatefulWidget {
     this.allOptionLabel,
     this.searchable = false,
     this.enabled = true,
+    this.forceActiveColor = false,
     this.width,
   });
 
@@ -54,6 +55,9 @@ class AppFilterDropdown<T> extends StatefulWidget {
   final bool searchable;
   /// Чи дозволено відкривати список.
   final bool enabled;
+  /// Примусово показувати текст і стрілку активним кольором, навіть якщо
+  /// value == null (наприклад, коли обрано кастомний діапазон дат).
+  final bool forceActiveColor;
   final double? width;
 
   @override
@@ -355,7 +359,8 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: _selectedItem() != null || widget.value != null
+                          color: widget.forceActiveColor ||
+                              _selectedItem() != null || widget.value != null
                               ? AppColors.textPrimary
                               : const Color(0xFF9AA8A7),
                         ),
@@ -367,7 +372,8 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                     Icon(
                       Icons.keyboard_arrow_down,
                       color:
-                          _isOpen || _selectedItem() != null || widget.value != null
+                          _isOpen || widget.forceActiveColor ||
+                              _selectedItem() != null || widget.value != null
                               ? AppColors.primaryTeal
                               : AppColors.textSecondary,
                       size: 20,

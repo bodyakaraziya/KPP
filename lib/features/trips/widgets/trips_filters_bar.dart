@@ -166,6 +166,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                               hint: periodHint,
                               allOptionLabel: 'За весь час',
                               value: widget.period,
+                              forceActiveColor: widget.customDateRange != null,
                               items: periodItems
                                   .map((name) => AppFilterItem(
                                         value: name,
