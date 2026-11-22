@@ -250,6 +250,39 @@ class AuthRepository {
     }
   }
 
+  // Повторна автентифікація поточного користувача (потрібна перед чутливими
+  // операціями, такими як видалення облікового запису).
+  Future<void> reauthenticate({
+    required String email,
+    required String password,
+  }) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null || user.email == null) {
+      throw Exception('Користувач не авторизований');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_translateAuthError(e.code));
+    }
+  }
+
+  // Видаляє обліковий запис поточного користувача з Firebase Auth.
+  // Вимагає нещодавнього входу (спочатку викличте [reauthenticate]).
+  Future<void> deleteCurrentUser() async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) throw Exception('Користувач не авторизований');
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_translateAuthError(e.code));
+    }
+  }
+
   // Вихід із системи
   Future<void> signOut() async {
     await _firebaseAuth.signOut();

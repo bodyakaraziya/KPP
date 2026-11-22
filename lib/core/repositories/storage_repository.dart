@@ -11,6 +11,10 @@ abstract class StorageRepository {
   Future<String> getDownloadUrl(String path);
   /// Видаляє файл за шляхом [path].
   Future<void> deleteFile(String path);
+  /// Повертає повні шляхи до файлів у "директорії" [path] бакета.
+  Future<List<String>> listFiles(String path);
+  /// Видаляє кілька файлів за один раз (послідовно).
+  Future<void> deleteFiles(List<String> paths);
 }
 
 /// Supabase Storage-реалізація [StorageRepository].
@@ -41,4 +45,27 @@ class SupabaseStorageRepository implements StorageRepository {
   @override
   Future<void> deleteFile(String path) async =>
       _supabase.storage.from(_bucket).remove([path]);
+
+  @override
+  Future<List<String>> listFiles(String path) async {
+    final normalized = path.isNotEmpty && !path.endsWith('/') ? '$path/' : path;
+    final response = await _supabase.storage.from(_bucket).list(path: normalized);
+    final files = response as List<dynamic>;
+    return files
+        .map((file) {
+          final name = file.name as String?;
+          if (name == null || name.isEmpty) return null;
+          // Supabase може повертати як повний шлях, так і тільки ім'я файлу.
+          return name.startsWith(normalized) ? name : '$normalized$name';
+        })
+        .whereType<String>()
+        .toList();
+  }
+
+  @override
+  Future<void> deleteFiles(List<String> paths) async {
+    for (final path in paths) {
+      await deleteFile(path);
+    }
+  }
 }
