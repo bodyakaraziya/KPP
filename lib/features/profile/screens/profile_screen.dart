@@ -53,6 +53,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   bool _isPasswordFormOpen = false;
   bool _isMenuOpen = false;
 
+  // Дата останньої зміни пароля (для відношеного часу "оновлено X тому")
+  DateTime? _passwordUpdatedAt;
+
   // Статистика профілю
   double _totalCatchWeight = 0;
   late final TripsProvider _tripsProvider;
@@ -360,7 +363,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       _currentPasswordCtrl.clear();
       _newPasswordCtrl.clear();
       _confirmPasswordCtrl.clear();
-      setState(() => _isPasswordFormOpen = false);
+      setState(() {
+        _isPasswordFormOpen = false;
+        _passwordUpdatedAt = DateTime.now();
+      });
       showAppSnackBar(
         context,
         message: 'Пароль успішно змінено!',
@@ -504,6 +510,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           PasswordCard(
                             isOpen: _isPasswordFormOpen,
                             hasPassword: hasPassword,
+                            lastUpdated: _passwordUpdatedAt,
                             onToggle: () => setState(
                               () => _isPasswordFormOpen = !_isPasswordFormOpen,
                             ),

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_text_field.dart';
 
 /// Картка "Пароль": розгортається у форму зміни пароля з оком-перемикачем.
 class PasswordCard extends StatelessWidget {
   final bool isOpen;
   final bool hasPassword;
+  final DateTime? lastUpdated;
   final VoidCallback onToggle;
   final VoidCallback onForgotPassword;
   final VoidCallback onChangePassword;
@@ -17,10 +19,11 @@ class PasswordCard extends StatelessWidget {
   final FormFieldValidator<String>? newPasswordValidator;
   final FormFieldValidator<String>? confirmPasswordValidator;
 
-  const PasswordCard({
+  PasswordCard({
     super.key,
     required this.isOpen,
     required this.hasPassword,
+    this.lastUpdated,
     required this.onToggle,
     required this.onForgotPassword,
     required this.onChangePassword,
@@ -66,7 +69,7 @@ class PasswordCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -78,14 +81,16 @@ class PasswordCard extends StatelessWidget {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Оновлено 3 місяці тому',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                          if (lastUpdated != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Оновлено ${formatRelativeTime(lastUpdated!)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
