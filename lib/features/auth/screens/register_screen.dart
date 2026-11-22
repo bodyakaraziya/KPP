@@ -148,10 +148,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               hintText: "Ваше ім'я",
               prefixIcon: Icons.person_outline,
               controller: _nameController,
-              textCapitalization: TextCapitalization.words,
+              textCapitalization: TextCapitalization.sentences,
               inputFormatters: [
                 LengthLimitingTextInputFormatter(20),
-                _NameCapitalizationFormatter(),
               ],
               validator: requiredValidator(fieldName: "ім'я"),
             ),
@@ -237,29 +236,3 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 }
 
-/// Форматер для поля імені: автоматично робить першу літеру кожного слова великою.
-/// Довжина рядка не змінюється, тому позиція курсора залишається на місці.
-class _NameCapitalizationFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue previous,
-    TextEditingValue current,
-  ) {
-    if (current.text.isEmpty) {
-      return current;
-    }
-
-    final capitalized = current.text.split(' ').map((word) {
-      if (word.isEmpty) {
-        return word;
-      }
-      return word[0].toUpperCase() + word.substring(1);
-    }).join(' ');
-
-    if (capitalized == current.text) {
-      return current;
-    }
-
-    return current.copyWith(text: capitalized);
-  }
-}
