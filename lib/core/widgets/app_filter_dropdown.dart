@@ -64,6 +64,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
   OverlayEntry? _overlayEntry;
   String _query = '';
 
+  /// Чи показувати поле пошуку всередині списку: якщо явно ввімкнено або
+  /// список довгий — шукування убере відчуття "забаганого" списку.
+  bool get _showSearch => widget.searchable || widget.items.length > 6;
+
   AppFilterItem<T>? _selectedItem() {
     for (final item in widget.items) {
       if (item.value == widget.value) {
@@ -106,6 +110,20 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
     _query = '';
+
+    // Середня висота списку, щоб розрахувати, куди йому виїхати: вниз або вгору.
+    final itemHeight = 44.0;
+    final maxVisible = 7;
+    final filtered = _filteredItems();
+    final total = filtered.length + (widget.allOptionLabel != null ? 1 : 0);
+    final visibleRows = total.clamp(0, maxVisible);
+    final searchHeight = _showSearch ? 52.0 : 0.0;
+    final dropdownHeight = searchHeight + visibleRows.toDouble() * itemHeight + 16.0;
+
+    final fieldBottom = offset.dy + size.height + 6;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final opensBelow = fieldBottom + dropdownHeight <= screenHeight;
+
     _overlayEntry = OverlayEntry(
       builder: (context) => StatefulBuilder(
         builder: (context, setDropdownState) => Stack(
@@ -120,7 +138,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
             ),
             Positioned(
               left: offset.dx,
-              top: offset.dy + size.height + 6,
+              top: opensBelow ? fieldBottom : offset.dy - dropdownHeight - 6,
               width: widget.width ?? size.width,
               child: _buildDropdown(setDropdownState),
             ),
@@ -140,7 +158,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     final filtered = _filteredItems();
     final hasAll = widget.allOptionLabel != null;
     final total = filtered.length + (hasAll ? 1 : 0);
-    final maxVisible = 4;
+    final maxVisible = 7;
     final itemHeight = 44.0;
 
     return Material(
@@ -151,7 +169,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.searchable)
+          if (_showSearch)
             Container(
               height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 12),
