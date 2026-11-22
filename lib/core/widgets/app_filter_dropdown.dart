@@ -158,7 +158,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     final filtered = _filteredItems();
     final hasAll = widget.allOptionLabel != null;
     final total = filtered.length + (hasAll ? 1 : 0);
-    final maxVisible = 7;
+    final maxVisible = 4;
     final itemHeight = 44.0;
 
     return Material(
@@ -216,10 +216,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
             )
           else
             SizedBox(
-              height: (total < maxVisible ? total : maxVisible).toDouble() * itemHeight,
+              height: (total < maxVisible ? total : maxVisible).toDouble() * itemHeight + 16,
               child: ScrollbarTheme(
                 data: ScrollbarThemeData(
-                  thickness: WidgetStateProperty.all(6.0),
+                  thickness: WidgetStateProperty.all(5.0),
                   radius: const Radius.circular(4),
                   thumbColor: WidgetStateProperty.all(AppColors.primaryTeal),
                   trackColor: WidgetStateProperty.all(
@@ -233,6 +233,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                   child: ListView.builder(
                     shrinkWrap: true,
                     physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
                     itemCount: total,
                     itemBuilder: (context, index) {
                   final isAll = hasAll && index == 0;
