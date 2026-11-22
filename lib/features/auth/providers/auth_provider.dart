@@ -101,6 +101,11 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository.signIn(email: email, password: password);
 
+      // Оновлюємо дані поточного користувача з Firebase, інакше emailVerified
+      // може бути застарілим і користувача відразу розлогує, навіть якщо він
+      // вже перейшов за посиланням із листа підтвердження.
+      await _repository.reloadCurrentUser();
+
       // Спроба входу в Supabase Auth (не блокує основний функціонал, потрібно лише для завантаження фото)
       try {
         await Supabase.instance.client.auth.signInWithPassword(
@@ -201,11 +206,24 @@ class AuthProvider extends ChangeNotifier {
     _setError(null);
     try {
       if (_user == null) throw Exception('Користувач не авторизований');
-      await _repository.saveProfileData(
-        name: displayName ?? _user!.displayName ?? 'Користувач',
-        phone: phone ?? '',
-        email: email,
-      );
+      // Ім'я беремо з Firestore-профілю (джерело істини), а не з заглушки,
+      // інакше при збереженні без зміни імені у Firestore писалося «Користувач»,
+      // що перезаписувало справжнє ім'я.
+      final name = (displayName ?? _profile?.displayName ?? _user!.displayName ?? '').trim();
+      if (name.isNotEmpty) {
+        await _repository.saveProfileData(
+          name: name,
+          phone: phone ?? '',
+          email: email,
+        );
+      } else {
+        // Немає дійсного імені — не перезаписуємо існуюче у Firestore заглушкою.
+        await _repository.saveProfileData(
+          name: _user!.displayName ?? '',
+          phone: phone ?? '',
+          email: email,
+        );
+      }
       if (displayName != null) {
         await _repository.updateProfile(displayName: displayName);
       }
