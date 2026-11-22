@@ -57,6 +57,19 @@ class UserSummaryCard extends StatelessWidget {
     );
   }
 
+  /// Форматує вагу у кг з до 3 знаків після коми, прибираючи зайві нулі.
+  /// 0,6 → "0,6", 0,600 → "0,6", 0,001 → "0,001", 10 → "10".
+  String _formatWeight(double kg) {
+    String formatted = kg.toStringAsFixed(3);
+    if (formatted.contains('.')) {
+      formatted = formatted.replaceAll(RegExp(r'0+$'), '');
+      if (formatted.endsWith('.')) {
+        formatted = formatted.substring(0, formatted.length - 1);
+      }
+    }
+    return formatted.replaceAll('.', ',');
+  }
+
   Widget _buildStatColumn({required String value, required String label}) {
     return Column(
       children: [
@@ -189,7 +202,7 @@ class UserSummaryCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _buildStatColumn(
-                    value: totalCatchWeight.toStringAsFixed(1).replaceAll('.', ','),
+                    value: _formatWeight(totalCatchWeight),
                     label: 'кг улов',
                   ),
                 ),

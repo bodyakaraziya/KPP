@@ -41,6 +41,7 @@ class _PasswordConfirmationDialogState
       title: const Text('Підтвердіть зміну Email'),
       content: TextField(
         controller: _passwordCtrl,
+        textCapitalization: TextCapitalization.none,
         autofocus: true,
         obscureText: _obscurePassword,
         inputFormatters: [LengthLimitingTextInputFormatter(128)],

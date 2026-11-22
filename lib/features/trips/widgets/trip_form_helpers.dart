@@ -157,6 +157,7 @@ class TripInputField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? additionalInputFormatters;
 
   const TripInputField({
@@ -168,6 +169,7 @@ class TripInputField extends StatelessWidget {
     this.maxLength = 100,
     this.readOnly = false,
     this.keyboardType,
+    this.textCapitalization = TextCapitalization.sentences,
     this.onChanged,
     this.onTap,
     this.additionalInputFormatters,
@@ -180,6 +182,7 @@ class TripInputField extends StatelessWidget {
       initialValue: initialValue,
       readOnly: readOnly,
       keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
       onChanged: onChanged,
       onTap: onTap,
       inputFormatters: [

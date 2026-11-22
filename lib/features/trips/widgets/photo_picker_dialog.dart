@@ -9,7 +9,11 @@ import '../../../core/utils/app_snackbar.dart';
 /// локальний файл (XFile). Завантаження у Supabase Storage відбувається пізніше
 /// — лише при збереженні виїзду або водойми.
 class PhotoPickerDialog extends StatefulWidget {
-  const PhotoPickerDialog({super.key});
+  /// Викликається коли користувач натискає «Скинути фото» — очікується, що
+  /// викликаючий код очистить поточне фото (поділюся станом) та покаже сірий плейсхолдер.
+  final VoidCallback? onReset;
+
+  const PhotoPickerDialog({super.key, this.onReset});
 
   @override
   State<PhotoPickerDialog> createState() => _PhotoPickerDialogState();
@@ -116,19 +120,60 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               ],
             ),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Скасувати',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: widget.onReset == null
+                        ? null
+                        : () {
+                            widget.onReset?.call();
+                            Navigator.pop(context);
+                          },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Color(0xFFB3261E),
+                      size: 18,
+                    ),
+                    label: const Text(
+                      'Скинути',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFB3261E),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Скасувати',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryTeal,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

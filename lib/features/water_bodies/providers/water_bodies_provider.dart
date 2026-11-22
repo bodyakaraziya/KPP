@@ -136,24 +136,65 @@ class WaterBodiesProvider extends ChangeNotifier {
   }
 
   Future<void> incrementTripsCount(String name) async {
-    if (_currentUserId == null) return;
     _setError(null);
     try {
-      await _repository.incrementTripsCount(name, _currentUserId!);
+      final index = _waterBodies.indexWhere((wb) => wb.name == name);
+      if (index == -1) {
+        // Локального документу з такою назвою немає — оновлюємо тільки в Firestore.
+        if (_currentUserId != null) {
+          await _repository.incrementTripsCount(name, _currentUserId!);
+        }
+        notifyListeners();
+        return;
+      }
+      final old = _waterBodies[index];
+      _waterBodies[index] = old.copyWith(tripsCount: old.tripsCount + 1);
+      notifyListeners();
+      if (_currentUserId != null) {
+        try {
+          await _repository.incrementTripsCount(name, _currentUserId!);
+        } catch (e) {
+          // Відкат локальної зміни, якщо хмарне оновлення не вдалося.
+          _waterBodies[index] = old;
+          notifyListeners();
+          rethrow;
+        }
+      }
       notifyListeners();
     } catch (e) {
       _setError('Помилка оновлення лічильника водойми: $e');
+      rethrow;
     }
   }
 
   Future<void> decrementTripsCount(String name) async {
-    if (_currentUserId == null) return;
     _setError(null);
     try {
-      await _repository.decrementTripsCount(name, _currentUserId!);
+      final index = _waterBodies.indexWhere((wb) => wb.name == name);
+      if (index == -1) {
+        if (_currentUserId != null) {
+          await _repository.decrementTripsCount(name, _currentUserId!);
+        }
+        notifyListeners();
+        return;
+      }
+      final old = _waterBodies[index];
+      final next = old.tripsCount > 0 ? old.tripsCount - 1 : 0;
+      _waterBodies[index] = old.copyWith(tripsCount: next);
+      notifyListeners();
+      if (_currentUserId != null) {
+        try {
+          await _repository.decrementTripsCount(name, _currentUserId!);
+        } catch (e) {
+          _waterBodies[index] = old;
+          notifyListeners();
+          rethrow;
+        }
+      }
       notifyListeners();
     } catch (e) {
       _setError('Помилка оновлення лічильника водойми: $e');
+      rethrow;
     }
   }
 

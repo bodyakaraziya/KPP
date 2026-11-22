@@ -43,7 +43,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
     final tripsProvider = context.watch<TripsProvider>();
     final trips = tripsProvider.trips;
 
-    // Перезавантажуємо уволи, якщо список виїздів змінився або оновився улов.
+    // Перезавантажуємо улови, якщо список виїздів змінився або оновився улов.
     final key = '${trips.map((t) => t.id).join('|')}|${tripsProvider.catchUpdateVersion}';
     if (_catchesFuture == null || _tripsKey != key) {
       _tripsKey = key;

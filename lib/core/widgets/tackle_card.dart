@@ -544,10 +544,12 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
     required String hintText,
     int maxLines = 1,
     int maxLength = 100,
+    TextCapitalization textCapitalization = TextCapitalization.sentences,
   }) {
     return TextFormField(
       controller: controller,
       initialValue: initialValue,
+      textCapitalization: textCapitalization,
       maxLines: maxLines,
       inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
       style: const TextStyle(

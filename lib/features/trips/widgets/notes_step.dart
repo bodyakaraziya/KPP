@@ -17,6 +17,7 @@ class NotesStep extends StatelessWidget {
       title: 'Нотатки',
       child: TextFormField(
         controller: notesCtrl,
+        textCapitalization: TextCapitalization.sentences,
         maxLines: 4,
         inputFormatters: [LengthLimitingTextInputFormatter(500)],
         decoration: InputDecoration(

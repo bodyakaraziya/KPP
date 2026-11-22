@@ -24,6 +24,9 @@ class RecentTripsSection extends StatelessWidget {
   }
 
   String _catchSummary(Trip trip) {
+    if (trip.maxWeightFishName.isNotEmpty && trip.maxWeight.isNotEmpty) {
+      return '${trip.maxWeightFishName} · ${trip.maxWeight}';
+    }
     final first = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
     return first.isNotEmpty ? first : 'Без улову';
   }

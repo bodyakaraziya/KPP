@@ -67,11 +67,16 @@ class FirestoreWaterBodyRepository implements WaterBodyRepository {
 
   @override
   Future<void> incrementTripsCount(String name, String userId) async {
-    final snap = await _bodies.where('name', isEqualTo: name).get();
+    // Фільтруємо і за userId, інакше правила безпеки Firestore (isOwner)
+    // відхилять запит з permission-denied: запит може повернути чужі документи.
+    final snap = await _bodies
+        .where('name', isEqualTo: name)
+        .where('userId', isEqualTo: userId)
+        .get();
     final owned = snap.docs.where((d) => d.data()['userId'] == userId).toList();
     if (owned.isEmpty) {
       // Водойми з такою назвою ще немає — створюємо, щоб лічільник виїздів працював.
-      await _bodies.add({
+      final ref = await _bodies.add({
         'name': name,
         'userId': userId,
         'type': '',
@@ -80,6 +85,9 @@ class FirestoreWaterBodyRepository implements WaterBodyRepository {
         'imageUrl': '',
         'tripsCount': 1,
       });
+      // Зберігаємо id документа у полі id, інакше fromJson не зможе його прочитати
+      // (json['id'] as String кине TypeCastError на null і увесь стрім списків зламається).
+      await ref.update({'id': ref.id});
       return;
     }
     await _bodies.doc(owned.first.id).update({'tripsCount': FieldValue.increment(1)});
@@ -87,7 +95,10 @@ class FirestoreWaterBodyRepository implements WaterBodyRepository {
 
   @override
   Future<void> decrementTripsCount(String name, String userId) async {
-    final snap = await _bodies.where('name', isEqualTo: name).get();
+    final snap = await _bodies
+        .where('name', isEqualTo: name)
+        .where('userId', isEqualTo: userId)
+        .get();
     final owned = snap.docs.where((d) => d.data()['userId'] == userId).toList();
     if (owned.isEmpty) return;
     await _bodies.doc(owned.first.id).update({'tripsCount': FieldValue.increment(-1)});

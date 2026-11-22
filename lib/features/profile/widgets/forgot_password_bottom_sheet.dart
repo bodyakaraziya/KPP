@@ -106,6 +106,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             prefixIcon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
             controller: _emailCtrl,
+            textCapitalization: TextCapitalization.none,
             maxLength: 254,
           ),
           if (_errorText != null) ...[

@@ -206,6 +206,8 @@ class _WaterBodyFormSheetContentState
   late final TextEditingController _notesCtrl;
   String? _customImageUrl; // існуюче посилання (з initialImageUrl)
   XFile? _customImageFile; // ново вибране локальне фото (ще не завантажене у хмару)
+  bool _photoReset = false; // фото скинуто користувачем — не показувати дефолтне
+  String? _photoUrlToDelete; // URL фото, яке треба видалити зі сховища при збереженні
 
 
   final List<String> _waterTypes = const [
@@ -241,12 +243,34 @@ class _WaterBodyFormSheetContentState
   Future<void> _pickPhoto() async {
     final file = await showDialog<XFile?>(
       context: context,
-      builder: (_) => const PhotoPickerDialog(),
+      builder: (_) => PhotoPickerDialog(
+        onReset: () {
+          setState(() {
+            _photoUrlToDelete = _customImageUrl;
+            _customImageUrl = null;
+            _customImageFile = null;
+            _photoReset = true;
+          });
+        },
+      ),
     );
     if (mounted && file != null) {
       setState(() => _customImageFile = file);
     }
   }
+
+  /// Плейсхолдер, коли фото водойми немає (після скидання або ще не додано).
+  Widget _waterBodyPhotoPlaceholder() => Container(
+        width: double.infinity,
+        height: 110,
+        color: const Color(0xFFF3F8F6),
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.add_a_photo,
+          color: AppColors.primaryTeal,
+          size: 32,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -255,11 +279,16 @@ class _WaterBodyFormSheetContentState
         ? media.viewInsets.bottom
         : media.viewPadding.bottom;
     final String photoUrl =
-        _customImageUrl ??
-        widget.initialImageUrl ??
-        (widget.isEditing
-            ? 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80'
-            : 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80');
+        _photoReset
+            ? ''
+            : (_customImageUrl != null && _customImageUrl!.isNotEmpty)
+                ? _customImageUrl!
+                : (widget.initialImageUrl != null && widget.initialImageUrl!.isNotEmpty)
+                    ? widget.initialImageUrl!
+                    : (widget.isEditing
+                        ? ''
+                        : 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80');
+    final bool hasPhoto = _customImageFile != null || photoUrl.isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(top: 32),
@@ -332,64 +361,54 @@ class _WaterBodyFormSheetContentState
                 onTap: _pickPhoto,
                 child: Stack(
                   children: [
-                    // Фото водойми
-                    _customImageFile != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: Image.file(
+                    // Фото водойми або плейсхолдер
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: _customImageFile != null
+                          ? Image.file(
                               File(_customImageFile!.path),
                               fit: BoxFit.cover,
                               width: double.infinity,
                               height: 110,
+                            )
+                          : hasPhoto
+                              ? Image.network(
+                                  photoUrl,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: 110,
+                                  errorBuilder: (context, error, stackTrace) => _waterBodyPhotoPlaceholder(),
+                                )
+                              : _waterBodyPhotoPlaceholder(),
+                    ),
+                    // Накладка з кнопкою зміни фото (тільки як є фото)
+                    if (hasPhoto)
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: Colors.black.withValues(alpha: 0.45),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.camera_alt_outlined,
+                              color: Colors.white,
+                              size: 30,
                             ),
-                          )
-                        : ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: Image.network(
-                              photoUrl,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: 110,
-                              errorBuilder: (context, error, stackTrace) => Container(
-                                width: double.infinity,
-                                height: 110,
-                                color: Colors.grey[300],
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  Icons.image,
-                                  size: 32,
-                                  color: Colors.grey[600],
-                                ),
+                            SizedBox(height: 6),
+                            Text(
+                              'Змінити фото',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                    // Накладка з кнопкою зміни фото
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        color: Colors.black.withValues(alpha: 0.45),
+                          ],
+                        ),
                       ),
-                      alignment: Alignment.center,
-                      child: const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.camera_alt_outlined,
-                            color: Colors.white,
-                            size: 30,
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Змінити фото',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -492,6 +511,19 @@ class _WaterBodyFormSheetContentState
                     }
                   }
 
+                  // Якщо фото скинуто і було старе — видаляємо старе зі сховища.
+                  if (_photoUrlToDelete != null) {
+                    final oldPath =
+                        TripsProvider.storagePathFromUrl(_photoUrlToDelete!);
+                    if (oldPath != null) {
+                      try {
+                        await storage.deleteFile(oldPath);
+                      } catch (_) {
+                        // Фото вже видалене або недоступне — продовжуємо.
+                      }
+                    }
+                  }
+
                   final body = WaterBody(
                     id: widget.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
                     userId: uid,
@@ -582,10 +614,12 @@ class _WaterBodyFormSheetContentState
     IconData? prefixIcon,
     int maxLines = 1,
     int maxLength = 100,
+    TextCapitalization textCapitalization = TextCapitalization.sentences,
   }) {
     return TextFormField(
       controller: controller,
       initialValue: controller == null ? initialValue : null,
+      textCapitalization: textCapitalization,
       maxLines: maxLines,
       inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
       style: const TextStyle(

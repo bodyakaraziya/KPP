@@ -66,8 +66,8 @@ class TripDetailScreen extends StatelessWidget {
                   },
                   onDelete: () => showDeleteTripDialog(
                     context,
-                    onDelete: () {
-                      context.read<TripsProvider>().deleteTrip(trip.id);
+                    onDelete: () async {
+                      await context.read<TripsProvider>().deleteTrip(trip.id);
                       Navigator.pop(context);
                     },
                   ),

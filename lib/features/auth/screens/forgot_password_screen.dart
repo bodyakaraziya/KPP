@@ -133,6 +133,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               controller: _emailController,
+              textCapitalization: TextCapitalization.none,
               maxLength: 254,
               validator: emailValidator(),
             ),

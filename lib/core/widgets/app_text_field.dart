@@ -10,6 +10,7 @@ class AppTextField extends StatefulWidget {
   final bool obscureText;
   final TextEditingController? controller;
   final TextInputType keyboardType;
+  final TextCapitalization textCapitalization;
   final FormFieldValidator<String>? validator;
   final List<TextInputFormatter>? inputFormatters;
   final int maxLength;
@@ -24,6 +25,7 @@ class AppTextField extends StatefulWidget {
     this.obscureText = false,
     this.controller,
     this.keyboardType = TextInputType.text,
+    this.textCapitalization = TextCapitalization.sentences,
     this.validator,
     this.inputFormatters,
     this.maxLength = 100,
@@ -65,6 +67,7 @@ class _AppTextFieldState extends State<AppTextField> {
             obscureText: widget.obscureText ? _obscureText : false,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             keyboardType: widget.keyboardType,
+            textCapitalization: widget.textCapitalization,
             validator: widget.validator,
             inputFormatters: [
               LengthLimitingTextInputFormatter(widget.maxLength),

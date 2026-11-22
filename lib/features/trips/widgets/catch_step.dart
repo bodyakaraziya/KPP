@@ -18,6 +18,10 @@ class CatchStep extends StatefulWidget {
   final ValueChanged<int> onRemoveFish;
   /// Редагувати існуючу позицію улову за індексом.
   final ValueChanged<int>? onEditFish;
+  /// Чи розгорнута панель зараз (керується батьківським екраном).
+  final bool expanded;
+  /// Викликається при натисканні на заголовок (розгорнути / згорнути).
+  final VoidCallback? onToggle;
 
   const CatchStep({
     super.key,
@@ -25,6 +29,8 @@ class CatchStep extends StatefulWidget {
     required this.onAddFish,
     required this.onRemoveFish,
     this.onEditFish,
+    this.expanded = false,
+    this.onToggle,
   });
 
   @override
@@ -32,8 +38,6 @@ class CatchStep extends StatefulWidget {
 }
 
 class _CatchStepState extends State<CatchStep> {
-  bool _expanded = false;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -46,7 +50,7 @@ class _CatchStepState extends State<CatchStep> {
         children: [
           // Заголовок — клік згортає / розгортає секцію
           InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: widget.onToggle ?? () => setState(() {}),
             borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -111,7 +115,7 @@ class _CatchStepState extends State<CatchStep> {
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            child: _expanded
+            child: widget.expanded
                 ? Padding(
                     padding: const EdgeInsets.only(
                       left: 18,
@@ -368,7 +372,14 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   Future<void> _pickPhoto() async {
     final file = await showDialog<XFile?>(
       context: context,
-      builder: (_) => const PhotoPickerDialog(),
+      builder: (_) => PhotoPickerDialog(
+        onReset: () {
+          setState(() {
+            _imageFile = null;
+            _imageUrl = null;
+          });
+        },
+      ),
     );
     if (mounted && file != null) {
       setState(() => _imageFile = file);
@@ -572,41 +583,12 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                     : (_imageUrl ?? '').isNotEmpty
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(18),
-                            child: Stack(
-                              children: [
-                                Image.network(
-                                  _imageUrl!,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: 150,
-                                  errorBuilder: (_, _, _) => _photoPlaceholder(),
-                                ),
-                                Positioned.fill(
-                                  child: Container(
-                                    color: Colors.black.withValues(alpha: 0.35),
-                                    alignment: Alignment.center,
-                                    child: const Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.camera_alt_outlined,
-                                          color: Colors.white,
-                                          size: 30,
-                                        ),
-                                        SizedBox(height: 6),
-                                        Text(
-                                          'Змінити фото',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            child: Image.network(
+                              _imageUrl!,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 150,
+                              errorBuilder: (_, _, _) => _photoPlaceholder(),
                             ),
                           )
                         : _photoPlaceholder(),
@@ -660,7 +642,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             ),
             const SizedBox(height: 22),
 
-            // Кнопки дій verтикально: «Додати улов» і «Скасувати» під ним
+            // Кнопки дій
             SizedBox(
               width: double.infinity,
               height: 52,

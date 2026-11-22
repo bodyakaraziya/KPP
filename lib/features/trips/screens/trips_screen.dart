@@ -150,14 +150,18 @@ class _TripsScreenState extends State<TripsScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
                     final trip = trips[index];
-                    final fishName = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
+                    final fishName =
+                        trip.maxWeightFishName.isNotEmpty
+                            ? trip.maxWeightFishName
+                            : (trip.fishNames.isNotEmpty ? trip.fishNames.first : '');
+                    final weight = trip.maxWeight.isNotEmpty ? trip.maxWeight : '';
                     return TripCard(
                       imageUrl: trip.imageUrl,
                       temperature: trip.temperature,
                       date: _formatDate(trip.date),
                       location: trip.location,
                       fishName: fishName,
-                      weight: '',
+                      weight: weight,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -178,15 +182,17 @@ class _TripsScreenState extends State<TripsScreen> {
                       },
                       onDelete: () => showDeleteTripDialog(
                         context,
-                        onDelete: () {
-                          context
-                              .read<WaterBodiesProvider>()
-                              .decrementTripsCount(trip.waterBodyName);
+                        onDelete: () async {
+                          final waterBodiesProvider =
+                              context.read<WaterBodiesProvider>();
+                          final tackleProvider = context.read<TackleProvider>();
+                          final tripsProvider = context.read<TripsProvider>();
+                          await waterBodiesProvider.decrementTripsCount(trip.waterBodyName);
                           // Зменшуємо лічильники виїздів для всіх снастей цього виїзду.
                           for (final tackleName in trip.tackle) {
-                            context.read<TackleProvider>().decrementTripsCount(tackleName);
+                            await tackleProvider.decrementTripsCount(tackleName);
                           }
-                          context.read<TripsProvider>().deleteTrip(trip.id);
+                          await tripsProvider.deleteTrip(trip.id);
                         },
                       ),
                     );

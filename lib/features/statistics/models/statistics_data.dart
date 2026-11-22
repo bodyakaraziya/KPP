@@ -22,7 +22,14 @@ double _parseWeight(String w) {
 }
 
 String _formatKg(double kg) {
-  return '${kg.toStringAsFixed(1).replaceAll('.', ',')} кг';
+  String formatted = kg.toStringAsFixed(3);
+  if (formatted.contains('.')) {
+    formatted = formatted.replaceAll(RegExp(r'0+$'), '');
+    if (formatted.endsWith('.')) {
+      formatted = formatted.substring(0, formatted.length - 1);
+    }
+  }
+  return '${formatted.replaceAll('.', ',')} кг';
 }
 
 String _fmtDm(DateTime d) {

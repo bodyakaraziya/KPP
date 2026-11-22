@@ -39,7 +39,7 @@ class WaterBody {
         location: json['location'] as String,
         notes: json['notes'] as String,
         imageUrl: json['imageUrl'] as String,
-        tripsCount: json['tripsCount'] as int? ?? 0,
+        tripsCount: (json['tripsCount'] as num?)?.toInt() ?? 0,
       );
 
   WaterBody copyWith({

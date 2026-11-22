@@ -225,28 +225,33 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                 ],
               ),
               const SizedBox(height: 18),
-              TextField(
-                controller: _urlController,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                inputFormatters: [LengthLimitingTextInputFormatter(2048)],
-                decoration: InputDecoration(
-                  labelText: 'Посилання на власний аватар',
-                  hintText: 'example.com/avatar.jpg',
-                  prefixIcon: const Icon(Icons.link),
-                  errorText: _urlError,
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+              SizedBox(
+                width: 260,
+                child: TextField(
+                  controller: _urlController,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  inputFormatters: [LengthLimitingTextInputFormatter(2048)],
+                  decoration: InputDecoration(
+                    labelText: 'Посилання на аватар',
+                    labelStyle: const TextStyle(fontSize: 12),
+                    hintText: 'example.com/avatar.jpg',
+                    prefixIcon: const Icon(Icons.link, size: 20),
+                    errorText: _urlError,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
+                  onChanged: (_) {
+                    setState(() {
+                      _urlError = null;
+                      _pickedImage = null;
+                    });
+                  },
                 ),
-                onChanged: (_) {
-                  setState(() {
-                    _urlError = null;
-                    _pickedImage = null;
-                  });
-                },
               ),
               const SizedBox(height: 16),
               _buildPreview(),
@@ -285,13 +290,16 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      icon: const Icon(Icons.delete_outline, size: 18),
+                      icon: const Icon(
+                        Icons.delete_outline, 
+                        color: Color(0xFFB3261E),
+                        size: 18),
                       label: const Text(
                         'Скинути',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: Color(0xFFB3261E),
                         ),
                       ),
                     ),

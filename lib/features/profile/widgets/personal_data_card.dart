@@ -129,10 +129,12 @@ class PersonalDataCard extends StatelessWidget {
     TextInputType keyboardType = TextInputType.text,
     FormFieldValidator<String>? validator,
     List<TextInputFormatter>? formatters,
+    TextCapitalization textCapitalization = TextCapitalization.sentences,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
       validator: validator,
       inputFormatters: formatters,
       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -298,6 +300,7 @@ class PersonalDataCard extends StatelessWidget {
           prefixIcon: Icons.mail_outline,
           hintText: 'you@example.com',
           keyboardType: TextInputType.emailAddress,
+          textCapitalization: TextCapitalization.none,
           formatters: [LengthLimitingTextInputFormatter(254)],
         ),
         const SizedBox(height: 14),

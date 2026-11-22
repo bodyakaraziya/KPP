@@ -19,6 +19,8 @@ class Trip {
   final String imageUrl;
   final List<String> tackle;
   final List<String> fishNames; // види риби улову (для фільтрації без завантаження підколекції)
+  final String maxWeightFishName; // назва риби із найбільшою вагою (для попереднього перегляду картки)
+  final String maxWeight; // вага найвагомішої риби (для попереднього перегляду картки)
   final String notes;
 
   Trip({
@@ -37,6 +39,8 @@ class Trip {
     required this.imageUrl,
     this.tackle = const [],
     this.fishNames = const [],
+    this.maxWeightFishName = '',
+    this.maxWeight = '',
     this.notes = '',
   });
 
@@ -56,6 +60,8 @@ class Trip {
         'imageUrl': imageUrl,
         'tackle': tackle,
         'fishNames': fishNames,
+        'maxWeightFishName': maxWeightFishName,
+        'maxWeight': maxWeight,
         'notes': notes,
       };
 
@@ -75,6 +81,8 @@ class Trip {
         imageUrl: json['imageUrl'] as String,
         tackle: List<String>.from(json['tackle'] as List? ?? []),
         fishNames: List<String>.from(json['fishNames'] as List? ?? []),
+        maxWeightFishName: json['maxWeightFishName'] as String? ?? '',
+        maxWeight: json['maxWeight'] as String? ?? '',
         notes: json['notes'] as String? ?? '',
       );
 }

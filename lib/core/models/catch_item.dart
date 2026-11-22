@@ -60,22 +60,35 @@ class CatchItem {
     return double.tryParse(cleaned) ?? 0;
   }
 
-  /// Вага з одиницею виміру (кг), без подвійного «кг».
+  /// Вага з одиницею виміру (кг), без зайвих нулів і подвійного «кг».
   static String formatWeight(String w) {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
-    return trimmed.contains(RegExp(r'кг', caseSensitive: false))
-        ? trimmed
-        : '$trimmed кг';
+    final numeric = trimmed.replaceAll(RegExp(r'кг', caseSensitive: false), '').trim();
+    return _formatDecimal(numeric) + ' кг';
   }
 
-  /// Довжина з одиницею виміру (см), без подвійного «см».
+  /// Довжина з одиницею виміру (см), без зайвих нулів і подвійного «см».
   static String formatLength(String w) {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
-    return trimmed.contains(RegExp(r'см', caseSensitive: false))
-        ? trimmed
-        : '$trimmed см';
+    final numeric = trimmed.replaceAll(RegExp(r'см', caseSensitive: false), '').trim();
+    return _formatDecimal(numeric) + ' см';
+  }
+
+  /// Форматує десяткове число з до 3 знаків після коми, прибираючи зайві нулі.
+  /// 0,6 → "0,6", 0,600 → "0,6", 0,001 → "0,001", 10 → "10".
+  static String _formatDecimal(String s) {
+    final cleaned = s.replaceAll(',', '.');
+    final value = double.tryParse(cleaned) ?? 0;
+    String formatted = value.toStringAsFixed(3);
+    if (formatted.contains('.')) {
+      formatted = formatted.replaceAll(RegExp(r'0+$'), '');
+      if (formatted.endsWith('.')) {
+        formatted = formatted.substring(0, formatted.length - 1);
+      }
+    }
+    return formatted.replaceAll('.', ',');
   }
 
   /// Позиція улову з найбільшою вагою (або null, якщо список порожній).
