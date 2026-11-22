@@ -39,7 +39,7 @@ class WaterBody {
         location: json['location'] as String,
         notes: json['notes'] as String,
         imageUrl: json['imageUrl'] as String,
-        tripsCount: (json['tripsCount'] as num?)?.toInt() ?? 0,
+        tripsCount: ((json['tripsCount'] as num?)?.toInt() ?? 0).clamp(0, 1000000),
       );
 
   WaterBody copyWith({
@@ -60,7 +60,7 @@ class WaterBody {
       location: location ?? this.location,
       notes: notes ?? this.notes,
       imageUrl: imageUrl ?? this.imageUrl,
-      tripsCount: tripsCount ?? this.tripsCount,
+      tripsCount: (tripsCount ?? this.tripsCount).clamp(0, 1000000),
     );
   }
 }

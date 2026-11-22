@@ -31,7 +31,7 @@ class Tackle {
         category: json['category'] as String,
         name: json['name'] as String,
         notes: json['notes'] as String,
-        tripsCount: (json['tripsCount'] as num?)?.toInt() ?? 0,
+        tripsCount: ((json['tripsCount'] as num?)?.toInt() ?? 0).clamp(0, 1000000),
       );
 
   Tackle copyWith({
@@ -48,7 +48,7 @@ class Tackle {
       category: category ?? this.category,
       name: name ?? this.name,
       notes: notes ?? this.notes,
-      tripsCount: tripsCount ?? this.tripsCount,
+      tripsCount: (tripsCount ?? this.tripsCount).clamp(0, 1000000),
     );
   }
 }

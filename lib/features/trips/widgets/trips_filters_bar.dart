@@ -18,6 +18,7 @@ class TripsFiltersBar extends StatefulWidget {
   final ValueChanged<String?> onPeriodChanged;
   final ValueChanged<DateTimeRange?> onDateRangeChanged;
   final ValueChanged<String?> onFishTypeChanged;
+  final VoidCallback? onReset;
 
   const TripsFiltersBar({
     super.key,
@@ -31,6 +32,7 @@ class TripsFiltersBar extends StatefulWidget {
     required this.onPeriodChanged,
     required this.onDateRangeChanged,
     required this.onFishTypeChanged,
+    this.onReset,
   });
 
   @override
@@ -200,27 +202,55 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                     onChanged: widget.onFishTypeChanged,
                   ),
                   const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () => setState(() => isExpanded = false),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryTeal,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: widget.onReset,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textSecondary,
+                            side: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const SizedBox(
+                            // height: 48,
+                            child: Center(
+                              child: Text(
+                                'Скинути',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        'Показати виїзди',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => setState(() => isExpanded = false),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryTeal,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Застосувати',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),

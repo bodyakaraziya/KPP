@@ -110,7 +110,9 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                       imageUrl: wb.imageUrl,
                       type: wb.type,
                       name: wb.name,
-                      subtitle: '${wb.location} · ${wb.tripsCount} ${pluralize(wb.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
+                      location: wb.location,
+                      tripsCount:
+                          '${wb.tripsCount} ${pluralize(wb.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
                       onTap: () => showWaterBodyFormSheet(
                             context,
                             isEditing: true,

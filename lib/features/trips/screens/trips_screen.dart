@@ -129,6 +129,12 @@ class _TripsScreenState extends State<TripsScreen> {
                       setState(() => _customDateRange = val),
                   onFishTypeChanged: (val) =>
                       setState(() => _fishType = val),
+                  onReset: () => setState(() {
+                    _filterWaterBody = null;
+                    _filterPeriod = null;
+                    _customDateRange = null;
+                    _fishType = null;
+                  }),
                 ),
                 const SizedBox(height: 20),
 
