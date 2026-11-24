@@ -8,6 +8,7 @@ import '../../../core/widgets/trip_card.dart';
 import '../../tackle/providers/tackle_provider.dart';
 import '../../water_bodies/providers/water_bodies_provider.dart';
 import '../providers/trips_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../widgets/trips_filters_bar.dart';
 import 'add_trip_screen.dart';
 import 'trip_detail_screen.dart';
@@ -49,6 +50,7 @@ class _TripsScreenState extends State<TripsScreen> {
     // Список виїздів беремо із провайдера стану (лаба №5, завдання 3.3).
     // Фільтрація керується локально на цьому екрані, щоб не просочуватися на інші екрани.
     final tripsProvider = context.watch<TripsProvider>();
+    final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.filterTrips(
       waterBody: _filterWaterBody,
       period: _filterPeriod,
@@ -59,13 +61,16 @@ class _TripsScreenState extends State<TripsScreen> {
     final bool canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+      backgroundColor: settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.35],
           ),
         ),
@@ -144,10 +149,10 @@ class _TripsScreenState extends State<TripsScreen> {
                   children: [
                     Text(
                       '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       ),
                     ),
                     if (_filterWaterBody != null ||
@@ -251,6 +256,7 @@ class _TripsScreenState extends State<TripsScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,7 +265,7 @@ class _TripsScreenState extends State<TripsScreen> {
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
             letterSpacing: -0.5,
           ),
         ),
@@ -268,7 +274,7 @@ class _TripsScreenState extends State<TripsScreen> {
           'Усі рибальські історії в одному місці',
           style: TextStyle(
             fontSize: 14,
-            color: AppColors.textSecondary,
+            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
             height: 1.35,
           ),
         ),

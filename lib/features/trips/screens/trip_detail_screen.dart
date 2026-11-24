@@ -13,6 +13,7 @@ import '../widgets/trip_detail_chips.dart';
 import '../widgets/trip_detail_hero_card.dart';
 import '../widgets/trip_detail_section_card.dart';
 import '../widgets/trip_detail_top_bar.dart';
+import '../../profile/providers/settings_provider.dart';
 import 'add_trip_screen.dart';
 
 const List<String> _tripDetailMonths = [
@@ -44,16 +45,20 @@ class TripDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateStr = _formatTripDate(trip.date, trip.startTime);
+    final settings = context.watch<SettingsProvider>();
 
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.35],
           ),
         ),
@@ -142,11 +147,11 @@ class TripDetailScreen extends StatelessWidget {
                 TripDetailSectionCard(
                   title: 'Снасті',
                   child: trip.tackle.isEmpty
-                      ? const Text(
+                      ? Text(
                           'Снастей ще не додано',
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppColors.textSecondary,
+                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                           ),
                         )
                       : Column(
@@ -171,11 +176,11 @@ class TripDetailScreen extends StatelessWidget {
                       title: 'Улов',
                       badgeText: '${catches.length} риби',
                       child: catches.isEmpty
-                          ? const Text(
+                          ? Text(
                               'Улов не додано',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColors.textSecondary,
+                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                               ),
                             )
                           : Column(
@@ -206,7 +211,7 @@ class TripDetailScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       height: 1.45,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ),
                 ),

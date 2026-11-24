@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Форматер цифр мобільного номера України (без префікса +380).
 ///
@@ -93,30 +95,33 @@ class PersonalDataCard extends StatelessWidget {
     required this.phoneCtrl,
   });
 
-  Widget _buildInfoRow(IconData icon, String value) {
+  Widget _buildInfoRow(IconData icon, String value, SettingsProvider settings) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.textSecondary),
+        Icon(icon, size: 18, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+            style: TextStyle(
+              fontSize: 15,
+              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFieldLabel(String text) {
+  Widget _buildFieldLabel(String text, SettingsProvider settings) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
       ),
     );
@@ -130,6 +135,7 @@ class PersonalDataCard extends StatelessWidget {
     FormFieldValidator<String>? validator,
     List<TextInputFormatter>? formatters,
     TextCapitalization textCapitalization = TextCapitalization.sentences,
+    required SettingsProvider settings,
   }) {
     return TextFormField(
       controller: controller,
@@ -138,28 +144,35 @@ class PersonalDataCard extends StatelessWidget {
       validator: validator,
       inputFormatters: formatters,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.textSecondary,
+          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
-        prefixIcon: Icon(prefixIcon, color: AppColors.textSecondary, size: 20),
+        prefixIcon: Icon(
+          prefixIcon,
+          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+          size: 20,
+        ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+          borderSide: BorderSide(
+            color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -185,43 +198,47 @@ class PersonalDataCard extends StatelessWidget {
   Widget _buildPhoneField({
     required TextEditingController controller,
     required FormFieldValidator<String>? validator,
+    required SettingsProvider settings,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFieldLabel('Телефон'),
+        _buildFieldLabel('Телефон', settings),
         TextFormField(
           controller: controller,
           keyboardType: TextInputType.phone,
           validator: validator,
           inputFormatters: [PhoneDigitsFormatter()],
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
           ),
           decoration: InputDecoration(
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.phone_outlined,
-              color: AppColors.textSecondary,
+              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
               size: 20,
             ),
             prefixText: '+380 ',
-            prefixStyle: const TextStyle(
+            prefixStyle: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+              borderSide: BorderSide(
+                color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                width: 1.2,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -246,18 +263,28 @@ class PersonalDataCard extends StatelessWidget {
     );
   }
 
-  Widget _buildReadOnlyView() {
+  Widget _buildReadOnlyView(SettingsProvider settings) {
     return Column(
       children: [
-        _buildInfoRow(Icons.person_outline, name),
-        const Divider(color: Color(0xFFEEF3F1), height: 24),
-        _buildInfoRow(Icons.mail_outline, email),
-        const Divider(color: Color(0xFFEEF3F1), height: 24),
+        _buildInfoRow(Icons.person_outline, name, settings),
+        Divider(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : Color(0xFFEEF3F1),
+          height: 24,
+        ),
+        _buildInfoRow(Icons.mail_outline, email, settings),
+        Divider(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : Color(0xFFEEF3F1),
+          height: 24,
+        ),
         _buildInfoRow(
           Icons.phone_outlined,
           formatPhoneForDisplay(phone),
+          settings,
         ),
-        const Divider(color: Color(0xFFEEF3F1), height: 24),
+        Divider(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : Color(0xFFEEF3F1),
+          height: 24,
+        ),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
@@ -265,16 +292,24 @@ class PersonalDataCard extends StatelessWidget {
           child: TextButton.icon(
             onPressed: onEditTap,
             style: TextButton.styleFrom(
-              backgroundColor: AppColors.lightTealBg,
+              backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
               foregroundColor: AppColors.primaryTeal,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text(
+            icon: Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            ),
+            label: Text(
               'Редагувати профіль',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -282,19 +317,20 @@ class PersonalDataCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEditForm() {
+  Widget _buildEditForm(SettingsProvider settings) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFieldLabel("Ім'я"),
+        _buildFieldLabel("Ім'я", settings),
         _buildInputField(
           controller: firstNameCtrl,
           prefixIcon: Icons.person_outline,
           hintText: 'Ваше ім\'я',
           formatters: [LengthLimitingTextInputFormatter(20)],
+          settings: settings,
         ),
         const SizedBox(height: 14),
-        _buildFieldLabel('Email'),
+        _buildFieldLabel('Email', settings),
         _buildInputField(
           controller: emailCtrl,
           prefixIcon: Icons.mail_outline,
@@ -302,11 +338,13 @@ class PersonalDataCard extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           textCapitalization: TextCapitalization.none,
           formatters: [LengthLimitingTextInputFormatter(254)],
+          settings: settings,
         ),
         const SizedBox(height: 14),
         _buildPhoneField(
           controller: phoneCtrl,
           validator: phoneValidator(),
+          settings: settings,
         ),
         const SizedBox(height: 18),
         Row(
@@ -359,11 +397,15 @@ class PersonalDataCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         children: [
@@ -380,7 +422,7 @@ class PersonalDataCard extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.lightTealBg,
+                        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -394,12 +436,12 @@ class PersonalDataCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Особисті дані',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -409,9 +451,9 @@ class PersonalDataCard extends StatelessWidget {
                                 : '$name · $email',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -421,7 +463,7 @@ class PersonalDataCard extends StatelessWidget {
                       isExpanded
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ],
                 ),
@@ -429,10 +471,13 @@ class PersonalDataCard extends StatelessWidget {
             ),
           ),
           if (isExpanded) ...[
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(
+              color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+              height: 1,
+            ),
             Padding(
               padding: const EdgeInsets.all(18),
-              child: isEditing ? _buildEditForm() : _buildReadOnlyView(),
+              child: isEditing ? _buildEditForm(settings) : _buildReadOnlyView(settings),
             ),
           ],
         ],

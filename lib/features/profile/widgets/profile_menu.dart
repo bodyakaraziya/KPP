@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Випадаюче меню "Додатково" на екрані Профіль.
 class ProfileMenu extends StatelessWidget {
@@ -19,6 +21,7 @@ class ProfileMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     if (!isMenuOpen) return const SizedBox.shrink();
 
     return Positioned(
@@ -31,10 +34,10 @@ class ProfileMenu extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppColors.cardBorder,
+              color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
               width: 1.2,
             ),
           ),
@@ -42,14 +45,14 @@ class ProfileMenu extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
                 child: Text(
                   'Додатково',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+                    color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -57,6 +60,7 @@ class ProfileMenu extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.phishing_rounded,
                 label: 'Снасті',
+                isDarkTheme: settings.isDarkTheme,
                 onTap: () {
                   onClose();
                   onTackleTap();
@@ -65,6 +69,7 @@ class ProfileMenu extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.bar_chart_rounded,
                 label: 'Статистика',
+                isDarkTheme: settings.isDarkTheme,
                 onTap: () {
                   onClose();
                   onStatisticsTap();
@@ -80,6 +85,7 @@ class ProfileMenu extends StatelessWidget {
   Widget _buildMenuItem({
     required IconData icon,
     required String label,
+    required bool isDarkTheme,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -88,14 +94,18 @@ class ProfileMenu extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColors.textPrimary),
+            Icon(
+              icon,
+              size: 20,
+              color: isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            ),
             const SizedBox(width: 12),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
               ),
             ),
           ],

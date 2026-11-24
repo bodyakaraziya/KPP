@@ -387,11 +387,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     final hasPassword = _authRepository.usesPasswordProvider;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+          colors: [
+            settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+            settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+          ],
           stops: [0.0, 0.3],
         ),
       ),

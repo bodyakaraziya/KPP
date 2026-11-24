@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Пароль": розгортається у форму зміни пароля з оком-перемикачем.
 class PasswordCard extends StatelessWidget {
@@ -37,11 +39,15 @@ class PasswordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         children: [
@@ -59,7 +65,7 @@ class PasswordCard extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.lightTealBg,
+                        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -78,7 +84,7 @@ class PasswordCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                             ),
                           ),
                           if (lastUpdated != null) ...[
@@ -87,7 +93,7 @@ class PasswordCard extends StatelessWidget {
                               'Оновлено ${formatRelativeTime(lastUpdated!)}',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.textSecondary,
+                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -98,7 +104,7 @@ class PasswordCard extends StatelessWidget {
                       isOpen
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ],
                 ),
@@ -107,19 +113,22 @@ class PasswordCard extends StatelessWidget {
           ),
 
           if (isOpen) ...[
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(
+              color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+              height: 1,
+            ),
             Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!hasPassword) ...[
-                    const Text(
+                    Text(
                       'Для облікового запису без пароля використовуйте '
                       'відновлення паролю через пошту.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),

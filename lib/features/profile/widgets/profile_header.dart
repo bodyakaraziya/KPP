@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Шапка профілю: заголовок + кнопка розгортання меню.
 class ProfileHeader extends StatelessWidget {
@@ -15,6 +17,7 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return SizedBox(
       height: 70.0,
       child: Stack(
@@ -31,13 +34,13 @@ class ProfileHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     letterSpacing: -0.5,
                   ),
                 ),
                 Text(
                   'Налаштування та особисті дані',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 14, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                 ),
               ],
             ),
@@ -52,9 +55,12 @@ class ProfileHeader extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                  border: Border.all(
+                    color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                    width: 1.2,
+                  ),
                 ),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
@@ -65,14 +71,14 @@ class ProfileHeader extends StatelessWidget {
                     );
                   },
                   child: isMenuOpen
-                      ? const Icon(
+                      ? Icon(
                           Icons.clear,
-                          color: AppColors.textPrimary,
+                          color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                           size: 22,
                         )
-                      : const Icon(
+                      : Icon(
                           Icons.menu_rounded,
-                          color: AppColors.textPrimary,
+                          color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                           size: 22,
                         ),
                 ),

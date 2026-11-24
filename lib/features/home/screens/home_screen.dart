@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../../statistics/screens/statistics_screen.dart';
 import '../../tackle/screens/tackle_screen.dart';
 import '../widgets/arsenal_card.dart';
@@ -20,6 +21,7 @@ class HomeScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final profile = auth.profile;
+    final settings = context.watch<SettingsProvider>();
 
     final userName = (profile?.displayName ?? user?.displayName ?? '')
         .trim()
@@ -32,11 +34,14 @@ class HomeScreen extends StatelessWidget {
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'К';
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+          colors: [
+            settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+            settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+          ],
           stops: [0.0, 0.35],
         ),
       ),
@@ -83,6 +88,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildHeader(
       BuildContext context, String userName, String? avatarUrl, String userInitial) {
+    final settings = context.watch<SettingsProvider>();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -96,16 +102,16 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Гарний день, щоб згадати останній улов.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppColors.textSecondary,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   height: 1.35,
                 ),
               ),
