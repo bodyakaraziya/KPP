@@ -56,10 +56,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   // Дата останньої зміни пароля (для відношеного часу "оновлено X тому")
   DateTime? _passwordUpdatedAt;
 
-  // Статистика профілю
-  double _totalCatchWeight = 0;
-  late final TripsProvider _tripsProvider;
-
   @override
   void initState() {
     super.initState();
@@ -69,13 +65,8 @@ class _ProfileScreenState extends State<ProfileScreen>
     _currentPasswordCtrl = TextEditingController();
     _newPasswordCtrl = TextEditingController();
     _confirmPasswordCtrl = TextEditingController();
-    _tripsProvider = context.read<TripsProvider>();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_refreshEmailStatus());
-    unawaited(_loadStats());
-    // Перераховувати загальну вагу при зміні списку виїздів (наприклад, коли
-    // потік Firestore видасть дані після ініціалізації екрана).
-    _tripsProvider.addListener(_onTripsChanged);
   }
 
   @override
@@ -87,7 +78,6 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   void dispose() {
-    _tripsProvider.removeListener(_onTripsChanged);
     WidgetsBinding.instance.removeObserver(this);
     _emailStatusTimer?.cancel();
     _firstNameCtrl.dispose();
@@ -97,20 +87,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     _newPasswordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadStats() async {
-    final weight = await _tripsProvider.getTotalCatchWeight();
-    if (!mounted) return;
-    setState(() {
-      _totalCatchWeight = weight;
-    });
-  }
-
-  /// Перераховує загальну вагу улову, коли список виїздів у TripsProvider
-  /// оновився (наприклад, коли потік Firestore видасть дані після ініціалізації).
-  void _onTripsChanged() {
-    unawaited(_loadStats());
   }
 
   void _startEmailStatusPolling() {
@@ -393,7 +369,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     // Дані користувача беруться реактивно з AuthProvider (лаба №5, завдання 3.1–3.2).
     final auth = context.watch<AuthProvider>();
     final settings = context.watch<SettingsProvider>();
-    final tripsProvider = context.watch<TripsProvider>();
     final user = auth.user;
     final profile = auth.profile;
 
@@ -450,9 +425,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                             name: firstName,
                             avatarUrl: avatarUrl,
                             initial: initial,
-                            tripsCount: tripsProvider.tripsCount,
-                            speciesCount: tripsProvider.speciesCount,
-                            totalCatchWeight: _totalCatchWeight,
                             joinedAt: auth.user!.metadata.creationTime,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),

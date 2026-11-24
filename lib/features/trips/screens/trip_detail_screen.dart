@@ -6,6 +6,8 @@ import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/widgets/trip_card.dart';
 import '../providers/trips_provider.dart';
+import '../../tackle/providers/tackle_provider.dart';
+import '../../water_bodies/providers/water_bodies_provider.dart';
 import '../widgets/trip_detail_catch_item.dart';
 import '../widgets/trip_detail_chips.dart';
 import '../widgets/trip_detail_hero_card.dart';
@@ -14,8 +16,18 @@ import '../widgets/trip_detail_top_bar.dart';
 import 'add_trip_screen.dart';
 
 const List<String> _tripDetailMonths = [
-  'Січ', 'Лют', 'Бер', 'Кві', 'Трав', 'Черв',
-  'Лип', 'Серп', 'Вер', 'Жовт', 'Лист', 'Гру',
+  'Січ',
+  'Лют',
+  'Бер',
+  'Кві',
+  'Трав',
+  'Черв',
+  'Лип',
+  'Серп',
+  'Вер',
+  'Жовт',
+  'Лист',
+  'Гру',
 ];
 
 String _formatTripDate(DateTime date, String startTime) {
@@ -27,10 +39,7 @@ String _formatTripDate(DateTime date, String startTime) {
 class TripDetailScreen extends StatelessWidget {
   final Trip trip;
 
-  const TripDetailScreen({
-    super.key,
-    required this.trip,
-  });
+  const TripDetailScreen({super.key, required this.trip});
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +76,22 @@ class TripDetailScreen extends StatelessWidget {
                   onDelete: () => showDeleteTripDialog(
                     context,
                     onDelete: () async {
-                      await context.read<TripsProvider>().deleteTrip(trip.id);
-                      Navigator.pop(context);
+                      final waterBodiesProvider = context
+                          .read<WaterBodiesProvider>();
+                      final tackleProvider = context.read<TackleProvider>();
+                      final tripsProvider = context.read<TripsProvider>();
+                      await waterBodiesProvider.decrementTripsCount(
+                        trip.waterBodyName,
+                      );
+                      // Зменшуємо лічильники виїздів для всіх снастей цього виїзду.
+                      for (final tackleName in trip.tackle) {
+                        await tackleProvider.decrementTripsCount(tackleName);
+                      }
+                      await tripsProvider.deleteTrip(trip.id);
+
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
                     },
                   ),
                 ),
@@ -157,18 +180,17 @@ class TripDetailScreen extends StatelessWidget {
                             )
                           : Column(
                               children: [
-                                for (int i = 0; i < catches.length; i++)
-                                  ...[
-                                    TripDetailCatchItem(
-                                      imageUrl: catches[i].imageUrl,
-                                      fishName: catches[i].fishName,
-                                      weight: catches[i].weight,
-                                      length: catches[i].length,
-                                      time: catches[i].time,
-                                    ),
-                                    if (i < catches.length - 1)
-                                      const SizedBox(height: 12),
-                                  ],
+                                for (int i = 0; i < catches.length; i++) ...[
+                                  TripDetailCatchItem(
+                                    imageUrl: catches[i].imageUrl,
+                                    fishName: catches[i].fishName,
+                                    weight: catches[i].weight,
+                                    length: catches[i].length,
+                                    time: catches[i].time,
+                                  ),
+                                  if (i < catches.length - 1)
+                                    const SizedBox(height: 12),
+                                ],
                               ],
                             ),
                     );
@@ -180,9 +202,7 @@ class TripDetailScreen extends StatelessWidget {
                 TripDetailSectionCard(
                   title: 'Нотатки',
                   child: Text(
-                    trip.notes.isNotEmpty
-                        ? trip.notes
-                        : 'Нотаток ще немає',
+                    trip.notes.isNotEmpty ? trip.notes : 'Нотаток ще немає',
                     style: TextStyle(
                       fontSize: 15,
                       height: 1.45,

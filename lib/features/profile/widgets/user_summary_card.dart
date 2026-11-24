@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/ukrainian_plural.dart';
 
 /// Картка з аватаром, ім'ям та статистикою користувача.
 class UserSummaryCard extends StatelessWidget {
@@ -9,9 +8,6 @@ class UserSummaryCard extends StatelessWidget {
   final String? avatarUrl;
   final String initial;
   final VoidCallback onAvatarTap;
-  final int tripsCount;
-  final int speciesCount;
-  final double totalCatchWeight;
   final DateTime? joinedAt;
 
   const UserSummaryCard({
@@ -20,9 +16,6 @@ class UserSummaryCard extends StatelessWidget {
     this.avatarUrl,
     required this.initial,
     required this.onAvatarTap,
-    required this.tripsCount,
-    required this.speciesCount,
-    required this.totalCatchWeight,
     this.joinedAt,
   });
 
@@ -80,39 +73,6 @@ class UserSummaryCard extends StatelessWidget {
   String _joinedAtText(DateTime date) {
     final month = _monthsGenitive[date.month];
     return month != null ? 'У спільноті з $month ${date.year}' : '';
-  }
-
-  /// Форматує вагу у кг з до 3 знаків після коми, прибираючи зайві нулі.
-  /// 0,6 → "0,6", 0,600 → "0,6", 0,001 → "0,001", 10 → "10".
-  String _formatWeight(double kg) {
-    String formatted = kg.toStringAsFixed(3);
-    if (formatted.contains('.')) {
-      formatted = formatted.replaceAll(RegExp(r'0+$'), '');
-      if (formatted.endsWith('.')) {
-        formatted = formatted.substring(0, formatted.length - 1);
-      }
-    }
-    return formatted.replaceAll('.', ',');
-  }
-
-  Widget _buildStatColumn({required String value, required String label}) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-        ),
-      ],
-    );
   }
 
   @override
@@ -207,43 +167,6 @@ class UserSummaryCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 18),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          const SizedBox(height: 16),
-
-          // Статистика: reais значення (виїзди, кг улов, види)
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildStatColumn(
-                    value: tripsCount.toString(),
-                    label: pluralize(tripsCount, 'виїзд', 'виїзди', 'виїздів'),
-                  ),
-                ),
-                const VerticalDivider(
-                  color: AppColors.cardBorder,
-                  thickness: 1,
-                ),
-                Expanded(
-                  child: _buildStatColumn(
-                    value: _formatWeight(totalCatchWeight),
-                    label: 'кг улов',
-                  ),
-                ),
-                const VerticalDivider(
-                  color: AppColors.cardBorder,
-                  thickness: 1,
-                ),
-                Expanded(
-                  child: _buildStatColumn(
-                    value: speciesCount.toString(),
-                    label: pluralize(speciesCount, 'вид', 'види', 'видів'),
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
