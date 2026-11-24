@@ -139,13 +139,44 @@ class _TripsScreenState extends State<TripsScreen> {
                 const SizedBox(height: 20),
 
                 // 3. Лічильник записів (реактивно з провайдера)
-                Text(
-                  '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    if (_filterWaterBody != null ||
+                        _filterPeriod != null ||
+                        _fishType != null ||
+                        _customDateRange != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTeal.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: AppColors.primaryTeal.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Text(
+                          'фільтри активні',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryTeal,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
 
