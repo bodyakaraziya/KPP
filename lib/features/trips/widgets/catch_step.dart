@@ -88,24 +88,35 @@ class _CatchStepState extends State<CatchStep> {
                       ),
                     ],
                   ),
-                  TextButton.icon(
-                    onPressed: widget.onAddFish,
-                    style: TextButton.styleFrom(
-                      backgroundColor: AppColors.lightTealBg,
-                      foregroundColor: AppColors.primaryTeal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton.icon(
+                        onPressed: widget.onAddFish,
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.lightTealBg,
+                          foregroundColor: AppColors.primaryTeal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text(
+                          'Додати рибу',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      const SizedBox(width: 8),
+                      Icon(
+                        widget.expanded ? Icons.expand_less : Icons.expand_more,
+                        color: AppColors.textSecondary,
+                        size: 20,
                       ),
-                    ),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text(
-                      'Додати рибу',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
+                    ],
                   ),
                 ],
               ),
