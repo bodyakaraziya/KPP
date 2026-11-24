@@ -349,7 +349,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   child: const Padding(
                     padding: EdgeInsets.all(4),
                     child: Icon(
-                      Icons.chevron_right,
+                      Icons.close_rounded,
                       color: AppColors.textPrimary,
                       size: 24,
                     ),
