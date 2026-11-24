@@ -179,6 +179,32 @@ class _AddTripScreenState extends State<AddTripScreen> {
       int.parse(startParts[1]),
     );
 
+    // Перевірка: час закінчення має бути пізніше за час початку.
+    final endParts = end.trim().split(':');
+    if (endParts.length == 2) {
+      final startMins = int.parse(startParts[0]) * 60 + int.parse(startParts[1]);
+      final endMins = int.parse(endParts[0]) * 60 + int.parse(endParts[1]);
+      if (endMins <= startMins) {
+        showAppSnackBar(
+          context,
+          message: 'Час закінчення має бути пізніше за час початку',
+          isError: true,
+        );
+        return;
+      }
+    }
+
+    // Перевірка: дата та час початку не можуть бути в майбутньому.
+    final now = DateTime.now();
+    if (tripDate.isAfter(now)) {
+      showAppSnackBar(
+        context,
+        message: 'Дата та час початку не можуть бути в майбутньому',
+        isError: true,
+      );
+      return;
+    }
+
     // Локація береться з обраної водойми, щоб не зберігати захардкожені дані.
     // Фото виїзду є власною істоюю — НЕ копіюється з водойми, вони незалежні.
     final waterBody = context.read<WaterBodiesProvider>().allWaterBodies.firstWhere(
