@@ -12,6 +12,7 @@ class UserSummaryCard extends StatelessWidget {
   final int tripsCount;
   final int speciesCount;
   final double totalCatchWeight;
+  final DateTime? joinedAt;
 
   const UserSummaryCard({
     super.key,
@@ -22,6 +23,7 @@ class UserSummaryCard extends StatelessWidget {
     required this.tripsCount,
     required this.speciesCount,
     required this.totalCatchWeight,
+    this.joinedAt,
   });
 
   Widget _buildAvatar() {
@@ -56,6 +58,28 @@ class UserSummaryCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Місяці у родовому відмінку для фразу «У спільноті з місяця року».
+  static const _monthsGenitive = {
+    1: 'січня',
+    2: 'лютого',
+    3: 'березня',
+    4: 'квітня',
+    5: 'травня',
+    6: 'червня',
+    7: 'липня',
+    8: 'серпня',
+    9: 'вересня',
+    10: 'жовтня',
+    11: 'листопада',
+    12: 'грудня',
+  };
+
+  /// «У спільноті з травня 2023» тощо.
+  String _joinedAtText(DateTime date) {
+    final month = _monthsGenitive[date.month];
+    return month != null ? 'У спільноті з $month ${date.year}' : '';
   }
 
   /// Форматує вагу у кг з до 3 знаків після коми, прибираючи зайві нулі.
@@ -159,25 +183,26 @@ class UserSummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_outlined,
-                          size: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                        SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'У спільноті з травня 2023',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                    if (joinedAt != null)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _joinedAtText(joinedAt!),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),

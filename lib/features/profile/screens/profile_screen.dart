@@ -453,6 +453,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             tripsCount: tripsProvider.tripsCount,
                             speciesCount: tripsProvider.speciesCount,
                             totalCatchWeight: _totalCatchWeight,
+                            joinedAt: auth.user!.metadata.creationTime,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),
                           const SizedBox(height: 14),

@@ -1,7 +1,7 @@
 /// Модель водойми (озеро, річка, затока тощо).
 class WaterBody {
   final String id;
-  final String userId; // власник запиру (опція А — персональний журнал)
+  final String userId; 
   final String name;
   final String type;
   final String location;
