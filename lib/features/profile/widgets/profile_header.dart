@@ -16,7 +16,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 70.0,
+      height: 60.0,
       child: Stack(
         children: [
           // Заголовок
@@ -35,7 +35,6 @@ class ProfileHeader extends StatelessWidget {
                     letterSpacing: -0.5,
                   ),
                 ),
-                const SizedBox(height: 6),
                 Text(
                   'Налаштування та особисті дані',
                   style: TextStyle(fontSize: 14, color: AppColors.textSecondary),

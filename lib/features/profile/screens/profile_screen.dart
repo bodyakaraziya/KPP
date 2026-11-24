@@ -402,7 +402,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: ProfileHeader(
                     onMenuTap: () => setState(() => _isMenuOpen = !_isMenuOpen),
                     isMenuOpen: _isMenuOpen,
@@ -417,7 +417,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       return false;
                     },
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -428,7 +428,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                             joinedAt: auth.user!.metadata.creationTime,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),
+                          
                           const SizedBox(height: 14),
+
                           PersonalDataCard(
                             name: firstName,
                             email: email,
@@ -471,7 +473,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                             const SizedBox(height: 14),
                             EmailConfirmationBanner(pendingEmail: _pendingEmail!),
                           ],
+
                           const SizedBox(height: 14),
+
                           AppSettingsCard(
                             isDarkTheme: settings.isDarkTheme,
                             selectedLang: settings.language,
@@ -482,7 +486,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                             onLangChanged: (lang) =>
                                 settings.setLanguage(lang),
                           ),
+
                           const SizedBox(height: 14),
+
                           PasswordCard(
                             isOpen: _isPasswordFormOpen,
                             hasPassword: hasPassword,
@@ -505,7 +511,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                               fieldName: 'Повторіть пароль',
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton.icon(

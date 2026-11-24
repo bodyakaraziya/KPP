@@ -27,7 +27,7 @@ class AppSettingsCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.lightTealBg : Colors.white,
           borderRadius: BorderRadius.circular(18),
@@ -39,7 +39,7 @@ class AppSettingsCard extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isLightCard
                     ? const Color(0xFFEAF2F0)
@@ -49,7 +49,7 @@ class AppSettingsCard extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    height: 10,
+                    height: 6,
                     decoration: BoxDecoration(
                       color: isLightCard
                           ? const Color(0xFFC5D5D2)
@@ -59,7 +59,7 @@ class AppSettingsCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Container(
-                    height: 10,
+                    height: 6,
                     decoration: BoxDecoration(
                       color: isLightCard
                           ? const Color(0xFFC5D5D2)
@@ -70,7 +70,7 @@ class AppSettingsCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
             Icon(
               isLightCard
                   ? Icons.wb_sunny_outlined
@@ -80,7 +80,6 @@ class AppSettingsCard extends StatelessWidget {
                   ? AppColors.primaryTeal
                   : AppColors.textSecondary,
             ),
-            const SizedBox(height: 6),
             Text(
               isLightCard ? 'Світла' : 'Темна',
               style: TextStyle(

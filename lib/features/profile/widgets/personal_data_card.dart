@@ -373,7 +373,7 @@ class PersonalDataCard extends StatelessWidget {
               onTap: onExpandToggle,
               borderRadius: BorderRadius.circular(22),
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
                     Container(

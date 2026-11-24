@@ -52,7 +52,7 @@ class PasswordCard extends StatelessWidget {
               onTap: onToggle,
               borderRadius: BorderRadius.circular(22),
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
                     Container(

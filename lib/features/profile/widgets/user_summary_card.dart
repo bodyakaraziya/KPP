@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 
-/// Картка з аватаром, ім'ям та статистикою користувача.
+/// Картка з аватаром, ім'ям.
 class UserSummaryCard extends StatelessWidget {
   final String name;
   final String? avatarUrl;
@@ -78,7 +78,7 @@ class UserSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
