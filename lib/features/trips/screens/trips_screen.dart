@@ -166,7 +166,7 @@ class _TripsScreenState extends State<TripsScreen> {
                       imageUrl: trip.imageUrl,
                       temperature: trip.temperature,
                       date: _formatDate(trip.date),
-                      location: trip.location,
+                      location: trip.waterBodyName,
                       fishName: fishName,
                       weight: weight,
                       onTap: () {
