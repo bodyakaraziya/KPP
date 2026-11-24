@@ -81,138 +81,146 @@ class TackleCard extends StatelessWidget {
     final style = TackleStyle.fromCategory(category);
     final settings = context.watch<SettingsProvider>();
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-        decoration: BoxDecoration(
-          color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
-            width: 1.2,
-          ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+      decoration: BoxDecoration(
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Іконка категорії зліва
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: style.bgColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(style.icon, color: style.accentColor, size: 24),
-            ),
-            const SizedBox(width: 14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Ділова частина картки (іконка + інформація) — дотик відкриває редагування.
+          // Умисно знаходиться поза GestureDetector-кнопками дій, щоб тап по «Видалити»
+          // не потрапляв в одну gesture-arenu з картковим onTap і не блокувався ним.
+          GestureDetector(
+            onTap: onTap,
+            child: Row(
+              children: [
+                // Іконка категорії зліва
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: style.bgColor,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(style.icon, color: style.accentColor, size: 24),
+                ),
+                const SizedBox(width: 14),
 
-            // Основна інформація посередині
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Верхній рядок: Бейдж категорії + кількість виїздів
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // Основна інформація посередині
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: style.bgColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          category.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: style.accentColor,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
+                      // Верхній рядок: Бейдж категорії + кількість виїздів
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 13,
-                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            tripsCount,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
                             ),
+                            decoration: BoxDecoration(
+                              color: style.bgColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              category.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: style.accentColor,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                size: 13,
+                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                tripsCount,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
+                      const SizedBox(height: 6),
+
+                      // Назва снасті
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                        ),
+                      ),
+                      if (notes.isNotEmpty) ...[
+                        // Нотатки / опис
+                        Text(
+                          notes,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 6),
-
-                  // Назва снасті
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
-                    ),
-                  ),
-                  if (notes.isNotEmpty) ...[
-                    // Нотатки / опис
-                    Text(
-                      notes,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 4),
-
-            // Кнопки дій справа (Редагувати та Видалити)
-            Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  onPressed: onEdit,
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    size: 20,
-                    color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-                const SizedBox(height: 8),
-                IconButton(
-                  onPressed: onDelete,
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    size: 20,
-                    color: Color(0xFFB3261E),
-                  ),
-                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 4),
+
+          // Кнопки дій справа (Редагувати та Видалити) — саместні обробники натискання,
+          // не потрапляють в gesture-arену карткового onTap.
+          Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                onPressed: onEdit,
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(height: 8),
+              IconButton(
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 20,
+                  color: Color(0xFFB3261E),
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

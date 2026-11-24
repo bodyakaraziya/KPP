@@ -28,7 +28,7 @@ class TackleCategoryFilters extends StatelessWidget {
     final labels = [
       'Усі',
       ...categories.where((c) => c != 'Інше'),
-      if (categories.contains('Інше')) 'Ісше',
+      if (categories.contains('Інше')) 'Інше',
     ];
 
     return Wrap(
