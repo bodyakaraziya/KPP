@@ -417,7 +417,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       return false;
                     },
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -428,7 +428,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             joinedAt: auth.user!.metadata.creationTime,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),
-                          
+
                           const SizedBox(height: 14),
 
                           PersonalDataCard(

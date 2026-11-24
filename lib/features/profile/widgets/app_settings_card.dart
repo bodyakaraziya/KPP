@@ -29,10 +29,14 @@ class AppSettingsCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.lightTealBg : Colors.white,
+          color: isSelected
+              ? AppColors.lightTealBg
+              : (isDarkTheme ? AppColors.cardBackgroundDark : Colors.white),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? AppColors.primaryTeal : AppColors.cardBorder,
+            color: isSelected
+                ? AppColors.primaryTeal
+                : (isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder),
             width: isSelected ? 1.6 : 1.2,
           ),
         ),
@@ -78,7 +82,7 @@ class AppSettingsCard extends StatelessWidget {
               size: 18,
               color: isSelected
                   ? AppColors.primaryTeal
-                  : AppColors.textSecondary,
+                  : (isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
             ),
             Text(
               isLightCard ? 'Світла' : 'Темна',
@@ -87,7 +91,7 @@ class AppSettingsCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: isSelected
                     ? AppColors.primaryTeal
-                    : AppColors.textSecondary,
+                    : (isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
               ),
             ),
           ],
@@ -123,9 +127,12 @@ class AppSettingsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +187,10 @@ class AppSettingsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          const Divider(color: Color(0xFFEEF3F1), height: 1),
+          Divider(
+            color: isDarkTheme ? AppColors.cardBorderDark : Color(0xFFEEF3F1),
+            height: 1,
+          ),
           const SizedBox(height: 14),
 
           Row(
@@ -203,7 +213,7 @@ class AppSettingsCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE9EFED),
+                  color: isDarkTheme ? AppColors.cardBackgroundDark : const Color(0xFFE9EFED),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(

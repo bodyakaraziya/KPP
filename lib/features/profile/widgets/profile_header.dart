@@ -16,7 +16,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 60.0,
+      height: 70.0,
       child: Stack(
         children: [
           // Заголовок
