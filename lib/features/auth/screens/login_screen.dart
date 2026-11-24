@@ -9,6 +9,7 @@ import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../main/screens/main_screen.dart';
+import '../../profile/providers/settings_provider.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
@@ -65,6 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final settings = context.watch<SettingsProvider>();
     final isLoading = auth.isLoading;
 
     return AuthBackground(
@@ -74,19 +76,22 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'З поверненням',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Увійдіть, щоб продовжити вести щоденник',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 14,
+                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -128,14 +133,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         );
                       },
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     'Забули пароль?',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   ),
                 ),
@@ -144,9 +149,9 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 14),
 
             isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   )
                 : AppButton(text: 'Увійти', onPressed: _handleLogin),
@@ -155,11 +160,11 @@ class _LoginScreenState extends State<LoginScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Ще не маєте акаунта? ',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                 ),
                 GestureDetector(
@@ -173,12 +178,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           );
                         },
-                  child: const Text(
+                  child: Text(
                     'Зареєструватися',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   ),
                 ),

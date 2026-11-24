@@ -13,6 +13,7 @@ import '../repositories/storage_repository.dart';
 import '../theme/app_theme.dart';
 import 'app_filter_dropdown.dart';
 import '../utils/app_snackbar.dart';
+import '../../features/profile/providers/settings_provider.dart';
 import '../../features/trips/widgets/photo_picker_dialog.dart';
 
 class WaterBodyCard extends StatelessWidget {
@@ -41,14 +42,18 @@ class WaterBodyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(
+            color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
         child: Row(
           children: [
@@ -63,9 +68,13 @@ class WaterBodyCard extends StatelessWidget {
                 errorBuilder: (context, error, stackTrace) => Container(
                   width: 84,
                   height: 84,
-                  color: Colors.grey[300],
+                  color: settings.isDarkTheme ? const Color(0xFF4A5555) : Colors.grey[300],
                   alignment: Alignment.center,
-                  child: Icon(Icons.image, size: 28, color: Colors.grey[600]),
+                  child: Icon(
+                    Icons.image,
+                    size: 28,
+                    color: settings.isDarkTheme ? Colors.grey[400] : Colors.grey[600],
+                  ),
                 ),
               ),
             ),
@@ -82,10 +91,10 @@ class WaterBodyCard extends StatelessWidget {
                     children: [
                       Text(
                         type.toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -93,18 +102,18 @@ class WaterBodyCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_today_outlined,
                             size: 13,
-                            color: AppColors.textSecondary,
+                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             tripsCount,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
+                              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -114,10 +123,10 @@ class WaterBodyCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     ),
                   ),
                   if (location.isNotEmpty) ...[
@@ -126,9 +135,9 @@ class WaterBodyCard extends StatelessWidget {
                       location,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -138,9 +147,9 @@ class WaterBodyCard extends StatelessWidget {
                       notes,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -154,10 +163,10 @@ class WaterBodyCard extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: onEdit,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_outlined,
                     size: 20,
-                    color: AppColors.textSecondary,
+                    color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                   visualDensity: VisualDensity.compact,
                 ),
@@ -304,20 +313,21 @@ class _WaterBodyFormSheetContentState
   }
 
   /// Плейсхолдер, коли фото водойми немає (після скидання або ще не додано).
-  Widget _waterBodyPhotoPlaceholder() => Container(
+  Widget _waterBodyPhotoPlaceholder(SettingsProvider settings) => Container(
         width: double.infinity,
         height: 110,
-        color: const Color(0xFFF3F8F6),
+        color: settings.isDarkTheme ? const Color(0xFF1B2A28) : const Color(0xFFF3F8F6),
         alignment: Alignment.center,
-        child: const Icon(
+        child: Icon(
           Icons.add_a_photo,
-          color: AppColors.primaryTeal,
+          color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.primaryTeal,
           size: 32,
         ),
       );
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
         ? media.viewInsets.bottom
@@ -337,8 +347,8 @@ class _WaterBodyFormSheetContentState
     return Container(
       margin: const EdgeInsets.only(top: 32),
       padding: EdgeInsets.fromLTRB(22, 12, 22, bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -352,7 +362,7 @@ class _WaterBodyFormSheetContentState
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
+                  color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -365,20 +375,20 @@ class _WaterBodyFormSheetContentState
               children: [
                 Text(
                   widget.isEditing ? 'Редагувати водойму' : 'Нова водойма',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
                 InkWell(
                   onTap: () => Navigator.pop(context),
                   borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
                     child: Icon(
                       Icons.close_rounded,
-                      color: AppColors.textPrimary,
+                      color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       size: 24,
                     ),
                   ),
@@ -390,9 +400,9 @@ class _WaterBodyFormSheetContentState
               widget.isEditing
                   ? 'Змініть дані та збережіть'
                   : 'Додайте улюблене місце до довідника',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 18),
@@ -421,9 +431,9 @@ class _WaterBodyFormSheetContentState
                                   fit: BoxFit.cover,
                                   width: double.infinity,
                                   height: 110,
-                                  errorBuilder: (context, error, stackTrace) => _waterBodyPhotoPlaceholder(),
+                                  errorBuilder: (context, error, stackTrace) => _waterBodyPhotoPlaceholder(settings),
                                 )
-                              : _waterBodyPhotoPlaceholder(),
+                              : _waterBodyPhotoPlaceholder(settings),
                     ),
                     // Накладка з кнопкою зміни фото (тільки як є фото)
                     if (hasPhoto)
@@ -460,15 +470,16 @@ class _WaterBodyFormSheetContentState
             const SizedBox(height: 18),
 
             // Поле: Назва
-            _buildLabel('Назва'),
+            _buildLabel('Назва', settings),
             _buildTextField(
               controller: _nameCtrl,
               hintText: 'Наприклад, Озеро Синє',
+              settings: settings,
             ),
             const SizedBox(height: 14),
 
             // Поле: Тип (випадаючий список в стилі решти форми)
-            _buildLabel('Тип'),
+            _buildLabel('Тип', settings),
             AppFilterDropdown<String>(
               hint: 'Оберіть тип водойми',
               items: _waterTypes
@@ -482,21 +493,23 @@ class _WaterBodyFormSheetContentState
             const SizedBox(height: 14),
 
             // Поле: Локація
-            _buildLabel('Локація'),
+            _buildLabel('Локація', settings),
             _buildTextField(
               controller: _locationCtrl,
               hintText: 'Область або координати',
               prefixIcon: Icons.map_outlined,
+              settings: settings,
             ),
             const SizedBox(height: 14),
 
             // Поле: Нотатки
-            _buildLabel('Нотатки'),
+            _buildLabel('Нотатки', settings),
             _buildTextField(
               controller: _notesCtrl,
               hintText: 'Особливості місця...',
               maxLines: 2,
               maxLength: 500,
+              settings: settings,
             ),
             const SizedBox(height: 22),
 
@@ -593,7 +606,7 @@ class _WaterBodyFormSheetContentState
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryTeal,
+                  backgroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -621,12 +634,12 @@ class _WaterBodyFormSheetContentState
               height: 44,
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
+                child: Text(
                   'Скасувати',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+                    color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   ),
                 ),
               ),
@@ -637,15 +650,15 @@ class _WaterBodyFormSheetContentState
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(String text, SettingsProvider settings) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
       ),
     );
@@ -659,6 +672,7 @@ class _WaterBodyFormSheetContentState
     int maxLines = 1,
     int maxLength = 100,
     TextCapitalization textCapitalization = TextCapitalization.sentences,
+    required SettingsProvider settings,
   }) {
     return TextFormField(
       controller: controller,
@@ -666,35 +680,38 @@ class _WaterBodyFormSheetContentState
       textCapitalization: textCapitalization,
       maxLines: maxLines,
       inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.textSecondary,
+          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: AppColors.textSecondary, size: 20)
+            ? Icon(prefixIcon, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary, size: 20)
             : null,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+          borderSide: BorderSide(
+            color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primaryTeal,
+          borderSide: BorderSide(
+            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
             width: 1.5,
           ),
         ),
@@ -712,9 +729,10 @@ Future<void> showDeleteWaterBodyDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
     builder: (ctx) {
+      final settings = ctx.watch<SettingsProvider>();
       return Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        surfaceTintColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -727,21 +745,21 @@ Future<void> showDeleteWaterBodyDialog(
                 size: 30,
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Видалити водойму?',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Водойму буде видалено з довідника. Виїзди залишаться незмінними.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppColors.textSecondary,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -751,12 +769,12 @@ Future<void> showDeleteWaterBodyDialog(
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
+                    child: Text(
                       'Скасувати',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ),

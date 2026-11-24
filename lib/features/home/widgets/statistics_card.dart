@@ -7,6 +7,7 @@ import '../../../core/models/trip.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../statistics/models/statistics_data.dart';
 import '../../../core/utils/ukrainian_plural.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Статистика сезону" на екрані Головна.
 /// Показує реальну узагальнену статистику з TripsProvider за весь час,
@@ -42,6 +43,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
   @override
   Widget build(BuildContext context) {
     final tripsProvider = context.watch<TripsProvider>();
+    final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.trips;
 
     // Перезавантажуємо улови, якщо список виїздів змінився або оновився улов.
@@ -58,9 +60,9 @@ class _StatisticsCardState extends State<StatisticsCard> {
           return Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.cardBackground,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder, width: 1.2),
             ),
             child: const Center(child: CircularProgressIndicator()),
           );
@@ -80,14 +82,14 @@ class _StatisticsCardState extends State<StatisticsCard> {
         return Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.cardBackground,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder, width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -95,13 +97,13 @@ class _StatisticsCardState extends State<StatisticsCard> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Ваші досягнення та динаміка улову',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -116,6 +118,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       iconColor: AppColors.primaryTeal,
                       label: '${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів').toUpperCase()} ЗА ВЕСЬ ЧАС',
                       value: stats['tripsCount'] as String,
+                      isDark: settings.isDarkTheme,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -126,6 +129,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       iconColor: AppColors.accentGreen,
                       label: 'ЗАГАЛЬНИЙ УЛОВ',
                       value: stats['totalWeight'] as String,
+                      isDark: settings.isDarkTheme,
                     ),
                   ),
                 ],
@@ -158,12 +162,12 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'НАЙКРАЩИЙ ТРОФЕЙ',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
+                              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -179,7 +183,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -239,13 +243,17 @@ class _StatisticsCardState extends State<StatisticsCard> {
     required Color iconColor,
     required String label,
     required String value,
+    required bool isDark,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FAF9),
+        color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF7FAF9),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: (isDark ? AppColors.cardBorderDark : AppColors.cardBorder)
+              .withValues(alpha: 0.6),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,10 +273,10 @@ class _StatisticsCardState extends State<StatisticsCard> {
               Expanded(
                 child: Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     height: 1.1,
                   ),
                 ),
@@ -278,10 +286,10 @@ class _StatisticsCardState extends State<StatisticsCard> {
           const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
+              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
               letterSpacing: 0.2,
             ),
           ),

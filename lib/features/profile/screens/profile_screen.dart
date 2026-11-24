@@ -485,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             onThemeLight: () =>
                                 settings.setTheme(false),
                             onThemeDark: () =>
-                                settings.setTheme(true),
+                                settings.setTheme(true), // вимкнення темної теми (false) або увімкнення (true)
                             onLangChanged: (lang) =>
                                 settings.setLanguage(lang),
                           ),
@@ -522,8 +522,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                             child: TextButton.icon(
                               onPressed: _signOut,
                               style: TextButton.styleFrom(
-                                backgroundColor: const Color(0xFFFCEEEE),
-                                foregroundColor: const Color(0xFFB3261E),
+                                backgroundColor: settings.isDarkTheme
+                                    ? const Color(0xFF2B1A1A)
+                                    : const Color(0xFFFCEEEE),
+                                foregroundColor: settings.isDarkTheme
+                                    ? const Color(0xFFFF6B6B)
+                                    : const Color(0xFFB3261E),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 13,

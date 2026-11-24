@@ -9,6 +9,7 @@ class AppColors {
 
   // Акцентні кольори (Teal / Бірюзовий)
   static const Color primaryTeal = Color(0xFF00676C);
+  static const Color primaryTealDark = Color(0xFF4FB3AF);
   static const Color lightTealBg = Color(0xFFD0EFEA);
 
   // Додаткові пастельні кольори (Зелений та Бежевий/Пісочний)

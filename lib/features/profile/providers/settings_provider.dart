@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/services/local_storage_service.dart';
 
 /// Управляє налаштуваннями інтерфейсу (тема, мова), які зберігаються
-/// на пристрої через LocalStorageService (лаба №5, завдання 4).
+/// на пристрої через LocalStorageService.
 class SettingsProvider extends ChangeNotifier {
   final LocalStorageService _storage;
 

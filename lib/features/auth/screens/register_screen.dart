@@ -9,6 +9,7 @@ import '../../../core/widgets/auth_background.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -92,6 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final settings = context.watch<SettingsProvider>();
     final isLoading = auth.isLoading;
 
     return AuthBackground(
@@ -104,14 +106,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             InkWell(
               onTap: isLoading ? null : () => Navigator.pop(context),
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.chevron_left,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       size: 20,
                     ),
                     SizedBox(width: 4),
@@ -120,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ],
@@ -128,18 +130,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
 
-            const Text(
+            Text(
               'Створіть акаунт',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
             ),
-            const Text(
+            Text(
               'Почніть зберігати свої рибальські історії',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 14,
+                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -195,9 +200,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 22),
 
             isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   )
                 : AppButton(
@@ -209,21 +214,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Вже маєте акаунт? ',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                 ),
                 GestureDetector(
                   onTap: isLoading ? null : () => Navigator.pop(context),
-                  child: const Text(
+                  child: Text(
                     'Увійти',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   ),
                 ),

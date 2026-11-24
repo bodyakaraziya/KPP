@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/models/tackle.dart';
 import '../../../core/widgets/tackle_card.dart';
 import '../../tackle/providers/tackle_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Мій арсенал" на екрані Головна.
 /// Показує реальні останні додані снасті з TackleProvider замість захардкоджених.
@@ -16,6 +17,7 @@ class ArsenalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TackleProvider>();
+    final settings = context.watch<SettingsProvider>();
     final tackles = provider.allTackles;
     // Найпопулярніші снасті за кількістю виїздів (tripsCount)
     final popular = [...tackles]
@@ -25,14 +27,17 @@ class ArsenalCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -40,13 +45,16 @@ class ArsenalCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               SizedBox(height: 2),
               Text(
                 'Снасті під рукою',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -58,11 +66,14 @@ class ArsenalCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F8F6),
+                color: settings.isDarkTheme ? const Color(0xFF1B2A28) : const Color(0xFFF3F8F6),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                border: Border.all(
+                  color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                  width: 1.2,
+                ),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.set_meal_outlined,
@@ -84,14 +95,14 @@ class ArsenalCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
           ] else ...[
-            ...topPopular.map((t) => _buildTackleItem(t)),
+            ...topPopular.map((t) => _buildTackleItem(t, settings.isDarkTheme)),
           ],
           SizedBox(height: topPopular.isEmpty ? 30 : 18),
 
@@ -125,7 +136,7 @@ class ArsenalCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTackleItem(Tackle t) {
+  Widget _buildTackleItem(Tackle t, bool isDark) {
     final style = TackleStyle.fromCategory(t.category);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -147,20 +158,20 @@ class ArsenalCard extends StatelessWidget {
               children: [
                 Text(
                   t.category.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     letterSpacing: 0.4,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   t.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
               ],

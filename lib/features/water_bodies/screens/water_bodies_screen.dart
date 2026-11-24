@@ -8,6 +8,7 @@ import '../../../core/widgets/water_body_card.dart';
 import '../providers/water_bodies_provider.dart';
 import '../widgets/water_body_type_filter.dart';
 import '../../../core/utils/ukrainian_plural.dart';
+import '../../profile/providers/settings_provider.dart';
 
 class WaterBodiesScreen extends StatefulWidget {
   const WaterBodiesScreen({super.key});
@@ -22,18 +23,24 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WaterBodiesProvider>();
+    final settings = context.watch<SettingsProvider>();
     final waterBodies = provider.filterWaterBodies(type: _filterType);
 
     final bool canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+      backgroundColor: settings.isDarkTheme
+          ? AppColors.backgroundBottomDark
+          : AppColors.backgroundBottom,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.35],
           ),
         ),
@@ -47,14 +54,14 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                   InkWell(
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(8),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.chevron_left,
-                            color: AppColors.primaryTeal,
+                            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             size: 20,
                           ),
                           SizedBox(width: 4),
@@ -63,7 +70,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryTeal,
+                              color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             ),
                           ),
                         ],
@@ -74,7 +81,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                 ],
 
                 // Шапка
-                _buildHeader(context),
+                _buildHeader(context, settings),
                 const SizedBox(height: 16),
 
                 // Фільтр за типом водойми (стан керується локально на цьому екрані)
@@ -90,10 +97,10 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                 // Лічильник записів
                 Text(
                   '${provider.totalCount} ${pluralize(provider.totalCount, 'запис', 'записи', 'записів')}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -168,7 +175,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, SettingsProvider settings) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -177,7 +184,9 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: settings.isDarkTheme
+                ? AppColors.textPrimaryDark
+                : AppColors.textPrimary,
             letterSpacing: -0.5,
           ),
         ),
@@ -186,7 +195,9 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
           'Місця, куди хочеться повертатися',
           style: TextStyle(
             fontSize: 14,
-            color: AppColors.textSecondary,
+            color: settings.isDarkTheme
+                ? AppColors.textSecondaryDark
+                : AppColors.textSecondary,
             height: 1.35,
           ),
         ),

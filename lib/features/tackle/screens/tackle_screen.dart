@@ -8,6 +8,7 @@ import '../../trips/widgets/trip_form_helpers.dart';
 import '../providers/tackle_provider.dart';
 import '../widgets/tackle_category_filters.dart';
 import '../../../core/utils/ukrainian_plural.dart';
+import '../../profile/providers/settings_provider.dart';
 
 class TackleScreen extends StatefulWidget {
   const TackleScreen({super.key});
@@ -35,16 +36,19 @@ class _TackleScreenState extends State<TackleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Снасті беруться з TackleProvider (лаба №5, завдання 3.3–3.4).
+    // Снасті беруться з TackleProvider.
     // Фільтрація керується локально на цьому екрані.
     final provider = context.watch<TackleProvider>();
+    final settings = context.watch<SettingsProvider>();
     final tackles = provider.filterTackles(
       category: _filterCategory,
       searchQuery: _searchQuery,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+      backgroundColor: settings.isDarkTheme
+          ? AppColors.backgroundBottomDark
+          : AppColors.backgroundBottom,
       floatingActionButton: AppFab(
         onPressed: () => showTackleFormSheet(
           context,
@@ -55,11 +59,14 @@ class _TackleScreenState extends State<TackleScreen> {
       ),
       floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.3],
           ),
         ),
@@ -73,14 +80,14 @@ class _TackleScreenState extends State<TackleScreen> {
                 InkWell(
                   onTap: () => Navigator.pop(context),
                   borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.chevron_left,
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           size: 20,
                         ),
                         SizedBox(width: 4),
@@ -89,7 +96,7 @@ class _TackleScreenState extends State<TackleScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeal,
+                            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           ),
                         ),
                       ],
@@ -99,7 +106,7 @@ class _TackleScreenState extends State<TackleScreen> {
                 const SizedBox(height: 8),
 
                 // 1. Шапка: Заголовок "Снасті" + Кнопка "+ Додати снасть"
-                _buildHeader(context),
+                _buildHeader(context, settings),
                 const SizedBox(height: 20),
 
                 // 2. Фільтри категорій з лічильниками (стан керується локально)
@@ -119,18 +126,23 @@ class _TackleScreenState extends State<TackleScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                const Divider(color: AppColors.cardBorder, height: 1),
+                Divider(
+                  color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                  height: 1,
+                ),
                 const SizedBox(height: 20),
 
                 // 4. Заголовок "Мій арсенал [N]"
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Мій арсенал',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: settings.isDarkTheme
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -140,15 +152,17 @@ class _TackleScreenState extends State<TackleScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.lightTealBg,
+                        color: settings.isDarkTheme
+                            ? AppColors.cardBackgroundDark
+                            : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '${tackles.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         ),
                       ),
                     ),
@@ -207,7 +221,7 @@ class _TackleScreenState extends State<TackleScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, SettingsProvider settings) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -219,7 +233,9 @@ class _TackleScreenState extends State<TackleScreen> {
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: settings.isDarkTheme
+                    ? AppColors.textPrimaryDark
+                    : AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
             ),
@@ -228,7 +244,9 @@ class _TackleScreenState extends State<TackleScreen> {
               'Ваше спорядження завжди під рукою',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: settings.isDarkTheme
+                    ? AppColors.textSecondaryDark
+                    : AppColors.textSecondary,
                 height: 1.35,
               ),
             ),
