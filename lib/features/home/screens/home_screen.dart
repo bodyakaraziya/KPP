@@ -119,24 +119,34 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, String? avatarUrl, String userInitial) {
+    Widget avatar;
     if (avatarUrl != null && avatarUrl.isNotEmpty) {
-      return CircleAvatar(
+      avatar = CircleAvatar(
         radius: 24,
         backgroundColor: AppColors.lightAmberBg,
         backgroundImage: NetworkImage(avatarUrl),
       );
-    }
-    return CircleAvatar(
-      radius: 24,
-      backgroundColor: AppColors.lightAmberBg,
-      child: Text(
-        userInitial,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppColors.accentAmber,
+    } else {
+      avatar = CircleAvatar(
+        radius: 24,
+        backgroundColor: AppColors.lightAmberBg,
+        child: Text(
+          userInitial,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.accentAmber,
+          ),
         ),
-      ),
+      );
+    }
+
+    return InkWell(
+      onTap: () {
+        onNavigateTab?.call(3);
+      },
+      borderRadius: BorderRadius.circular(24),
+      child: avatar,
     );
   }
 }
