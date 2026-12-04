@@ -76,6 +76,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Crashlytics mapping file upload disabled to avoid the AGP 8.11.x Groovy XmlSlurper failure.
+            // Crashlytics SDK remains active for runtime crash reporting.
+            firebaseCrashlytics {
+                mappingFileUploadEnabled = false
+            }
         }
     }
 }
