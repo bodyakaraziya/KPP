@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import '../../../core/models/user_profile.dart';
-import '../../../core/utils/validators.dart';
 import '../repositories/auth_repository.dart';
 
 /// Управляє станом автентифікації та профілю користувача (лаба №5, завдання 3.1–3.2).
@@ -189,7 +188,9 @@ class AuthProvider extends ChangeNotifier {
         );
       }
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
     } finally {
       _setLoading(false);
     }
@@ -236,7 +237,9 @@ class AuthProvider extends ChangeNotifier {
         debugPrint('Supabase sign-up failed: $e');
       }
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
     } finally {
       _setLoading(false);
     }
@@ -249,7 +252,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository.sendEmailVerification();
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
     } finally {
       _setLoading(false);
     }
@@ -261,7 +266,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository.signOut();
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
       _setLoading(false);
       return;
     }
@@ -316,7 +323,9 @@ class AuthProvider extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
     } finally {
       _setLoading(false);
     }
@@ -344,7 +353,9 @@ class AuthProvider extends ChangeNotifier {
         notifyListeners();
       }
     } catch (e) {
-      _setError(authErrorMessage(e));
+      final errMsg = e.toString();
+      const prefix = 'Exception: ';
+      _setError(errMsg.startsWith(prefix) ? errMsg.substring(prefix.length) : errMsg);
       rethrow;
     } finally {
       _setLoading(false);

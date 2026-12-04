@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Випадаюче меню "Додатково" на екрані Профіль.
@@ -22,6 +23,7 @@ class ProfileMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     if (!isMenuOpen) return const SizedBox.shrink();
 
     return Positioned(
@@ -48,7 +50,7 @@ class ProfileMenu extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
                 child: Text(
-                  'Додатково',
+                  l10n.t('profile.menu.more'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -59,7 +61,7 @@ class ProfileMenu extends StatelessWidget {
               const Divider(color: AppColors.cardBorder, height: 1),
               _buildMenuItem(
                 icon: Icons.phishing_rounded,
-                label: 'Снасті',
+                label: l10n.t('profile.menu.tackle'),
                 isDarkTheme: settings.isDarkTheme,
                 onTap: () {
                   onClose();
@@ -68,7 +70,7 @@ class ProfileMenu extends StatelessWidget {
               ),
               _buildMenuItem(
                 icon: Icons.bar_chart_rounded,
-                label: 'Статистика',
+                label: l10n.t('profile.menu.statistics'),
                 isDarkTheme: settings.isDarkTheme,
                 onTap: () {
                   onClose();

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/models/tackle.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Фільтри категорій снастей з лічильниками (Wrap з chips).
@@ -14,6 +15,15 @@ class TackleCategoryFilters extends StatelessWidget {
   final List<Tackle> allTackles;
   final ValueChanged<String?> onChanged;
 
+  static final Map<String, String> _categoryKeyMap = {
+    'усі': 'all',
+    'інше': 'other',
+    'вудка': 'rod',
+    'котушка': 'reel',
+    'приманка': 'lure',
+    'наживка': 'bait',
+  };
+
   const TackleCategoryFilters({
     super.key,
     required this.category,
@@ -24,6 +34,7 @@ class TackleCategoryFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     final categories = allTackles.map((t) => t.category).toSet().toList()..sort();
     final labels = [
       'Усі',
@@ -65,7 +76,13 @@ class TackleCategoryFilters extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  label,
+                  label == 'Усі'
+                      ? l10n.t('tackle.category.all')
+                      : label == 'Інше'
+                          ? l10n.t('tackle.category.other')
+                          : _categoryKeyMap.containsKey(label.toLowerCase())
+                              ? l10n.t('tackle.category.${_categoryKeyMap[label.toLowerCase()]}')
+                              : label,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,

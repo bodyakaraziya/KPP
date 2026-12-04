@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/widgets/trip_card.dart';
@@ -16,23 +17,9 @@ import '../widgets/trip_detail_top_bar.dart';
 import '../../profile/providers/settings_provider.dart';
 import 'add_trip_screen.dart';
 
-const List<String> _tripDetailMonths = [
-  'Січ',
-  'Лют',
-  'Бер',
-  'Кві',
-  'Трав',
-  'Черв',
-  'Лип',
-  'Серп',
-  'Вер',
-  'Жовт',
-  'Лист',
-  'Гру',
-];
-
-String _formatTripDate(DateTime date, String startTime) {
-  return '${date.day} ${_tripDetailMonths[date.month - 1]} · $startTime';
+String _formatTripDate(BuildContext context, DateTime date, String startTime) {
+  final l10n = AppLocalizations.of(context);
+  return '${date.day} ${l10n.monthShort(date.month)} · $startTime';
 }
 
 /// Екран деталей виїзду — приймає повний об’єкт [Trip] і відображає
@@ -44,7 +31,8 @@ class TripDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = _formatTripDate(trip.date, trip.startTime);
+    final l10n = AppLocalizations.of(context);
+    final dateStr = _formatTripDate(context, trip.date, trip.startTime);
     final settings = context.watch<SettingsProvider>();
 
     return Scaffold(
@@ -113,7 +101,7 @@ class TripDetailScreen extends StatelessWidget {
 
                 // 3. Картка "Погода"
                 TripDetailSectionCard(
-                  title: 'Погода',
+                  title: l10n.t('trips.detail.weather'),
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -145,10 +133,10 @@ class TripDetailScreen extends StatelessWidget {
 
                 // 4. Картка "Снасті"
                 TripDetailSectionCard(
-                  title: 'Снасті',
+                  title: l10n.t('trips.detail.tackle'),
                   child: trip.tackle.isEmpty
                       ? Text(
-                          'Снастей ще не додано',
+                          l10n.t('trips.detail.no_tackle'),
                           style: TextStyle(
                             fontSize: 14,
                             color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -173,11 +161,11 @@ class TripDetailScreen extends StatelessWidget {
                   builder: (context, snapshot) {
                     final catches = snapshot.data ?? [];
                     return TripDetailSectionCard(
-                      title: 'Улов',
-                      badgeText: '${catches.length} риби',
+                      title: l10n.t('trips.detail.catch'),
+                      badgeText: '${catches.length} ${_pluralizeCatchCount(catches.length, l10n)}',
                       child: catches.isEmpty
                           ? Text(
-                              'Улов не додано',
+                              l10n.t('trips.detail.no_catch'),
                               style: TextStyle(
                                 fontSize: 14,
                                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -205,9 +193,9 @@ class TripDetailScreen extends StatelessWidget {
 
                 // 6. Картка "Нотатки"
                 TripDetailSectionCard(
-                  title: 'Нотатки',
+                  title: l10n.t('trips.detail.notes'),
                   child: Text(
-                    trip.notes.isNotEmpty ? trip.notes : 'Нотаток ще немає',
+                    trip.notes.isNotEmpty ? trip.notes : l10n.t('trips.detail.no_notes'),
                     style: TextStyle(
                       fontSize: 15,
                       height: 1.45,
@@ -221,5 +209,22 @@ class TripDetailScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _pluralizeCatchCount(int count, AppLocalizations l10n) {
+    final locale = l10n.locale.languageCode;
+    final n = count.abs();
+    if (locale == 'uk') {
+      if (n % 100 >= 11 && n % 100 <= 14) return l10n.t('catch_count_many');
+      switch (n % 10) {
+        case 1: return l10n.t('catch_count_one');
+        case 2:
+        case 3:
+        case 4: return l10n.t('catch_count_few');
+        default: return l10n.t('catch_count_many');
+      }
+    } else {
+      return l10n.t(n == 1 ? 'catch_count_one' : 'catch_count_many');
+    }
   }
 }

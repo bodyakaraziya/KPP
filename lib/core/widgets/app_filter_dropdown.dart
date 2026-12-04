@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../../features/profile/providers/settings_provider.dart';
 
@@ -184,7 +185,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                 autofocus: true,
                 style: TextStyle(fontSize: 14, color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Пошук',
+                  hintText: AppLocalizations.of(context).t('search'),
                   hintStyle: TextStyle(
                     fontSize: 13,
                     color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -216,7 +217,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
               height: 44,
               child: Center(
                 child: Text(
-                  'Немає варіантів',
+                  AppLocalizations.of(context).t('no_options'),
                   style: TextStyle(fontSize: 13, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                 ),
               ),

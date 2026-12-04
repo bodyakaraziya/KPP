@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Верхня панель навігації та дій (кнопки "Назад", "Редагувати", "Видалити").
 class TripDetailTopBar extends StatelessWidget {
@@ -11,13 +12,14 @@ class TripDetailTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         InkWell(
           onTap: () => Navigator.pop(context),
           borderRadius: BorderRadius.circular(10),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -25,7 +27,7 @@ class TripDetailTopBar extends StatelessWidget {
                 Icon(Icons.chevron_left, color: AppColors.primaryTeal, size: 22),
                 SizedBox(width: 4),
                 Text(
-                  'До списку виїздів',
+                  l10n.t('back'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

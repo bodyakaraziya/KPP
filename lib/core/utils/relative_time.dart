@@ -1,7 +1,11 @@
-/// Повертає відносну дату українською: "щойно", "5 хвилин тому", "2 години тому",
-/// "3 дні тому", "6 місяців тому", "1 рік тому" тощо.
-/// Якщо `date` у майбутньому або дорівнює зараз — повертає "щойно".
-String formatRelativeTime(DateTime date) {
+import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
+
+/// Повертає відносну дату: "щойно", "5 хвилин тому", "2 години тому" тощо.
+/// Підтримує українську та англійську мови залежно від локалі контексту.
+String formatRelativeTime(BuildContext context, DateTime date) {
+  final l10n = AppLocalizations.of(context);
   final now = DateTime.now();
   final diff = now.difference(date);
   final absDiff = diff.abs();
@@ -13,43 +17,71 @@ String formatRelativeTime(DateTime date) {
   final months = (days / 30).floor();
   final years = (days / 365).floor();
 
+  final locale = l10n.locale.languageCode;
+
   if (seconds < 60) {
-    return 'щойно';
+    return l10n.t('relative.just_now');
   }
+
+  int count;
+  String keyOne, keyFew, keyMany;
 
   if (minutes < 60) {
-    return '$minutes ${_plural(minutes, 'хвилина', 'хвилини', 'хвилин')} тому';
+    count = minutes;
+    keyOne = 'relative.minute_one';
+    keyFew = 'relative.minute_few';
+    keyMany = 'relative.minute_many';
+  } else if (hours < 24) {
+    count = hours;
+    keyOne = 'relative.hour_one';
+    keyFew = 'relative.hour_few';
+    keyMany = 'relative.hour_many';
+  } else if (days < 30) {
+    count = days;
+    keyOne = 'relative.day_one';
+    keyFew = 'relative.day_few';
+    keyMany = 'relative.day_many';
+  } else if (days < 365) {
+    count = months;
+    keyOne = 'relative.month_one';
+    keyFew = 'relative.month_few';
+    keyMany = 'relative.month_many';
+  } else {
+    count = years;
+    keyOne = 'relative.year_one';
+    keyFew = 'relative.year_few';
+    keyMany = 'relative.year_many';
   }
 
-  if (hours < 24) {
-    return '$hours ${_plural(hours, 'годину', 'години', 'годин')} тому';
-  }
+  final unit = _pluralLocalized(count, l10n, keyOne, keyFew, keyMany, locale);
+  final ago = l10n.t('relative.ago');
 
-  if (days < 30) {
-    return '$days ${_plural(days, 'день', 'дні', 'днів')} тому';
-  }
-
-  if (days < 365) {
-    return '$months ${_plural(months, 'місяць', 'місяці', 'місяців')} тому';
-  }
-
-  return '$years ${_plural(years, 'рік', 'роки', 'років')} тому';
+  return '$count $unit $ago';
 }
 
-/// Українська множина: 1 → один, 2–4 → декілька, 0/5+ → багато.
-String _plural(int count, String one, String few, String many) {
+/// Множина з урахуванням локалі: українська (1/2–4/5+) та англійська (1/інше).
+String _pluralLocalized(int count, AppLocalizations l10n, String keyOne,
+    String keyFew, String keyMany, String locale) {
   final n = count.abs();
-  if (n % 100 >= 11 && n % 100 <= 14) {
-    return many;
-  }
-  switch (n % 10) {
-    case 1:
-      return one;
-    case 2:
-    case 3:
-    case 4:
-      return few;
-    default:
-      return many;
+  if (locale == 'uk') {
+    if (n % 100 >= 11 && n % 100 <= 14) {
+      return l10n.t(keyMany);
+    }
+    switch (n % 10) {
+      case 1:
+        return l10n.t(keyOne);
+      case 2:
+      case 3:
+      case 4:
+        return l10n.t(keyFew);
+      default:
+        return l10n.t(keyMany);
+    }
+  } else {
+    if (n == 1) {
+      return l10n.t(keyOne);
+    } else {
+      return l10n.t(keyMany);
+    }
   }
 }

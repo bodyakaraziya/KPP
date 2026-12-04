@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../core/widgets/trip_card.dart';
@@ -12,7 +13,6 @@ import '../../profile/providers/settings_provider.dart';
 import '../widgets/trips_filters_bar.dart';
 import 'add_trip_screen.dart';
 import 'trip_detail_screen.dart';
-import '../../../core/utils/ukrainian_plural.dart';
 
 class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
@@ -27,15 +27,11 @@ class _TripsScreenState extends State<TripsScreen> {
   String? _fishType;
   DateTimeRange? _customDateRange;
 
-  static const List<String> _months = [
-    'Січ', 'Лют', 'Бер', 'Кві', 'Трав', 'Черв',
-    'Лип', 'Серп', 'Вер', 'Жовт', 'Лист', 'Гру',
-  ];
-
-  String _formatDate(DateTime date) {
+  String _formatDate(BuildContext context, DateTime date) {
+    final l10n = AppLocalizations.of(context);
     final h = date.hour.toString().padLeft(2, '0');
     final m = date.minute.toString().padLeft(2, '0');
-    return '${date.day} ${_months[date.month - 1]} · $h:$m';
+    return '${date.day} ${l10n.monthShort(date.month)} · $h:$m';
   }
 
   void _openAddTrip(BuildContext context) {
@@ -47,6 +43,7 @@ class _TripsScreenState extends State<TripsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Список виїздів беремо із провайдера стану (лаба №5, завдання 3.3).
     // Фільтрація керується локально на цьому екрані, щоб не просочуватися на інші екрани.
     final tripsProvider = context.watch<TripsProvider>();
@@ -84,19 +81,19 @@ class _TripsScreenState extends State<TripsScreen> {
                   InkWell(
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(8),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.chevron_left,
                             color: AppColors.primaryTeal,
                             size: 20,
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
-                            'Назад',
+                            l10n.t('back'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -148,7 +145,7 @@ class _TripsScreenState extends State<TripsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
+                      '${trips.length} ${_pluralizeTripCount(trips.length, l10n)}',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -172,8 +169,8 @@ class _TripsScreenState extends State<TripsScreen> {
                             width: 1,
                           ),
                         ),
-                        child: const Text(
-                          'фільтри активні',
+                        child: Text(
+                          l10n.t('trips.filters_active'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -197,11 +194,13 @@ class _TripsScreenState extends State<TripsScreen> {
                         trip.maxWeightFishName.isNotEmpty
                             ? trip.maxWeightFishName
                             : (trip.fishNames.isNotEmpty ? trip.fishNames.first : '');
-                    final weight = trip.maxWeight.isNotEmpty ? trip.maxWeight : '';
+                    final weight = trip.maxWeight.isNotEmpty
+                        ? '${trip.maxWeight.replaceAll(RegExp(r'\s*(кг|kg)\s*$', caseSensitive: false), '').trim()} ${l10n.t('unit.kg')}'
+                        : '';
                     return TripCard(
                       imageUrl: trip.imageUrl,
                       temperature: trip.temperature,
-                      date: _formatDate(trip.date),
+                      date: _formatDate(context, trip.date),
                       location: trip.waterBodyName,
                       fishName: fishName,
                       weight: weight,
@@ -256,12 +255,13 @@ class _TripsScreenState extends State<TripsScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Мої виїзди',
+          l10n.t('trips.my_trips'),
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w800,
@@ -271,7 +271,7 @@ class _TripsScreenState extends State<TripsScreen> {
         ),
         SizedBox(height: 6),
         Text(
-          'Усі рибальські історії в одному місці',
+          l10n.t('trips.subtitle'),
           style: TextStyle(
             fontSize: 14,
             color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -280,5 +280,22 @@ class _TripsScreenState extends State<TripsScreen> {
         ),
       ],
     );
+  }
+
+  String _pluralizeTripCount(int count, AppLocalizations l10n) {
+    final locale = l10n.locale.languageCode;
+    final n = count.abs();
+    if (locale == 'uk') {
+      if (n % 100 >= 11 && n % 100 <= 14) return l10n.t('trip_count_many');
+      switch (n % 10) {
+        case 1: return l10n.t('trip_count_one');
+        case 2:
+        case 3:
+        case 4: return l10n.t('trip_count_few');
+        default: return l10n.t('trip_count_many');
+      }
+    } else {
+      return l10n.t(n == 1 ? 'trip_count_one' : 'trip_count_many');
+    }
   }
 }

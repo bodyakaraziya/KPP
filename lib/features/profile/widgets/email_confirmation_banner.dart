@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Банер "Очікується підтвердження пошти", що показується після зміни Email.
 class EmailConfirmationBanner extends StatelessWidget {
@@ -10,6 +11,7 @@ class EmailConfirmationBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -20,8 +22,8 @@ class EmailConfirmationBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Очікується підтвердження пошти',
+          Text(
+            l10n.t('profile.email_confirmation.title'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -30,7 +32,7 @@ class EmailConfirmationBanner extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Перейдіть за посиланням у листі, надісланому на $pendingEmail.',
+            l10n.t('profile.email_confirmation.message', {'email': pendingEmail}),
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,

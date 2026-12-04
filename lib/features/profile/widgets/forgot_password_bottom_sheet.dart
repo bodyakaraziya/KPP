@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Нижня панель (bottom sheet) для скидання паролю: лише поле Email.
 class ForgotPasswordBottomSheet extends StatefulWidget {
@@ -42,7 +43,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
   void _handleSend(BuildContext context) {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !_emailRegex.hasMatch(email)) {
-      setState(() => _errorText = 'Введіть коректну електронну пошту');
+      setState(() => _errorText = AppLocalizations.of(context).t('auth.forgot_password.email_hint'));
       return;
     }
     widget.onSend(email);
@@ -54,6 +55,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
         ? media.viewInsets.bottom
         : media.viewPadding.bottom;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       margin: const EdgeInsets.only(top: 60),
@@ -81,8 +83,8 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
           ),
           const SizedBox(height: 18),
 
-          const Text(
-            'Скидання паролю',
+          Text(
+            l10n.t('auth.forgot_password.title'),
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w600,
@@ -90,8 +92,8 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Введіть свою електронну пошту, і ми надішлемо посилання для скидання паролю',
+          Text(
+            l10n.t('auth.forgot_password.subtitle'),
             style: TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -101,7 +103,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
           const SizedBox(height: 18),
 
           AppTextField(
-            label: 'Email',
+            label: l10n.t('auth.forgot_password.email_label'),
             hintText: 'you@example.com',
             prefixIcon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
@@ -129,7 +131,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             width: double.infinity,
             height: 52,
             child: AppButton(
-              text: 'Надіслати посилання',
+              text: l10n.t('auth.forgot_password.send'),
               onPressed: () => _handleSend(context),
             ),
           ),
@@ -139,8 +141,8 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             height: 44,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Скасувати',
+              child: Text(
+                l10n.t('auth.forgot_password.cancel'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,

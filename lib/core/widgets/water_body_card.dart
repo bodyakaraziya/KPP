@@ -15,6 +15,7 @@ import 'app_filter_dropdown.dart';
 import '../utils/app_snackbar.dart';
 import '../../features/profile/providers/settings_provider.dart';
 import '../../features/trips/widgets/photo_picker_dialog.dart';
+import '../l10n/app_localizations.dart';
 
 class WaterBodyCard extends StatelessWidget {
   final String imageUrl;
@@ -26,6 +27,20 @@ class WaterBodyCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+
+  static final Map<String, String> typeKeyMap = {
+    'Море': 'more',
+    'Озеро': 'lake',
+    'Річка': 'river',
+    'Річкова затока': 'river_bay',
+    'Водосховище': 'reservoir',
+    'Ставок': 'pond',
+  };
+
+  static String localizedType(String type, AppLocalizations l10n) {
+    final key = typeKeyMap[type];
+    return key != null ? l10n.t('water_bodies.type.$key') : type;
+  }
 
   const WaterBodyCard({
     super.key,
@@ -43,6 +58,7 @@ class WaterBodyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -90,7 +106,7 @@ class WaterBodyCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        type.toUpperCase(),
+                        WaterBodyCard.localizedType(type, l10n).toUpperCase(),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -272,6 +288,15 @@ class _WaterBodyFormSheetContentState
     'Ставок',
   ];
 
+  static final Map<String, String> _typeKeyMap = {
+    'Море': 'more',
+    'Озеро': 'lake',
+    'Річка': 'river',
+    'Річкова затока': 'river_bay',
+    'Водосховище': 'reservoir',
+    'Ставок': 'pond',
+  };
+
   @override
   void initState() {
     super.initState();
@@ -327,6 +352,7 @@ class _WaterBodyFormSheetContentState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
@@ -374,7 +400,9 @@ class _WaterBodyFormSheetContentState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  widget.isEditing ? 'Редагувати водойму' : 'Нова водойма',
+                  widget.isEditing
+                      ? l10n.t('water_bodies.add_editing')
+                      : l10n.t('water_bodies.add'),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
@@ -398,8 +426,8 @@ class _WaterBodyFormSheetContentState
             const SizedBox(height: 4),
             Text(
               widget.isEditing
-                  ? 'Змініть дані та збережіть'
-                  : 'Додайте улюблене місце до довідника',
+                  ? l10n.t('water_bodies.add_editing_sub')
+                  : l10n.t('water_bodies.add_sub'),
               style: TextStyle(
                 fontSize: 13,
                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -443,7 +471,7 @@ class _WaterBodyFormSheetContentState
                           color: Colors.black.withValues(alpha: 0.45),
                         ),
                         alignment: Alignment.center,
-                        child: const Column(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -453,7 +481,7 @@ class _WaterBodyFormSheetContentState
                             ),
                             SizedBox(height: 6),
                             Text(
-                              'Змінити фото',
+                              l10n.t('water_bodies.change_photo'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
@@ -470,20 +498,22 @@ class _WaterBodyFormSheetContentState
             const SizedBox(height: 18),
 
             // Поле: Назва
-            _buildLabel('Назва', settings),
+            _buildLabel(l10n.t('water_bodies.name'), settings),
             _buildTextField(
               controller: _nameCtrl,
-              hintText: 'Наприклад, Озеро Синє',
+              hintText: l10n.t('water_bodies.name_hint'),
               settings: settings,
             ),
             const SizedBox(height: 14),
 
             // Поле: Тип (випадаючий список в стилі решти форми)
-            _buildLabel('Тип', settings),
+            _buildLabel(l10n.t('water_bodies.type'), settings),
             AppFilterDropdown<String>(
-              hint: 'Оберіть тип водойми',
+              hint: l10n.t('water_bodies.type_hint'),
               items: _waterTypes
-                  .map((t) => AppFilterItem(value: t, label: t))
+                  .map((t) => AppFilterItem(
+                      value: t,
+                      label: l10n.t('water_bodies.type.${_typeKeyMap[t] ?? t}')))
                   .toList(),
               value: _selectedType,
               onChanged: (val) {
@@ -493,20 +523,20 @@ class _WaterBodyFormSheetContentState
             const SizedBox(height: 14),
 
             // Поле: Локація
-            _buildLabel('Локація', settings),
+            _buildLabel(l10n.t('water_bodies.location'), settings),
             _buildTextField(
               controller: _locationCtrl,
-              hintText: 'Область або координати',
+              hintText: l10n.t('water_bodies.location_hint'),
               prefixIcon: Icons.map_outlined,
               settings: settings,
             ),
             const SizedBox(height: 14),
 
             // Поле: Нотатки
-            _buildLabel('Нотатки', settings),
+            _buildLabel(l10n.t('water_bodies.notes'), settings),
             _buildTextField(
               controller: _notesCtrl,
-              hintText: 'Особливості місця...',
+              hintText: l10n.t('water_bodies.notes_hint'),
               maxLines: 2,
               maxLength: 500,
               settings: settings,
@@ -523,7 +553,7 @@ class _WaterBodyFormSheetContentState
                   if (name.isEmpty) {
                     showAppSnackBar(
                       context,
-                      message: 'Введіть назву водойми',
+                      message: l10n.t('water_bodies.error.name_required'),
                       isError: true,
                     );
                     return;
@@ -545,7 +575,8 @@ class _WaterBodyFormSheetContentState
                       if (!mounted) return;
                                       showAppSnackBar(
                         context, // ignore: use_build_context_synchronously
-                        message: 'Помилка завантаження фото: $e',
+                        message: l10n.t('water_bodies.error.photo_upload',
+                            {'{error}': e.toString()}),
                         isError: true,
                       );
                       return;
@@ -595,8 +626,8 @@ class _WaterBodyFormSheetContentState
                   showAppSnackBar(
                     context, // ignore: use_build_context_synchronously
                     message: widget.isEditing
-                        ? 'Зміни збережено!'
-                        : 'Нову водойму додано!',
+                        ? l10n.t('water_bodies.saved_updated')
+                        : l10n.t('water_bodies.saved_added'),
                     isError: false,
                   );
                   if (!mounted) return;
@@ -616,7 +647,9 @@ class _WaterBodyFormSheetContentState
                   size: 20,
                 ),
                 label: Text(
-                  widget.isEditing ? 'Зберегти зміни' : 'Додати водойму',
+                  widget.isEditing
+                      ? l10n.t('water_bodies.save_editing')
+                      : l10n.t('water_bodies.save'),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -633,7 +666,7 @@ class _WaterBodyFormSheetContentState
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  'Скасувати',
+                  l10n.t('cancel'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -727,6 +760,7 @@ Future<void> showDeleteWaterBodyDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
     builder: (ctx) {
+      final l10n = AppLocalizations.of(context);
       final settings = ctx.watch<SettingsProvider>();
       return Dialog(
         backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
@@ -744,7 +778,7 @@ Future<void> showDeleteWaterBodyDialog(
               ),
               const SizedBox(height: 18),
               Text(
-                'Видалити водойму?',
+                l10n.t('water_bodies.delete.title'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
@@ -753,7 +787,7 @@ Future<void> showDeleteWaterBodyDialog(
               ),
               const SizedBox(height: 12),
               Text(
-                'Водойму буде видалено з довідника. Виїзди залишаться незмінними.',
+                l10n.t('water_bodies.delete.message'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -768,7 +802,7 @@ Future<void> showDeleteWaterBodyDialog(
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
                     child: Text(
-                      'Скасувати',
+                      l10n.t('cancel'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -783,12 +817,12 @@ Future<void> showDeleteWaterBodyDialog(
                       onDelete?.call();
                       showAppSnackBar(
                         context,
-                        message: 'Водойму видалено з довідника',
+                        message: l10n.t('water_bodies.delete.deleted'),
                         isError: false,
                       );
                     },
-                    child: const Text(
-                      'Видалити',
+                    child: Text(
+                      l10n.t('delete'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

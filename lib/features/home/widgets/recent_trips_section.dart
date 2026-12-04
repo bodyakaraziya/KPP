@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/trip.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../trips/screens/trip_detail_screen.dart';
 import 'recent_trip_card.dart';
@@ -12,27 +13,26 @@ import 'recent_trip_card.dart';
 class RecentTripsSection extends StatelessWidget {
   const RecentTripsSection({super.key});
 
-  static final List<String> _months = [
-    'Січ', 'Лют', 'Бер', 'Кві', 'Трав', 'Черв',
-    'Лип', 'Серп', 'Вер', 'Жовт', 'Лист', 'Гру',
-  ];
-
-  String _formatTripDate(Trip trip) {
+  String _formatTripDate(BuildContext context, Trip trip) {
+    final l10n = AppLocalizations.of(context);
     final h = trip.date.hour.toString().padLeft(2, '0');
     final m = trip.date.minute.toString().padLeft(2, '0');
-    return '${trip.date.day} ${_months[trip.date.month - 1]} · $h:$m';
+    return '${trip.date.day} ${l10n.monthShort(trip.date.month)} · $h:$m';
   }
 
-  String _catchSummary(Trip trip) {
+  String _catchSummary(BuildContext context, Trip trip) {
+    final l10n = AppLocalizations.of(context);
     if (trip.maxWeightFishName.isNotEmpty && trip.maxWeight.isNotEmpty) {
-      return '${trip.maxWeightFishName} · ${trip.maxWeight}';
+      final weight = trip.maxWeight.replaceAll(RegExp(r'\s*(кг|kg)\s*$', caseSensitive: false), '').trim();
+      return '${trip.maxWeightFishName} · $weight ${l10n.t('unit.kg')}';
     }
     final first = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
-    return first.isNotEmpty ? first : 'Без улову';
+    return first.isNotEmpty ? first : l10n.t('home.no_catch');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tripsProvider = context.watch<TripsProvider>();
     final allTrips = tripsProvider.trips;
 
@@ -44,8 +44,8 @@ class RecentTripsSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Останні виїзди',
+          Text(
+            l10n.t('home.recent_trips'),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -53,8 +53,8 @@ class RecentTripsSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Ваші найсвіжіші пригоди на воді',
+          Text(
+            l10n.t('home.recent_trips_sub'),
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ],
@@ -83,8 +83,8 @@ class RecentTripsSection extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Виїздів ще немає',
+                Text(
+                  l10n.t('trips.empty'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -93,7 +93,7 @@ class RecentTripsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Додайте свій перший виїзд, щоб він тут з\'явився.',
+                  l10n.t('home.add_first_trip'),
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -113,8 +113,8 @@ class RecentTripsSection extends StatelessWidget {
       final trip = recent[i];
       cardWidgets.add(RecentTripCard(
         title: trip.waterBodyName,
-        date: _formatTripDate(trip),
-        catchSummary: _catchSummary(trip),
+        date: _formatTripDate(context, trip),
+        catchSummary: _catchSummary(context, trip),
         onTap: () {
           Navigator.push(
             context,

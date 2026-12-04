@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Картка зі стовпчастою діаграмою активності виїздів.
@@ -13,6 +14,7 @@ class ActivityChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     final List<Map<String, dynamic>> bars = List<Map<String, dynamic>>.from(
       stats['bars'] as List,
     );
@@ -40,7 +42,7 @@ class ActivityChartCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Активність виїздів',
+                l10n.t('statistics.activity'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
@@ -59,7 +61,7 @@ class ActivityChartCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Виїзди',
+                    l10n.t('statistics.activity_label'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,

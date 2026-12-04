@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/tackle.dart';
 import '../../../core/widgets/tackle_card.dart';
@@ -16,6 +17,7 @@ class ArsenalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final provider = context.watch<TackleProvider>();
     final settings = context.watch<SettingsProvider>();
     final tackles = provider.allTackles;
@@ -41,7 +43,7 @@ class ArsenalCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Мій арсенал',
+                l10n.t('home.arsenal'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -50,7 +52,7 @@ class ArsenalCard extends StatelessWidget {
               ),
               SizedBox(height: 2),
               Text(
-                'Снасті під рукою',
+                l10n.t('home.arsenal_sub'),
                 style: TextStyle(
                   fontSize: 13,
                   color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -82,7 +84,7 @@ class ArsenalCard extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Снастей ще немає',
+                    l10n.t('home.no_tackle'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -91,7 +93,7 @@ class ArsenalCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Додайте першу снасть в розділі «Снасті», і вона тут з\'явиться.',
+                    l10n.t('home.arsenal_add_first'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -102,7 +104,7 @@ class ArsenalCard extends StatelessWidget {
               ),
             ),
           ] else ...[
-            ...topPopular.map((t) => _buildTackleItem(t, settings.isDarkTheme)),
+            ...topPopular.map((t) => _buildTackleItem(t, l10n, settings.isDarkTheme)),
           ],
           SizedBox(height: topPopular.isEmpty ? 30 : 18),
 
@@ -118,15 +120,15 @@ class ArsenalCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Весь арсенал',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    l10n.t('home.arsenal_all'),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
-                  SizedBox(width: 6),
-                  Icon(Icons.chevron_right, size: 18),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.chevron_right, size: 18),
                 ],
               ),
             ),
@@ -136,8 +138,9 @@ class ArsenalCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTackleItem(Tackle t, bool isDark) {
+  Widget _buildTackleItem(Tackle t, AppLocalizations l10n, bool isDark) {
     final style = TackleStyle.fromCategory(t.category);
+    final localizedCategory = TackleStyle.localizedCategory(t.category, l10n);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       child: Row(
@@ -157,7 +160,7 @@ class ArsenalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.category.toUpperCase(),
+                  localizedCategory.toUpperCase(),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,

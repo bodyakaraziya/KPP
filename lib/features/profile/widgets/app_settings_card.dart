@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Картка "Налаштування застосунку": тема та мова.
 class AppSettingsCard extends StatelessWidget {
@@ -23,6 +24,7 @@ class AppSettingsCard extends StatelessWidget {
     required bool isLightCard,
     required bool isSelected,
     required VoidCallback onTap,
+    required AppLocalizations l10n,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -85,7 +87,9 @@ class AppSettingsCard extends StatelessWidget {
                   : (isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
             ),
             Text(
-              isLightCard ? 'Світла' : 'Темна',
+              isLightCard
+                  ? l10n.t('settings.theme_light')
+                  : l10n.t('settings.theme_dark'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -100,10 +104,10 @@ class AppSettingsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildLangSegment(String lang) {
-    final bool isSelected = selectedLang == lang;
+  Widget _buildLangSegment({required String code, required String label}) {
+    final bool isSelected = selectedLang == code;
     return GestureDetector(
-      onTap: () => onLangChanged(lang),
+      onTap: () => onLangChanged(code),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
@@ -111,7 +115,7 @@ class AppSettingsCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
-          lang,
+          label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
@@ -124,6 +128,7 @@ class AppSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -137,7 +142,7 @@ class AppSettingsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.wb_sunny_outlined,
@@ -146,7 +151,7 @@ class AppSettingsCard extends StatelessWidget {
               ),
               SizedBox(width: 10),
               Text(
-                'Налаштування застосунку',
+                l10n.t('settings.app_settings'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
@@ -157,8 +162,8 @@ class AppSettingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          const Text(
-            'Тема оформлення',
+          Text(
+            l10n.t('settings.theme'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -174,6 +179,7 @@ class AppSettingsCard extends StatelessWidget {
                   isLightCard: true,
                   isSelected: !isDarkTheme,
                   onTap: onThemeLight,
+                  l10n: l10n,
                 ),
               ),
               const SizedBox(width: 12),
@@ -182,6 +188,7 @@ class AppSettingsCard extends StatelessWidget {
                   isLightCard: false,
                   isSelected: isDarkTheme,
                   onTap: onThemeDark,
+                  l10n: l10n,
                 ),
               ),
             ],
@@ -196,12 +203,12 @@ class AppSettingsCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(Icons.language, color: AppColors.primaryTeal, size: 22),
                   SizedBox(width: 12),
                   Text(
-                    'Мова',
+                    l10n.t('profile.language'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -218,8 +225,8 @@ class AppSettingsCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    _buildLangSegment('УКР'),
-                    _buildLangSegment('ENG'),
+                    _buildLangSegment(code: 'uk', label: l10n.t('profile.language.uk')),
+                    _buildLangSegment(code: 'en', label: l10n.t('profile.language.en')),
                   ],
                 ),
               ),

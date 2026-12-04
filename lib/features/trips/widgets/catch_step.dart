@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/models/catch_item.dart';
 import '../../../core/utils/app_snackbar.dart';
 import 'trip_form_helpers.dart';
@@ -40,6 +41,7 @@ class CatchStep extends StatefulWidget {
 class _CatchStepState extends State<CatchStep> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -79,7 +81,7 @@ class _CatchStepState extends State<CatchStep> {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        'Улов',
+                        l10n.t('trips.add.catch'),
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
@@ -105,8 +107,8 @@ class _CatchStepState extends State<CatchStep> {
                           ),
                         ),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text(
-                          'Додати рибу',
+                        label: Text(
+                          l10n.t('trips.add.catch_add_fish'),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -144,6 +146,7 @@ class _CatchStepState extends State<CatchStep> {
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -157,7 +160,7 @@ class _CatchStepState extends State<CatchStep> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.cardBorder, width: 1.2),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.set_meal_outlined,
@@ -166,7 +169,7 @@ class _CatchStepState extends State<CatchStep> {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'Ще немає улову',
+                  l10n.t('trips.add.catch_empty'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -175,7 +178,7 @@ class _CatchStepState extends State<CatchStep> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Натисніть «Додати рибу», щоб записати перший улов',
+                  l10n.t('trips.add.catch_empty_sub'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -197,6 +200,7 @@ class _CatchStepState extends State<CatchStep> {
   }
 
   Widget _buildCatchItem(BuildContext context, int index, CatchItem item) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -225,7 +229,7 @@ class _CatchStepState extends State<CatchStep> {
               ),
               color: Colors.transparent,
               onPressed: () => widget.onEditFish!(index),
-              tooltip: 'Редагувати улов',
+              tooltip: l10n.t('catch.edit_title'),
               visualDensity: VisualDensity.compact,
             ),
           IconButton(
@@ -244,6 +248,7 @@ class _CatchStepState extends State<CatchStep> {
   }
 
   Widget _buildCatchItemContent(BuildContext context, CatchItem item) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         ClipRRect(
@@ -280,8 +285,8 @@ class _CatchStepState extends State<CatchStep> {
               const SizedBox(height: 4),
               Text(
                 [
-                  if (item.weight.isNotEmpty) CatchItem.formatWeight(item.weight),
-                  if (item.length.isNotEmpty) CatchItem.formatLength(item.length),
+                  if (item.weight.isNotEmpty) CatchItem.formatWeight(item.weight, unit: l10n.t('unit.kg')),
+                  if (item.length.isNotEmpty) CatchItem.formatLength(item.length, unit: l10n.t('unit.cm')),
                   if (item.time.isNotEmpty) item.time,
                 ].join(' · '),
                 style: const TextStyle(
@@ -338,7 +343,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   late final TextEditingController _lengthCtrl;
   late final TextEditingController _timeCtrl;
   String? _imageUrl; // існуюче посилання (з initialImageUrl або item)
-  XFile? _imageFile; // ново вибране локальне фото (ще не завантажене у хмару)
+  XFile? _imageFile; // нове вибране локальне фото (ще не завантажене у хмару)
 
   @override
   void initState() {
@@ -413,11 +418,12 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   }
 
   void _save() {
+    final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       showAppSnackBar(
         context,
-        message: 'Введіть назву риби',
+        message: l10n.t('catch.error.name_required'),
         isError: true,
       );
       return;
@@ -427,7 +433,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     if (weight.isNotEmpty && !_isNumeric(weight)) {
       showAppSnackBar(
         context,
-        message: 'Вага має бути числом (наприклад, 5 або 5,5)',
+        message: l10n.t('catch.error.weight_invalid'),
         isError: true,
       );
       return;
@@ -435,7 +441,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     if (length.isNotEmpty && !_isNumeric(length)) {
       showAppSnackBar(
         context,
-        message: 'Довжина має бути числом (наприклад, 30 або 30,5)',
+        message: l10n.t('catch.error.length_invalid'),
         isError: true,
       );
       return;
@@ -444,8 +450,10 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     if (time.isNotEmpty && !_catchTimeInTripRange(time)) {
       showAppSnackBar(
         context,
-        message:
-            'Час лову має бути в межах часу виїзду (${widget.startTime}–${widget.endTime})',
+        message: l10n.t('catch.error.time_range', {
+          'start': widget.startTime,
+          'end': widget.endTime,
+        }),
         isError: true,
       );
       return;
@@ -473,6 +481,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
         ? media.viewInsets.bottom
@@ -508,7 +517,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isEditing ? 'Редагувати улов' : 'Додати рибу до улову',
+                  isEditing ? l10n.t('catch.edit_title') : l10n.t('catch.add_title'),
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
@@ -531,7 +540,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             ),
             const SizedBox(height: 2),
             Text(
-              'Заповніть дані про улов',
+              l10n.t('catch.fill_data'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13,
@@ -541,7 +550,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             const SizedBox(height: 12),
 
             // Фото риби — зверху, як у інших формах
-            _buildLabel('Фото риби'),
+            _buildLabel(l10n.t('trips.add.catch_photo')),
             GestureDetector(
               onTap: _pickPhoto,
               child: Container(
@@ -567,7 +576,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                               child: Container(
                                 color: Colors.black.withValues(alpha: 0.35),
                                 alignment: Alignment.center,
-                                child: const Column(
+                                child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
@@ -577,7 +586,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                                     ),
                                     SizedBox(height: 6),
                                     Text(
-                                      'Змінити фото',
+                                      l10n.t('trips.add.catch_change_photo'),
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 14,
@@ -599,28 +608,28 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                               fit: BoxFit.cover,
                               width: double.infinity,
                               height: 150,
-                              errorBuilder: (_, _, _) => _photoPlaceholder(),
+                              errorBuilder: (_, _, _) => _photoPlaceholder(l10n),
                             ),
                           )
-                        : _photoPlaceholder(),
+                        : _photoPlaceholder(l10n),
               ),
             ),
             const SizedBox(height: 12),
 
             // Поле: Назва риби
-            _buildLabel('Назва риби'),
+            _buildLabel(l10n.t('trips.add.catch_name')),
             TripInputField(
               controller: _nameCtrl,
-              hintText: 'Наприклад, Щука',
+              hintText: l10n.t('trips.add.catch_name_hint'),
               maxLength: 50,
             ),
             const SizedBox(height: 16),
 
             // Поле: Вага (кг)
-            _buildLabel('Вага'),
+            _buildLabel(l10n.t('trips.add.catch_weight')),
             TripInputField(
               controller: _weightCtrl,
-              hintText: 'кг',
+              hintText: l10n.t('trips.add.catch_weight_hint'),
               maxLength: 10,
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               additionalInputFormatters: [
@@ -630,10 +639,10 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             const SizedBox(height: 16),
 
             // Поле: Довжина (см)
-            _buildLabel('Довжина'),
+            _buildLabel(l10n.t('trips.add.catch_length')),
             TripInputField(
               controller: _lengthCtrl,
-              hintText: 'см',
+              hintText: l10n.t('trips.add.catch_length_hint'),
               maxLength: 10,
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               additionalInputFormatters: [
@@ -643,10 +652,10 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             const SizedBox(height: 16),
 
             // Поле: Час лову
-            _buildLabel('Час лову'),
+            _buildLabel(l10n.t('trips.add.catch_time')),
             TripInputField(
               controller: _timeCtrl,
-              hintText: '08:15',
+              hintText: l10n.t('trips.add.catch_time_hint'),
               maxLength: 8,
               readOnly: true,
               onTap: _pickTime,
@@ -669,7 +678,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                 ),
                 icon: Icon(isEditing ? Icons.save : Icons.add, size: 18),
                 label: Text(
-                  isEditing ? 'Зберегти зміни' : 'Додати улов',
+                  isEditing ? l10n.t('trips.add.catch_save_editing') : l10n.t('trips.add.catch_save'),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -683,8 +692,8 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
               height: 44,
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Скасувати',
+                child: Text(
+                  l10n.t('cancel'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -713,7 +722,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     );
   }
 
-  Widget _photoPlaceholder() => Center(
+  Widget _photoPlaceholder(AppLocalizations l10n) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -724,7 +733,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Додати фото риби',
+              l10n.t('trips.add.catch_add_photo'),
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,

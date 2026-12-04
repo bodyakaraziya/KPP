@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -48,8 +49,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (auth.error != null) {
       showAppSnackBar(
         context,
-        title: 'Помилка авторизації',
-        message: auth.error!,
+        title: AppLocalizations.of(context).t('auth.error.auth_failed'),
+        message: authErrorMessage(context, auth.error!),
         isError: true,
       );
       auth.clearError();
@@ -67,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     final isLoading = auth.isLoading;
 
     return AuthBackground(
@@ -77,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'З поверненням',
+              l10n.t('auth.login.welcome'),
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
@@ -87,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Увійдіть, щоб продовжити вести щоденник',
+              l10n.t('auth.login.subtitle'),
               style: TextStyle(
                 fontSize: 14,
                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -96,27 +98,27 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 20),
 
             AppTextField(
-              label: 'Email',
+              label: l10n.t('auth.login.email'),
               hintText: 'you@example.com',
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               controller: _emailController,
               textCapitalization: TextCapitalization.none,
               maxLength: 254,
-              validator: emailValidator(),
+              validator: (val) => emailValidator(context)(val),
             ),
             const SizedBox(height: 14),
 
             AppTextField(
-              label: 'Пароль',
-              hintText: 'Щонайменше 8 символів',
+              label: l10n.t('auth.login.password'),
+              hintText: l10n.t('auth.login.password_hint'),
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: true,
               suffixIcon: Icons.visibility_off,
               controller: _passwordController,
               textCapitalization: TextCapitalization.none,
               maxLength: 128,
-              validator: passwordValidator(minLength: 8),
+              validator: (val) => passwordValidator(context, minLength: 8)(val),
             ),
             const SizedBox(height: 12),
 
@@ -136,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    'Забули пароль?',
+                    l10n.t('auth.login.forgot_password'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -154,14 +156,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   )
-                : AppButton(text: 'Увійти', onPressed: _handleLogin),
+                : AppButton(text: l10n.t('auth.login.button'), onPressed: _handleLogin),
             const SizedBox(height: 16),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Ще не маєте акаунта? ',
+                  l10n.t('auth.login.no_account'),
                   style: TextStyle(
                     fontSize: 13,
                     color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -179,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         },
                   child: Text(
-                    'Зареєструватися',
+                    l10n.t('auth.login.signup'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,

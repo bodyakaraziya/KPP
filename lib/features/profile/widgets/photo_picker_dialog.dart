@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/repositories/storage_repository.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 class PhotoPickerDialog extends StatefulWidget {
   final ValueChanged<String?> onSelect;
@@ -57,8 +58,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
       if (!mounted) return;
       showAppSnackBar(
         context,
-        title: 'Помилка',
-        message: 'Не вдалося обрати зображення. Спробуйте ще раз.',
+        title: AppLocalizations.of(context).t('photo_picker.error_select'),
+        message: AppLocalizations.of(context).t('photo_picker.error_select'),
         isError: true,
       );
     }
@@ -82,8 +83,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
         if (!mounted) return;
         showAppSnackBar(
           context,
-          title: 'Помилка завантаження',
-          message: 'Не вдалося завантажити фото. Спробуйте ще раз.',
+          title: AppLocalizations.of(context).t('photo_picker.error_upload'),
+          message: AppLocalizations.of(context).t('photo_picker.error_upload'),
           isError: true,
         );
         setState(() => _isUploading = false);
@@ -95,7 +96,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
       url = raw.contains('://') ? raw : 'https://$raw';
       final uri = Uri.tryParse(url);
       if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-        setState(() => _urlError = 'Введіть коректне посилання, що починається з https://');
+        setState(() => _urlError = AppLocalizations.of(context).t('photo_picker.error_url'));
         return;
       }
     }
@@ -130,8 +131,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text(
-          'Попередній перегляд',
+        Text(
+          AppLocalizations.of(context).t('preview'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
@@ -176,6 +177,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
@@ -186,10 +188,10 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Вибрати фото',
+                  l10n.t('photo_picker.title'),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
@@ -198,10 +200,10 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Зробіть фото або виберіть з галереї',
+                  l10n.t('photo_picker.subtitle'),
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -213,13 +215,13 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                 children: [
                   _buildSourceButton(
                     icon: Icons.camera_alt_outlined,
-                    label: 'Камера',
+                    label: l10n.t('photo_picker.camera'),
                     source: ImageSource.camera,
                   ),
                   const SizedBox(width: 10),
                   _buildSourceButton(
                     icon: Icons.image_outlined,
-                    label: 'Галерея',
+                    label: l10n.t('photo_picker.gallery'),
                     source: ImageSource.gallery,
                   ),
                 ],
@@ -233,9 +235,9 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   autocorrect: false,
                   inputFormatters: [LengthLimitingTextInputFormatter(2048)],
                   decoration: InputDecoration(
-                    labelText: 'Посилання на аватар',
+                    labelText: l10n.t('photo_picker.url_label'),
                     labelStyle: const TextStyle(fontSize: 12),
-                    hintText: 'example.com/avatar.jpg',
+                    hintText: l10n.t('photo_picker.avatar_hint'),
                     prefixIcon: const Icon(Icons.link, size: 20),
                     errorText: _urlError,
                     filled: true,
@@ -269,7 +271,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                     ),
                   ),
                   icon: const Icon(Icons.check, size: 18),
-                  label: const Text('Встановити аватар'),
+                  label: Text(l10n.t('photo_picker.set_avatar')),
                 ),
               ),
               const SizedBox(height: 16),
@@ -294,8 +296,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                         Icons.delete_outline, 
                         color: Color(0xFFB3261E),
                         size: 18),
-                      label: const Text(
-                        'Скинути',
+                      label: Text(
+                        l10n.t('photo_picker.reset'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -315,8 +317,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Скасувати',
+                      child: Text(
+                        l10n.t('cancel'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,

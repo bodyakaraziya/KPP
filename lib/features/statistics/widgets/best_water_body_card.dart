@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/app_localizations.dart';
+
 /// Друга велика картка статистики: найкраща водойма та загальний улов.
 class BestWaterBodyCard extends StatelessWidget {
   final Map<String, dynamic> stats;
@@ -8,6 +10,7 @@ class BestWaterBodyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
@@ -32,7 +35,7 @@ class BestWaterBodyCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Найкраща водойма',
+                l10n.t('statistics.best_water_body'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -55,7 +58,7 @@ class BestWaterBodyCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Загальний улов: ${stats['totalWeight']}',
+                '${l10n.t('statistics.best_water_body_catch')} ${stats['totalWeight']}',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,

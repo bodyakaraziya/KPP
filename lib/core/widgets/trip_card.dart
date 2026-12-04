@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../utils/app_snackbar.dart';
+import '../l10n/app_localizations.dart';
 
 import 'action_buttons.dart';
 
@@ -212,6 +213,7 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
     builder: (ctx) {
+      final l10n = AppLocalizations.of(context);
       return Dialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
@@ -227,8 +229,8 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                 size: 30,
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Видалити виїзд?',
+              Text(
+                l10n.t('trips.delete.title'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
@@ -236,8 +238,8 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Запис про виїзд, улов і пов\'язані фотографії буде видалено без можливості відновлення.',
+              Text(
+                l10n.t('trips.delete.message'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -251,8 +253,8 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
-                      'Скасувати',
+                    child: Text(
+                      l10n.t('cancel'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -268,13 +270,13 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                       if (context.mounted) {
                         showAppSnackBar(
                           context,
-                          message: 'Виїзд видалено',
+                          message: l10n.t('trips.delete.deleted'),
                           isError: false,
                         );
                       }
                     },
-                    child: const Text(
-                      'Видалити',
+                    child: Text(
+                      l10n.t('delete'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

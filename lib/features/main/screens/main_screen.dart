@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -77,6 +78,8 @@ class _MainScreenState extends State<MainScreen> {
       const ProfileScreen(),
     ];
 
+    final l10n = AppLocalizations.of(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         systemNavigationBarColor: settings.isDarkTheme ? Colors.black : Colors.white,
@@ -112,26 +115,26 @@ class _MainScreenState extends State<MainScreen> {
             height: 70,
             selectedIndex: _currentIndex,
             onDestinationSelected: _switchTab,
-            destinations: const [
+            destinations: [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home),
-                label: 'Головна',
+                label: l10n.t('nav.home'),
               ),
               NavigationDestination(
                 icon: Icon(Icons.calendar_today_outlined),
                 selectedIcon: Icon(Icons.calendar_today),
-                label: 'Виїзди',
+                label: l10n.t('nav.trips'),
               ),
               NavigationDestination(
                 icon: Icon(Icons.water_drop_outlined),
                 selectedIcon: Icon(Icons.water_drop),
-                label: 'Водойми',
+                label: l10n.t('nav.water_bodies'),
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person),
-                label: 'Профіль',
+                label: l10n.t('nav.profile'),
               ),
             ],
           ),

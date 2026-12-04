@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/app_localizations.dart';
+
 /// Перша велика картка статистики: кількість виїздів та найкращий улов.
 class TripsHeroCard extends StatelessWidget {
   final Map<String, dynamic> stats;
@@ -8,6 +10,7 @@ class TripsHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
@@ -55,7 +58,7 @@ class TripsHeroCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Найкращий улов: ${stats['bestCatch']}',
+                '${l10n.t('statistics.best_catch')} ${stats['bestCatch']}',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,

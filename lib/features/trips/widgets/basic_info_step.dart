@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import 'trip_form_helpers.dart';
@@ -61,6 +62,7 @@ class BasicInfoStep extends StatelessWidget {
     TextEditingController ctrl,
     TextEditingController dateCtrl,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
@@ -78,7 +80,7 @@ class BasicInfoStep extends StatelessWidget {
       if (candidate.isAfter(now)) {
         showAppSnackBar(
           context,
-          message: 'Час не може бути пізнішим за зараз',
+          message: l10n.t('trips.error.time_future'),
           isError: true,
         );
         return;
@@ -90,17 +92,18 @@ class BasicInfoStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return TripSectionCard(
       stepNumber: '1',
-      title: 'Основна інформація',
+      title: l10n.t('trips.add.step1.title'),
       initiallyExpanded: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TripFieldLabel(label: 'Водойма'),
+          TripFieldLabel(label: l10n.t('trips.add.water_body')),
           AppFilterDropdown<String>(
             label: null,
-            hint: 'Оберіть водойму',
+            hint: l10n.t('trips.add.water_body_hint'),
             value: selectedWaterBody.isEmpty ? null : selectedWaterBody,
             items: waterBodyNames
                 .map((name) => AppFilterItem(value: name, label: name))
@@ -125,38 +128,38 @@ class BasicInfoStep extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.add, size: 20),
-              label: const Text(
-                'Нова водойма',
+              label: Text(
+                l10n.t('trips.add.new_water_body'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          TripFieldLabel(label: 'Дата'),
+          TripFieldLabel(label: l10n.t('trips.add.date')),
           TripInputField(
             controller: dateCtrl,
-            hintText: '24.05.2026',
+            hintText: l10n.t('trips.add.date_hint'),
             maxLength: 10,
             readOnly: true,
             onTap: () => _pickDate(context),
           ),
           const SizedBox(height: 16),
 
-          TripFieldLabel(label: 'Час початку'),
+          TripFieldLabel(label: l10n.t('trips.add.start_time')),
           TripInputField(
             controller: startTimeCtrl,
-            hintText: '06:00',
+            hintText: l10n.t('trips.add.start_time_hint'),
             maxLength: 5,
             readOnly: true,
             onTap: () => _pickTime(context, startTimeCtrl, dateCtrl),
           ),
           const SizedBox(height: 16),
 
-          TripFieldLabel(label: 'Час завершення'),
+          TripFieldLabel(label: l10n.t('trips.add.end_time')),
           TripInputField(
             controller: endTimeCtrl,
-            hintText: '12:00',
+            hintText: l10n.t('trips.add.end_time_hint'),
             maxLength: 5,
             readOnly: true,
             onTap: () => _pickTime(context, endTimeCtrl, dateCtrl),
@@ -178,7 +181,7 @@ class BasicInfoStep extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Тривалість',
+                      l10n.t('trips.add.duration'),
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../profile/providers/settings_provider.dart';
@@ -17,21 +18,21 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Дані користувача беруться реактивно з AuthProvider (лаба №5, завдання 3.1–3.2).
+    final l10n = AppLocalizations.of(context);
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final profile = auth.profile;
     final settings = context.watch<SettingsProvider>();
 
-    final userName = (profile?.displayName ?? user?.displayName ?? '')
-        .trim()
-        .isNotEmpty
-        ? (profile?.displayName ?? user?.displayName ?? 'Користувач')
-        : 'Користувач';
+    final rawName = (profile?.displayName ?? user?.displayName ?? '').trim();
+    final isGuest = rawName.isEmpty;
+    final userName = isGuest
+        ? l10n.t('home.guest_name')
+        : rawName;
     final avatarUrl = (profile?.photoURL ?? user?.photoURL ?? '').isNotEmpty
         ? (profile?.photoURL ?? user?.photoURL)
         : null;
-    final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'К';
+    final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : l10n.t('home.default_initial');
 
     return Container(
       decoration: BoxDecoration(
@@ -88,6 +89,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildHeader(
       BuildContext context, String userName, String? avatarUrl, String userInitial) {
+    final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +100,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Привіт, $userName!',
+                l10n.t('home.greeting', {'name': userName}),
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
@@ -108,7 +110,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Гарний день, щоб згадати останній улов.',
+                l10n.t('home.day_wish'),
                 style: TextStyle(
                   fontSize: 14,
                   color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,

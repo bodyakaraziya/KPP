@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../models/tackle.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_snackbar.dart';
@@ -19,6 +20,19 @@ class TackleStyle {
     required this.bgColor,
     required this.accentColor,
   });
+
+  static final Map<String, String> categoryKeyMap = {
+    'вудка': 'rod',
+    'котушка': 'reel',
+    'приманка': 'lure',
+    'наживка': 'bait',
+    'інше': 'other',
+  };
+
+  static String localizedCategory(String category, AppLocalizations l10n) {
+    final key = categoryKeyMap[category.toLowerCase()];
+    return key != null ? l10n.t('tackle.category.$key') : category;
+  }
 
   static TackleStyle fromCategory(String category) {
     switch (category.toLowerCase()) {
@@ -80,6 +94,8 @@ class TackleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TackleStyle.fromCategory(category);
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
+    final localizedCategory = TackleStyle.localizedCategory(category, l10n);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
@@ -133,7 +149,7 @@ class TackleCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              category.toUpperCase(),
+                              localizedCategory.toUpperCase(),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
@@ -315,6 +331,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
@@ -350,7 +367,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  widget.isEditing ? 'Редагувати снасть' : 'Нова снасть',
+                  widget.isEditing ? l10n.t('tackle.add_editing') : l10n.t('tackle.add'),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
@@ -374,8 +391,8 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
             const SizedBox(height: 4),
             Text(
               widget.isEditing
-                  ? 'Змініть дані та збережіть'
-                  : 'Оберіть тип та введіть назву',
+                  ? l10n.t('tackle.add_editing_sub')
+                  : l10n.t('tackle.add_sub'),
               style: TextStyle(
                 fontSize: 13,
                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -421,7 +438,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          cat,
+                          TackleStyle.localizedCategory(cat, l10n),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: isSelected
@@ -444,10 +461,10 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildLabel('Назва або модель', settings),
+                _buildLabel(l10n.t('tackle.name'), settings),
                 _buildTextField(
                   controller: _nameCtrl,
-                  hintText: 'Напр., Спінінг Favorite X1 2.1м',
+                  hintText: l10n.t('tackle.name_hint'),
                   settings: settings,
                 ),
               ],
@@ -455,10 +472,10 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
             const SizedBox(height: 16),
 
             // Поле: Нотатки (необов'язково)
-            _buildLabel("Нотатки (необов'язково)", settings),
+            _buildLabel(l10n.t('tackle.notes'), settings),
             _buildTextField(
               controller: _notesCtrl,
-              hintText: 'Характеристики, стан, особливості...',
+              hintText: l10n.t('tackle.notes_hint'),
               maxLines: 3,
               maxLength: 500,
               settings: settings,
@@ -475,7 +492,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   if (name.isEmpty) {
                     showAppSnackBar(
                       context,
-                      message: 'Введіть назву снасті',
+                      message: l10n.t('tackle.error.name_required'),
                       isError: true,
                     );
                     return;
@@ -492,8 +509,8 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   showAppSnackBar(
                     context,
                     message: widget.isEditing
-                        ? 'Снасть оновлено!'
-                        : 'Нову снасть додано до арсеналу!',
+                        ? l10n.t('tackle.saved_updated')
+                        : l10n.t('tackle.saved_added'),
                     isError: false,
                   );
                   Navigator.pop(context);
@@ -511,7 +528,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   size: 20,
                 ),
                 label: Text(
-                  widget.isEditing ? 'Зберегти зміни' : 'Зберегти снасть',
+                  widget.isEditing ? l10n.t('tackle.save_editing') : l10n.t('tackle.save'),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -528,7 +545,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  'Скасувати',
+                  l10n.t('cancel'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -614,6 +631,7 @@ Future<void> showDeleteTackleDialog(
   BuildContext context, {
   VoidCallback? onDelete,
 }) {
+  final l10n = AppLocalizations.of(context);
   final settings = context.watch<SettingsProvider>();
   return showDialog(
     context: context,
@@ -635,7 +653,7 @@ Future<void> showDeleteTackleDialog(
               ),
               const SizedBox(height: 18),
               Text(
-                'Видалити снасть?',
+                l10n.t('tackle.delete.title'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
@@ -644,7 +662,7 @@ Future<void> showDeleteTackleDialog(
               ),
               const SizedBox(height: 12),
               Text(
-                'Снасть буде видалено з вашого довідника. Виїзди, де вона використовувалась, залишаться без змін.',
+                l10n.t('tackle.delete.message'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -658,8 +676,8 @@ Future<void> showDeleteTackleDialog(
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
-                      'Скасувати',
+                    child: Text(
+                      l10n.t('cancel'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -674,12 +692,12 @@ Future<void> showDeleteTackleDialog(
                       onDelete?.call();
                       showAppSnackBar(
                         context,
-                        message: 'Снасть видалено з довідника',
+                        message: l10n.t('tackle.deleted'),
                         isError: false,
                       );
                     },
-                    child: const Text(
-                      'Видалити',
+                    child: Text(
+                      l10n.t('delete'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

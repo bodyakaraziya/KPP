@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 
-/// Спільні валідатори для форм автентифікації
-/// (вхід, реєстрація, відновлення пароля) та допоміжні функції
-/// для виведення кастомних повідомлень про помилки.
+import '../../../core/l10n/app_localizations.dart';
 
 /// Регулярний вираз для перевірки формату електронної пошти.
 final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 /// Валідатор обов'язкового поля.
-FormFieldValidator<String> requiredValidator({String fieldName = 'поле'}) {
+/// [fieldName] має бути вже локалізованою назвою поля (наприклад, 'Email', 'Пароль').
+FormFieldValidator<String> requiredValidator(BuildContext context,
+    {String fieldName = 'поле'}) {
+  final l10n = AppLocalizations.of(context);
   return (value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Будь ласка, введіть $fieldName';
+      return l10n.t('validation.required', {'field': fieldName});
     }
     return null;
   };
 }
 
 /// Валідатор електронної пошти.
-FormFieldValidator<String> emailValidator() {
+FormFieldValidator<String> emailValidator(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
   return (value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Будь ласка, введіть Email';
+      return l10n.t('validation.email_required');
     }
     if (!_emailRegex.hasMatch(value.trim())) {
-      return 'Введіть коректну адресу електронної пошти.';
+      return l10n.t('validation.email_invalid');
     }
     return null;
   };
@@ -32,13 +34,15 @@ FormFieldValidator<String> emailValidator() {
 
 /// Валідатор пароля.
 /// Якщо задано [minLength], перевіряє також мінімальну довжину пароля.
-FormFieldValidator<String> passwordValidator({int? minLength}) {
+FormFieldValidator<String> passwordValidator(BuildContext context,
+    {int? minLength}) {
+  final l10n = AppLocalizations.of(context);
   return (value) {
     if (value == null || value.isEmpty) {
-      return 'Будь ласка, введіть пароль';
+      return l10n.t('validation.password_required');
     }
     if (minLength != null && value.length < minLength) {
-      return 'Пароль має містити щонайменше $minLength символів';
+      return l10n.t('validation.password_min', {'min': minLength.toString()});
     }
     return null;
   };
@@ -47,14 +51,16 @@ FormFieldValidator<String> passwordValidator({int? minLength}) {
 /// Валідатор поля "Підтвердження пароля".
 /// [password] — функція, що повертає поточне значення поля пароля
 /// (читайте його динамічно під час валідації).
-FormFieldValidator<String> confirmPasswordValidator(String Function() password) {
+FormFieldValidator<String> confirmPasswordValidator(
+    BuildContext context, String Function() password) {
+  final l10n = AppLocalizations.of(context);
   return (value) {
     final currentPassword = password();
     if (value == null || value.isEmpty) {
-      return 'Будь ласка, підтвердіть пароль';
+      return l10n.t('validation.confirm_required');
     }
     if (value != currentPassword) {
-      return 'Паролі не збігаються';
+      return l10n.t('validation.password_mismatch');
     }
     return null;
   };
@@ -62,51 +68,56 @@ FormFieldValidator<String> confirmPasswordValidator(String Function() password) 
 
 /// Валідатор номера телефону.
 /// Телефон опціональний; якщо введено, очікує 9 цифр після коду +380.
-FormFieldValidator<String> phoneValidator() {
+FormFieldValidator<String> phoneValidator(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
   return (value) {
     final digits = value?.replaceAll(RegExp(r'\D'), '') ?? '';
     if (digits.isNotEmpty && digits.length != 9) {
-      return 'Номер телефону має містити 9 цифр після коду +380';
+      return l10n.t('validation.phone_invalid');
     }
     return null;
   };
 }
 
-/// Мапить коди помилок Firebase Auth на українські повідомлення.
-final firebaseErrorMessages = {
-  'user-not-found': 'Користувача з таким Email не знайдено.',
-  'wrong-password': 'Невірний пароль.',
-  'email-already-in-use': 'Обліковий запис з таким Email вже існує.',
-  'invalid-email': 'Введіть коректну адресу електронної пошти.',
-  'weak-password': 'Пароль занадто простий. Мінімум 8 символів.',
-  'requires-recent-login': 'Потрібно повторно увійти в акаунт.',
-  'user-disabled': 'Цей обліковий запис заблоковано.',
-  'too-many-requests': 'Забагато спроб. Зачекайте і спробуйте пізніше.',
-  'invalid-credential': 'Неправильний Email або пароль.',
-  'account-exists-with-different-credential': 'Акаунт вже існує з іншим методом входу.',
-  'credential-already-in-use': 'Ці облікові дані вже використовуються.',
-  'operation-not-allowed': 'Цей метод входу не дозволений.',
-  'invalid-verification-code': 'Невірний код підтвердження.',
-  'invalid-verification-id': 'Некоректний ідентифікатор підтвердження.',
-  'network-request-failed': 'Помилка мережі. Перевірте підключення.',
+/// Мапить коди помилок Firebase Auth на ключі перекладів AppLocalizations.
+final firebaseErrorKeys = {
+  'user-not-found': 'auth.error.user_not_found',
+  'wrong-password': 'auth.error.wrong_password',
+  'email-already-in-use': 'auth.error.email_in_use',
+  'invalid-email': 'auth.error.invalid_email',
+  'weak-password': 'auth.error.weak_password',
+  'requires-recent-login': 'auth.error.requires_recent_login',
+  'user-disabled': 'auth.error.user_disabled',
+  'too-many-requests': 'auth.error.too_many_requests',
+  'invalid-credential': 'auth.error.invalid_credential',
+  'account-exists-with-different-credential':
+      'auth.error.account_exists_with_different_credential',
+  'credential-already-in-use': 'auth.error.credential_already_in_use',
+  'operation-not-allowed': 'auth.error.operation_not_allowed',
+  'invalid-verification-code': 'auth.error.invalid_verification_code',
+  'invalid-verification-id': 'auth.error.invalid_verification_id',
+  'network-request-failed': 'snack.error.network',
 };
 
 /// Витягує текст помилки з Exception, кинутого [AuthRepository],
 /// прибираючи службовий префікс 'Exception: ' та підставляючи
-/// конкретне українське повідомлення для відомих кодів помилок Firebase.
-String authErrorMessage(Object error) {
+/// локалізоване повідомлення для відомих кодів помилок Firebase.
+String authErrorMessage(BuildContext context, Object error) {
+  final l10n = AppLocalizations.of(context);
   final message = error.toString();
   const prefix = 'Exception: ';
   final cleanMessage = message.startsWith(prefix)
       ? message.substring(prefix.length)
       : message;
 
-  // Якщо повідомлення містить відомий код помилки Firebase, повертаємо конкретний текст
-  for (final entry in firebaseErrorMessages.entries) {
+  // Якщо повідомлення містить відомий код помилки Firebase, повертаємо локалізований текст
+  for (final entry in firebaseErrorKeys.entries) {
     if (cleanMessage.contains(entry.key)) {
-      return entry.value;
+      return l10n.t(entry.value);
     }
   }
 
-  return cleanMessage.isNotEmpty ? cleanMessage : 'Сталася невідома помилка. Спробуйте пізніше.';
+  return cleanMessage.isNotEmpty
+      ? cleanMessage
+      : l10n.t('auth.error.unknown');
 }

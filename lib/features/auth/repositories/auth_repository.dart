@@ -1,8 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../../../core/utils/validators.dart';
-
 class AuthRepository {
   final FirebaseAuth _firebaseAuth;
 
@@ -288,12 +286,10 @@ class AuthRepository {
     await _firebaseAuth.signOut();
   }
 
-  // Переклад помилок Firebase Auth через спільну мапу з validators.dart
+  // Переклад помилок Firebase Auth через спільну мапу з validators.dart.
+  // Повертає код помилки, щоб UI-шар міг локалізувати повідомлення через
+  // authErrorMessage(context, error) і firebaseErrorKeys.
   String _translateAuthError(String code) {
-    final message = firebaseErrorMessages[code];
-    if (message != null) {
-      return message;
-    }
-    return 'Сталася помилка автентифікації. Спробуйте пізніше.';
+    return code;
   }
 }

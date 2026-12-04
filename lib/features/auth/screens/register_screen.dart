@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -53,8 +54,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (auth.error != null) {
       showAppSnackBar(
         context,
-        title: 'Помилка реєстрації',
-        message: auth.error!,
+        title: AppLocalizations.of(context).t('auth.error.registration_failed'),
+        message: authErrorMessage(context, auth.error!),
         isError: true,
       );
       auth.clearError();
@@ -68,18 +69,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (auth.error != null) {
       showAppSnackBar(
         context,
-        title: 'Помилка реєстрації',
-        message: auth.error!,
+        title: AppLocalizations.of(context).t('auth.error.registration_failed'),
+        message: authErrorMessage(context, auth.error!),
         isError: true,
       );
       auth.clearError();
       return;
     }
 
+    final l10n = AppLocalizations.of(context);
     showAppSnackBar(
       context,
       message:
-          'Лист для підтвердження пошти надіслано на ${_emailController.text.trim()}. Будь ласка, підтвердьте адресу перед входом.',
+          l10n.t('auth.email_verification_sent', {'email': _emailController.text.trim()}),
       isError: false,
     );
 
@@ -94,6 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     final isLoading = auth.isLoading;
 
     return AuthBackground(
@@ -118,7 +121,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Назад до входу',
+                      l10n.t('back'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -131,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
 
             Text(
-              'Створіть акаунт',
+              l10n.t('auth.register.title'),
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
@@ -140,7 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
             Text(
-              'Почніть зберігати свої рибальські історії',
+              l10n.t('auth.register.subtitle'),
               style: TextStyle(
                 fontSize: 14,
                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -149,53 +152,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 12),
 
             AppTextField(
-              label: "Ім'я",
-              hintText: "Ваше ім'я",
+              label: l10n.t('auth.register.name'),
+              hintText: l10n.t('auth.register.name_hint'),
               prefixIcon: Icons.person_outline,
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
               inputFormatters: [
                 LengthLimitingTextInputFormatter(20),
               ],
-              validator: requiredValidator(fieldName: "ім'я"),
+              validator: (val) => requiredValidator(context, fieldName: l10n.t('auth.register.name'))(val),
             ),
             const SizedBox(height: 12),
 
             AppTextField(
-              label: 'Email',
+              label: l10n.t('auth.register.email'),
               hintText: 'you@example.com',
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               controller: _emailController,
               textCapitalization: TextCapitalization.none,
               maxLength: 254,
-              validator: emailValidator(),
+              validator: (val) => emailValidator(context)(val),
             ),
             const SizedBox(height: 12),
 
             AppTextField(
-              label: 'Пароль',
-              hintText: 'Щонайменше 8 символів',
+              label: l10n.t('auth.register.password'),
+              hintText: l10n.t('auth.login.password_hint'),
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: true,
               suffixIcon: Icons.visibility_off,
               controller: _passwordController,
               textCapitalization: TextCapitalization.none,
               maxLength: 128,
-              validator: passwordValidator(minLength: 8),
+              validator: (val) => passwordValidator(context, minLength: 8)(val),
             ),
             const SizedBox(height: 12),
 
             AppTextField(
-              label: 'Підтвердження пароля',
-              hintText: 'Повторіть пароль',
+              label: l10n.t('auth.register.confirm_password'),
+              hintText: l10n.t('auth.register.confirm_password_hint'),
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: true,
               suffixIcon: Icons.visibility_off,
               controller: _confirmPasswordController,
               textCapitalization: TextCapitalization.none,
               maxLength: 128,
-              validator: confirmPasswordValidator(() => _passwordController.text),
+              validator: (val) => confirmPasswordValidator(context, () => _passwordController.text)(val),
             ),
             const SizedBox(height: 22),
 
@@ -206,7 +209,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   )
                 : AppButton(
-                    text: 'Зареєструватися',
+                    text: l10n.t('auth.register.button'),
                     onPressed: _handleRegister,
                   ),
             const SizedBox(height: 12),
@@ -215,7 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Вже маєте акаунт? ',
+                  l10n.t('auth.register.has_account'),
                   style: TextStyle(
                     fontSize: 13,
                     color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -224,7 +227,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 GestureDetector(
                   onTap: isLoading ? null : () => Navigator.pop(context),
                   child: Text(
-                    'Увійти',
+                    l10n.t('auth.register.login'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -240,4 +243,3 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 }
-

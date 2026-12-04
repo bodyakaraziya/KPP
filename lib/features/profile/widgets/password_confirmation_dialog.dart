@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/l10n/app_localizations.dart';
+
 /// Діалогове вікно підтвердження пароля перед зміною Email.
 /// Використовується на екрані Профіль.
 class PasswordConfirmationDialog extends StatefulWidget {
@@ -37,8 +39,9 @@ class _PasswordConfirmationDialogState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Підтвердіть зміну Email'),
+      title: Text(l10n.t('password_confirm.title')),
       content: TextField(
         controller: _passwordCtrl,
         textCapitalization: TextCapitalization.none,
@@ -47,14 +50,14 @@ class _PasswordConfirmationDialogState
         inputFormatters: [LengthLimitingTextInputFormatter(128)],
         textInputAction: TextInputAction.done,
         decoration: InputDecoration(
-          labelText: 'Пароль від акаунта',
-          hintText: 'Введіть поточний пароль',
+          labelText: l10n.t('password_confirm.label'),
+          hintText: l10n.t('password_confirm.hint'),
           suffixIcon: Transform.translate(
             offset: const Offset(0, 7),
             child: IconButton(
               tooltip: _obscurePassword
-                  ? 'Показати пароль'
-                  : 'Приховати пароль',
+                  ? l10n.t('password_confirm.tooltip_show')
+                  : l10n.t('password_confirm.tooltip_hide'),
               iconSize: 20,
               icon: Icon(
                 _obscurePassword
@@ -72,9 +75,9 @@ class _PasswordConfirmationDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Скасувати'),
+          child: Text(l10n.t('cancel')),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Підтвердити')),
+        FilledButton(onPressed: _submit, child: Text(l10n.t('password_confirm.confirm'))),
       ],
     );
   }

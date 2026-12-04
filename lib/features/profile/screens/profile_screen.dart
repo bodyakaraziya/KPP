@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
@@ -194,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
     if (emailChanged) {
-      final emailError = emailValidator()(newEmail);
+      final emailError = emailValidator(context)(newEmail);
       if (emailError != null) {
         showAppSnackBar(
           context,
@@ -273,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
     } catch (e) {
       if (!mounted) return;
-      final message = authErrorMessage(e);
+      final message = authErrorMessage(context, e);
       final isEmailTaken = message.contains('вже існує')
           || message.contains('вже використовуються');
       if (isEmailTaken) {
@@ -353,7 +354,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       showAppSnackBar(
         context,
         title: 'Помилка',
-        message: authErrorMessage(e),
+        message: authErrorMessage(context, e),
         isError: true,
       );
     }
@@ -366,6 +367,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Дані користувача беруться реактивно з AuthProvider (лаба №5, завдання 3.1–3.2).
     final auth = context.watch<AuthProvider>();
     final settings = context.watch<SettingsProvider>();
@@ -375,14 +377,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     final firstName = (profile?.displayName ?? user?.displayName ?? '')
         .trim()
         .isNotEmpty
-        ? (profile?.displayName ?? user?.displayName ?? 'Користувач')
-        : 'Користувач';
+        ? (profile?.displayName ?? user?.displayName ?? l10n.t('home.guest_name'))
+        : l10n.t('home.guest_name');
     final email = profile?.email ?? user?.email ?? '';
     final phone = profile?.phone ?? '';
     final avatarUrl = (profile?.photoURL ?? user?.photoURL ?? '').isNotEmpty
         ? (profile?.photoURL ?? user?.photoURL)
         : null;
-    final initial = firstName.isNotEmpty ? firstName[0].toUpperCase() : 'А';
+    final initial = firstName.isNotEmpty ? firstName[0].toUpperCase() : l10n.t('home.default_initial');
 
     final hasPassword = _authRepository.usesPasswordProvider;
 
@@ -505,13 +507,16 @@ class _ProfileScreenState extends State<ProfileScreen>
                             newPasswordCtrl: _newPasswordCtrl,
                             confirmPasswordCtrl: _confirmPasswordCtrl,
                             currentPasswordValidator: requiredValidator(
-                              fieldName: 'Поточний пароль',
+                              context,
+                              fieldName: l10n.t('profile.current_password'),
                             ),
                             newPasswordValidator: passwordValidator(
+                              context,
                               minLength: 8,
                             ),
                             confirmPasswordValidator: requiredValidator(
-                              fieldName: 'Повторіть пароль',
+                              context,
+                              fieldName: l10n.t('profile.confirm_password'),
                             ),
                           ),
 
@@ -537,8 +542,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                               ),
                               icon: const Icon(Icons.logout_rounded, size: 20),
-                              label: const Text(
-                                'Вийти з профілю',
+                              label: Text(
+                                l10n.t('profile.logout'),
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -624,7 +629,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           showAppSnackBar(
             context,
             title: 'Не вдалося зберегти аватар',
-            message: authErrorMessage(e),
+            message: authErrorMessage(context, e),
             isError: true,
           );
         }
@@ -653,7 +658,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           showAppSnackBar(
             context,
             title: 'Помилка відновлення паролю',
-            message: authErrorMessage(e),
+            message: authErrorMessage(context, e),
             isError: true,
           );
         }

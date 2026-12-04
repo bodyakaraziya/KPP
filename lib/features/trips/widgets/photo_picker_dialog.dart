@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Модальне вікно "Вибрати фото".
 /// Дозволяє зняти фото камерою або обрати з галереї, повертаючи вибраний
@@ -32,7 +33,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
       if (mounted) {
         showAppSnackBar(
           context,
-          message: 'Не вдалося отримати фото: $e',
+          message: '${AppLocalizations.of(context).t('photo_picker.error_select')}: $e',
           isError: true,
         );
       }
@@ -75,6 +76,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
@@ -86,8 +88,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Вибрати фото',
+            Text(
+              l10n.t('photo_picker.title'),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
@@ -95,8 +97,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Зробіть знімок камерою або оберіть з галереї',
+            Text(
+              l10n.t('photo_picker.subtitle'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -108,13 +110,13 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               children: [
                 _buildActionButton(
                   icon: Icons.camera_alt_outlined,
-                  label: 'Камера',
+                  label: l10n.t('photo_picker.camera'),
                   source: ImageSource.camera,
                 ),
                 const SizedBox(width: 10),
                 _buildActionButton(
                   icon: Icons.image_outlined,
-                  label: 'Галерея',
+                  label: l10n.t('photo_picker.gallery'),
                   source: ImageSource.gallery,
                 ),
               ],
@@ -142,8 +144,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                       color: Color(0xFFB3261E),
                       size: 18,
                     ),
-                    label: const Text(
-                      'Скинути',
+                    label: Text(
+                      l10n.t('photo_picker.reset'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -163,8 +165,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
-                      'Скасувати',
+                    child: Text(
+                      l10n.t('cancel'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

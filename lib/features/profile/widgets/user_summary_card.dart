@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Картка з аватаром, ім'ям.
@@ -55,31 +56,36 @@ class UserSummaryCard extends StatelessWidget {
     );
   }
 
-  /// Місяці у родовому відмінку для фразу «У спільноті з місяця року».
-  static const _monthsGenitive = {
-    1: 'січня',
-    2: 'лютого',
-    3: 'березня',
-    4: 'квітня',
-    5: 'травня',
-    6: 'червня',
-    7: 'липня',
-    8: 'серпня',
-    9: 'вересня',
-    10: 'жовтня',
-    11: 'листопада',
-    12: 'грудня',
-  };
 
   /// «У спільноті з травня 2023» тощо.
-  String _joinedAtText(DateTime date) {
-    final month = _monthsGenitive[date.month];
-    return month != null ? 'У спільноті з $month ${date.year}' : '';
+  String _joinedAtText(DateTime date, AppLocalizations l10n) {
+    final monthKey = _monthKey(date.month);
+    final month = l10n.t(monthKey);
+    return l10n.t('profile.personal_data.community', {'month': month, 'year': date.year.toString()});
+  }
+
+  String _monthKey(int month) {
+    switch (month) {
+      case 1: return 'months_genitive.jan';
+      case 2: return 'months_genitive.feb';
+      case 3: return 'months_genitive.mar';
+      case 4: return 'months_genitive.apr';
+      case 5: return 'months_genitive.may';
+      case 6: return 'months_genitive.jun';
+      case 7: return 'months_genitive.jul';
+      case 8: return 'months_genitive.aug';
+      case 9: return 'months_genitive.sep';
+      case 10: return 'months_genitive.oct';
+      case 11: return 'months_genitive.nov';
+      case 12: return 'months_genitive.dec';
+      default: return 'months_genitive.jan';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -160,7 +166,7 @@ class UserSummaryCard extends StatelessWidget {
                           SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              _joinedAtText(joinedAt!),
+                              _joinedAtText(joinedAt!, l10n),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,

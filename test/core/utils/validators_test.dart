@@ -1,117 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:fishlog/core/l10n/app_localizations.dart';
 import 'package:fishlog/core/utils/validators.dart';
+
+Future<void> _withContext(WidgetTester tester, void Function(BuildContext) action) async {
+  late BuildContext ctx;
+  await tester.pumpWidget(
+    Localizations(
+      locale: const Locale('uk'),
+      delegates: const [
+        AppLocalizationsDelegate(),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      child: Builder(builder: (context) {
+        ctx = context;
+        return const SizedBox.shrink();
+      }),
+    ),
+  );
+  await tester.pumpAndSettle();
+  action(ctx);
+}
 
 void main() {
   group('requiredValidator', () {
-    test('returns error for null value', () {
-      final validator = requiredValidator(fieldName: "Ім'я");
-      expect(validator(null), "Будь ласка, введіть Ім'я");
+    testWidgets('returns error for null value', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = requiredValidator(context, fieldName: "Ім'я");
+        expect(validator(null), "Будь ласка, введіть Ім'я");
+      });
     });
 
-    test('returns error for empty string', () {
-      final validator = requiredValidator();
-      expect(validator(''), 'Будь ласка, введіть поле');
+    testWidgets('returns error for empty string', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = requiredValidator(context);
+        expect(validator(''), 'Будь ласка, введіть поле');
+      });
     });
 
-    test('returns error for whitespace-only value', () {
-      final validator = requiredValidator();
-      expect(validator('   '), 'Будь ласка, введіть поле');
+    testWidgets('returns error for whitespace-only value', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = requiredValidator(context);
+        expect(validator('   '), 'Будь ласка, введіть поле');
+      });
     });
 
-    test('returns null for valid value', () {
-      final validator = requiredValidator();
-      expect(validator('abc'), null);
+    testWidgets('returns null for valid value', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = requiredValidator(context);
+        expect(validator('abc'), null);
+      });
     });
   });
 
   group('emailValidator', () {
-    test('returns error for null', () {
-      final validator = emailValidator();
-      expect(validator(null), 'Будь ласка, введіть Email');
+    testWidgets('returns error for null', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = emailValidator(context);
+        expect(validator(null), 'Будь ласка, введіть Email');
+      });
     });
 
-    test('returns error for empty', () {
-      final validator = emailValidator();
-      expect(validator(''), 'Будь ласка, введіть Email');
+    testWidgets('returns error for empty', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = emailValidator(context);
+        expect(validator(''), 'Будь ласка, введіть Email');
+      });
     });
 
-    test('returns error for invalid email', () {
-      final validator = emailValidator();
-      expect(
-        validator('not-an-email'),
-        'Введіть коректну адресу електронної пошти.',
-      );
+    testWidgets('returns error for invalid email', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = emailValidator(context);
+        expect(
+          validator('not-an-email'),
+          'Введіть коректну адресу електронної пошти.',
+        );
+      });
     });
 
-    test('returns null for valid email', () {
-      final validator = emailValidator();
-      expect(validator('test@example.com'), null);
+    testWidgets('returns null for valid email', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = emailValidator(context);
+        expect(validator('test@example.com'), null);
+      });
     });
   });
 
   group('passwordValidator', () {
-    test('returns error for empty', () {
-      final validator = passwordValidator();
-      expect(validator(''), 'Будь ласка, введіть пароль');
+    testWidgets('returns error for empty', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = passwordValidator(context);
+        expect(validator(''), 'Будь ласка, введіть пароль');
+      });
     });
 
-    test('returns error when shorter than minLength', () {
-      final validator = passwordValidator(minLength: 8);
-      expect(validator('12345'), 'Пароль має містити щонайменше 8 символів');
+    testWidgets('returns error when shorter than minLength', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = passwordValidator(context, minLength: 8);
+        expect(validator('12345'), 'Пароль має містити щонайменше 8 символів');
+      });
     });
 
-    test('returns null for valid password', () {
-      final validator = passwordValidator(minLength: 8);
-      expect(validator('password123'), null);
+    testWidgets('returns null for valid password', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = passwordValidator(context, minLength: 8);
+        expect(validator('password123'), null);
+      });
     });
   });
 
   group('phoneValidator', () {
-    test('returns null for empty (optional field)', () {
-      final validator = phoneValidator();
-      expect(validator(''), null);
+    testWidgets('returns null for empty (optional field)', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = phoneValidator(context);
+        expect(validator(''), null);
+      });
     });
 
-    test('returns null for null', () {
-      final validator = phoneValidator();
-      expect(validator(null), null);
+    testWidgets('returns null for null', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = phoneValidator(context);
+        expect(validator(null), null);
+      });
     });
 
-    test('returns null for valid 9 digits', () {
-      final validator = phoneValidator();
-      expect(validator('501234567'), null);
+    testWidgets('returns null for valid 9 digits', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = phoneValidator(context);
+        expect(validator('501234567'), null);
+      });
     });
 
-    test('returns error for wrong digit count', () {
-      final validator = phoneValidator();
-      expect(
-        validator('+380501234567'),
-        'Номер телефону має містити 9 цифр після коду +380',
-      );
+    testWidgets('returns error for wrong digit count', (tester) async {
+      await _withContext(tester, (context) {
+        final validator = phoneValidator(context);
+        expect(
+          validator('+380501234567'),
+          'Номер телефону має містити 9 цифр після коду +380',
+        );
+      });
     });
   });
 
   group('authErrorMessage', () {
-    test('maps known Firebase error code', () {
-      expect(
-        authErrorMessage(Exception('user-not-found')),
-        'Користувача з таким Email не знайдено.',
-      );
+    testWidgets('maps known Firebase error code', (tester) async {
+      await _withContext(tester, (context) {
+        expect(
+          authErrorMessage(context, Exception('user-not-found')),
+          'Користувача не знайдено.',
+        );
+      });
     });
 
-    test('returns clean message for unknown error', () {
-      expect(
-        authErrorMessage(Exception('some random error')),
-        'some random error',
-      );
+    testWidgets('returns clean message for unknown error', (tester) async {
+      await _withContext(tester, (context) {
+        expect(
+          authErrorMessage(context, Exception('some random error')),
+          'some random error',
+        );
+      });
     });
 
-    test('strips Exception: prefix', () {
-      expect(
-        authErrorMessage(Exception('Exception: invalid-email')),
-        'Введіть коректну адресу електронної пошти.',
-      );
+    testWidgets('strips Exception: prefix', (tester) async {
+      await _withContext(tester, (context) {
+        expect(
+          authErrorMessage(context, Exception('Exception: invalid-email')),
+          'Невірна адреса електронної пошти.',
+        );
+      });
     });
   });
 }

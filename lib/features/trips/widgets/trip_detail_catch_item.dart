@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/models/catch_item.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// Один елемент улову з фото, назвою, вагою, довжиною та часом.
 class TripDetailCatchItem extends StatelessWidget {
@@ -22,6 +23,7 @@ class TripDetailCatchItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -72,10 +74,10 @@ class TripDetailCatchItem extends StatelessWidget {
                     if (weight.isNotEmpty)
                       TripDetailCatchSubChip(
                         icon: Icons.set_meal_outlined,
-                        label: CatchItem.formatWeight(weight),
+                        label: CatchItem.formatWeight(weight, unit: l10n.t('unit.kg')),
                       ),
                     if (length.isNotEmpty)
-                      TripDetailCatchSubChip(label: CatchItem.formatLength(length)),
+                      TripDetailCatchSubChip(label: CatchItem.formatLength(length, unit: l10n.t('unit.cm'))),
                     if (time.isNotEmpty)
                       TripDetailCatchSubChip(
                         icon: Icons.access_time,

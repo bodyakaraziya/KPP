@@ -8,12 +8,6 @@ import '../../../core/models/trip.dart';
 /// Період, за який рахують статистику.
 enum StatPeriod { week, month, year, allTime, custom }
 
-const List<String> _monthsUk = [
-  'Січ', 'Лют', 'Бер', 'Кві', 'Трав', 'Черв',
-  'Лип', 'Серп', 'Вер', 'Жовт', 'Лист', 'Гру',
-];
-
-const List<String> _weekdaysUk = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 /// Чисельне значення ваги з рядка типу '4,8 кг' або '5 кг'.
 double _parseWeight(String w) {
@@ -21,7 +15,7 @@ double _parseWeight(String w) {
   return double.tryParse(cleaned) ?? 0.0;
 }
 
-String _formatKg(double kg) {
+String _formatKg(double kg, String Function(String, [Map<String, String>?]) t) {
   String formatted = kg.toStringAsFixed(3);
   if (formatted.contains('.')) {
     formatted = formatted.replaceAll(RegExp(r'0+$'), '');
@@ -29,7 +23,15 @@ String _formatKg(double kg) {
       formatted = formatted.substring(0, formatted.length - 1);
     }
   }
-  return '${formatted.replaceAll('.', ',')} кг';
+  return '${formatted.replaceAll('.', ',')}${t('unit.kg')}';
+}
+
+String _monthKey(int month) {
+  const keys = [
+    'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+    'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+  ];
+  return keys[month - 1];
 }
 
 String _fmtDm(DateTime d) {
@@ -48,26 +50,43 @@ int _countInRange(List<Trip> trips, DateTime start, DateTime end) {
 }
 
 /// Стовпчики за останні 7 днів (по дню тижня).
-List<Map<String, dynamic>> _weekBars(List<Trip> trips, DateTime now) {
+List<Map<String, dynamic>> _weekBars(
+  List<Trip> trips,
+  DateTime now,
+  String Function(String, [Map<String, String>?]) t,
+) {
   final today = DateTime(now.year, now.month, now.day);
   final bars = <Map<String, dynamic>>[];
+  final weekdayKeys = [
+    'statistics.weekday.mon',
+    'statistics.weekday.tue',
+    'statistics.weekday.wed',
+    'statistics.weekday.thu',
+    'statistics.weekday.fri',
+    'statistics.weekday.sat',
+    'statistics.weekday.sun',
+  ];
   for (var i = 6; i >= 0; i--) {
     final day = today.subtract(Duration(days: i));
-    final value = trips.where((t) => _isSameDay(t.date, day)).length;
-    bars.add({'label': _weekdaysUk[day.weekday - 1], 'value': value});
+    final value = trips.where((trip) => _isSameDay(trip.date, day)).length;
+    bars.add({'label': t(weekdayKeys[day.weekday - 1]), 'value': value});
   }
   return bars;
 }
 
 /// Стовпчики за останні 4 тижня.
-List<Map<String, dynamic>> _fourWeekBars(List<Trip> trips, DateTime now) {
+List<Map<String, dynamic>> _fourWeekBars(
+  List<Trip> trips,
+  DateTime now,
+  String Function(String, [Map<String, String>?]) t,
+) {
   final today = DateTime(now.year, now.month, now.day);
   final bars = <Map<String, dynamic>>[];
   for (var i = 3; i >= 0; i--) {
     final weekEnd = today.subtract(Duration(days: i * 7));
     final weekStart = weekEnd.subtract(const Duration(days: 6));
     final value = _countInRange(trips, weekStart, weekEnd);
-    bars.add({'label': '${4 - i} тиж', 'value': value});
+    bars.add({'label': '${4 - i} ${t('statistics.week_abbr')}', 'value': value});
   }
   return bars;
 }
@@ -78,6 +97,7 @@ List<Map<String, dynamic>> _monthBarsInRange(
   List<Trip> trips,
   DateTime? start,
   DateTime? end,
+  String Function(String, [Map<String, String>?]) t,
 ) {
   final relevant = trips.where((t) {
     if (start != null && t.date.isBefore(start)) return false;
@@ -100,13 +120,17 @@ List<Map<String, dynamic>> _monthBarsInRange(
   return takeKeys.map((key) {
     final parts = key.split('-');
     final month = int.parse(parts[1]);
-    return {'label': _monthsUk[month - 1], 'value': byMonth[key]!};
+    return {'label': t('trips.month.${_monthKey(month)}'), 'value': byMonth[key]!};
   }).toList();
 }
 
 /// Стовпчики для кастомного діапазону дат.
 List<Map<String, dynamic>> _customRangeBars(
-    List<Trip> trips, DateTime start, DateTime end) {
+  List<Trip> trips,
+  DateTime start,
+  DateTime end,
+  String Function(String, [Map<String, String>?]) t,
+) {
   final startDay = DateTime(start.year, start.month, start.day);
   final endDay = DateTime(end.year, end.month, end.day);
   final days = endDay.difference(startDay).inDays + 1;
@@ -115,7 +139,7 @@ List<Map<String, dynamic>> _customRangeBars(
   if (days <= 31) {
     for (var i = 0; i < days; i++) {
       final day = startDay.add(Duration(days: i));
-      final value = trips.where((t) => _isSameDay(t.date, day)).length;
+      final value = trips.where((trip) => _isSameDay(trip.date, day)).length;
       bars.add({'label': _fmtDm(day), 'value': value});
     }
   } else {
@@ -128,7 +152,7 @@ List<Map<String, dynamic>> _customRangeBars(
           ? endDay
           : startDay.add(Duration(days: ((j + 1) * step).round() - 1));
       final value = _countInRange(trips, chunkStart, chunkEnd);
-      bars.add({'label': '${j + 1} тиж', 'value': value});
+      bars.add({'label': '${j + 1} ${t('statistics.week_abbr')}', 'value': value});
     }
   }
   return bars;
@@ -168,6 +192,7 @@ Map<String, dynamic> computeStats({
   DateTime? customEnd,
   String? fishType,
   required Map<String, List<CatchItem>> catchesByTripId,
+  required String Function(String, [Map<String, String>?]) t,
 }) {
   final now = DateTime.now();
   late final String periodLabel;
@@ -187,38 +212,40 @@ Map<String, dynamic> computeStats({
       rangeStart = DateTime(now.year, now.month, now.day)
           .subtract(const Duration(days: 6));
       rangeEnd = now;
-      bars = _weekBars(filtered, now);
-      periodLabel = 'Виїздів за тиждень';
-      chartSubtitle = 'Виїзди за тиждень';
+      bars = _weekBars(filtered, now, t);
+      periodLabel = t('statistics.period_week_label');
+      chartSubtitle = t('statistics.period_week_subtitle');
       break;
     case StatPeriod.month:
       rangeStart = DateTime(now.year, now.month, now.day)
           .subtract(const Duration(days: 27));
       rangeEnd = now;
-      bars = _fourWeekBars(filtered, now);
-      periodLabel = 'Виїздів за місяць';
-      chartSubtitle = 'Виїзди за місяць';
+      bars = _fourWeekBars(filtered, now, t);
+      periodLabel = t('statistics.period_month_label');
+      chartSubtitle = t('statistics.period_month_subtitle');
       break;
     case StatPeriod.year:
       rangeStart = now.subtract(const Duration(days: 365));
       rangeEnd = now;
-      bars = _monthBarsInRange(filtered, rangeStart, rangeEnd);
-      periodLabel = 'Виїздів за рік';
-      chartSubtitle = 'Виїзди за рік';
+      bars = _monthBarsInRange(filtered, rangeStart, rangeEnd, t);
+      periodLabel = t('statistics.period_year_label');
+      chartSubtitle = t('statistics.period_year_subtitle');
       break;
     case StatPeriod.allTime:
-      bars = _monthBarsInRange(filtered, null, null);
-      periodLabel = 'Виїздів за весь час';
-      chartSubtitle = 'Виїзди за весь час';
+      bars = _monthBarsInRange(filtered, null, null, t);
+      periodLabel = t('statistics.period_all_label');
+      chartSubtitle = t('statistics.period_all_subtitle');
       break;
     case StatPeriod.custom:
       final start = customStart ?? DateTime.now();
       final end = customEnd ?? DateTime.now();
       rangeStart = start;
       rangeEnd = end;
-      bars = _customRangeBars(filtered, start, end);
-      periodLabel = 'Виїздів за ${_fmtDm(start)} - ${_fmtDm(end)}';
-      chartSubtitle = 'Активність: ${_fmtDm(start)} - ${_fmtDm(end)}';
+      bars = _customRangeBars(filtered, start, end, t);
+      periodLabel = t('statistics.period_custom_label',
+          {'start': _fmtDm(start), 'end': _fmtDm(end)});
+      chartSubtitle = t('statistics.period_custom_subtitle',
+          {'start': _fmtDm(start), 'end': _fmtDm(end)});
       break;
   }
 
@@ -235,7 +262,7 @@ Map<String, dynamic> computeStats({
 
   double totalKg = 0;
   double bestKg = 0;
-  String bestWaterBody = 'Немає виїздів';
+  String bestWaterBody = t('statistics.no_trips');
 
   // Особистий рекорд за кожним видом (найвагоміша окрема риба).
   final bestBySpecies = <String, double>{};
@@ -267,14 +294,14 @@ Map<String, dynamic> computeStats({
   final records = topFive.map((e) => {
     'name': e.key,
     'spot': speciesSpot[e.key] ?? '',
-    'weight': _formatKg(e.value),
+    'weight': _formatKg(e.value, t),
     'share': maxRecord > 0 ? e.value / maxRecord : 0.0,
   }).toList();
 
-  final totalWeight = _formatKg(totalKg);
-  final bestCatch = bestKg > 0 ? _formatKg(bestKg) : '—';
+  final totalWeight = _formatKg(totalKg, t);
+  final bestCatch = bestKg > 0 ? _formatKg(bestKg, t) : '—';
   if (counted.isNotEmpty && bestKg == 0) {
-    bestWaterBody = 'Без улову';
+    bestWaterBody = t('statistics.no_catch');
   }
 
   final maxVal = _maxBarValue(bars);

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../profile/providers/settings_provider.dart';
 
@@ -199,11 +200,12 @@ class PersonalDataCard extends StatelessWidget {
     required TextEditingController controller,
     required FormFieldValidator<String>? validator,
     required SettingsProvider settings,
+    required AppLocalizations l10n,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFieldLabel('Телефон', settings),
+        _buildFieldLabel(l10n.t('profile.phone'), settings),
         TextFormField(
           controller: controller,
           keyboardType: TextInputType.phone,
@@ -263,7 +265,8 @@ class PersonalDataCard extends StatelessWidget {
     );
   }
 
-  Widget _buildReadOnlyView(SettingsProvider settings) {
+  Widget _buildReadOnlyView(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         _buildInfoRow(Icons.person_outline, name, settings),
@@ -278,7 +281,7 @@ class PersonalDataCard extends StatelessWidget {
         ),
         _buildInfoRow(
           Icons.phone_outlined,
-          formatPhoneForDisplay(phone),
+          phone.isEmpty ? l10n.t('profile.not_specified') : formatPhoneForDisplay(phone),
           settings,
         ),
         Divider(
@@ -304,7 +307,7 @@ class PersonalDataCard extends StatelessWidget {
               color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
             label: Text(
-              'Редагувати профіль',
+              l10n.t('profile.edit_profile'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -317,20 +320,21 @@ class PersonalDataCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEditForm(SettingsProvider settings) {
+  Widget _buildEditForm(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFieldLabel("Ім'я", settings),
+        _buildFieldLabel(l10n.t('profile.name'), settings),
         _buildInputField(
           controller: firstNameCtrl,
           prefixIcon: Icons.person_outline,
-          hintText: 'Ваше ім\'я',
+          hintText: l10n.t('personal_data.name_hint'),
           formatters: [LengthLimitingTextInputFormatter(20)],
           settings: settings,
         ),
         const SizedBox(height: 14),
-        _buildFieldLabel('Email', settings),
+        _buildFieldLabel(l10n.t('profile.email'), settings),
         _buildInputField(
           controller: emailCtrl,
           prefixIcon: Icons.mail_outline,
@@ -343,8 +347,9 @@ class PersonalDataCard extends StatelessWidget {
         const SizedBox(height: 14),
         _buildPhoneField(
           controller: phoneCtrl,
-          validator: phoneValidator(),
+          validator: phoneValidator(context),
           settings: settings,
+          l10n: AppLocalizations.of(context),
         ),
         const SizedBox(height: 18),
         Row(
@@ -363,8 +368,8 @@ class PersonalDataCard extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.check, size: 18),
-                  label: const Text(
-                    'Зберегти',
+                  label: Text(
+                    l10n.t('save'),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -383,8 +388,8 @@ class PersonalDataCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Скасувати',
+                child: Text(
+                  l10n.t('cancel'),
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -398,6 +403,7 @@ class PersonalDataCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
@@ -437,7 +443,7 @@ class PersonalDataCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Особисті дані',
+                            l10n.t('profile.personal_data'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -447,7 +453,7 @@ class PersonalDataCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             isEditing
-                                ? 'Редагування активне'
+                                ? l10n.t('profile.editing_active')
                                 : '$name · $email',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -477,7 +483,7 @@ class PersonalDataCard extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(18),
-              child: isEditing ? _buildEditForm(settings) : _buildReadOnlyView(settings),
+              child: isEditing ? _buildEditForm(context, settings) : _buildReadOnlyView(context, settings),
             ),
           ],
         ],

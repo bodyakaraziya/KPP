@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/models/water_body.dart';
 import '../../../core/models/catch_item.dart';
@@ -39,7 +40,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
 
   final List<CatchItem> _catchItems = [];
   bool _catchStepExpanded = false;
-  String _durationText = '6 год 0 хв';
+  String _durationText = '';
 
   late final TextEditingController _dateCtrl;
   late final TextEditingController _startTimeCtrl;
@@ -84,6 +85,11 @@ class _AddTripScreenState extends State<AddTripScreen> {
 
     _startTimeCtrl.addListener(_recomputeDuration);
     _endTimeCtrl.addListener(_recomputeDuration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _durationText = widget.trip?.duration ?? _computeDuration(_startTimeCtrl.text, _endTimeCtrl.text);
   }
 
@@ -136,6 +142,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
   }
 
   String _computeDuration(String start, String end) {
+    final l10n = AppLocalizations.of(context);
     try {
       final s = start.trim().split(':');
       final e = end.trim().split(':');
@@ -146,18 +153,19 @@ class _AddTripScreenState extends State<AddTripScreen> {
         if (diff > 0) {
           final h = diff ~/ 60;
           final m = diff % 60;
-          return '$h год $m хв';
+          return '$h ${l10n.t('duration.hour')} $m ${l10n.t('duration.minute')}';
         }
       }
     } catch (_) {}
-    return '0 год 0 хв';
+    return '0 ${l10n.t('duration.hour')} 0 ${l10n.t('duration.minute')}';
   }
 
   Future<void> _saveTrip() async {
+    final l10n = AppLocalizations.of(context);
     if (_selectedWaterBody.isEmpty) {
       showAppSnackBar(
         context,
-        message: 'Оберіть водойму',
+        message: l10n.t('trips.add.water_body_hint'),
         isError: true,
       );
       return;
@@ -187,7 +195,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
       if (endMins <= startMins) {
         showAppSnackBar(
           context,
-          message: 'Час закінчення має бути пізніше за час початку',
+          message: l10n.t('trips.error.end_time_after_start'),
           isError: true,
         );
         return;
@@ -199,7 +207,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
     if (tripDate.isAfter(now)) {
       showAppSnackBar(
         context,
-        message: 'Дата та час початку не можуть бути в майбутньому',
+        message: l10n.t('trips.error.date_not_future'),
         isError: true,
       );
       return;
@@ -252,7 +260,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
           .toList(),
       // Найвагоміша риба для попереднього перегляду картки виїзду.
       maxWeightFishName: heaviestCatch?.fishName.trim() ?? '',
-      maxWeight: heaviestCatch != null ? CatchItem.formatWeight(heaviestCatch.weight) : '',
+      maxWeight: heaviestCatch != null ? CatchItem.formatWeight(heaviestCatch.weight, unit: l10n.t('unit.kg')) : '',
       notes: _notesCtrl.text.trim(),
     );
 
@@ -354,7 +362,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
           }
         }
 
-        // Додаємо нові улови та оновлюємо збережені (без видалення їх фото).
+        // Додаємо нові улова та оновлюємо збережені (без видалення їх фото).
         for (final c in _catchItems) {
           if (existingIds.contains(c.id)) {
             await tripsProvider.updateCatch(trip.id, c.copyWith(tripId: trip.id));
@@ -366,7 +374,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
         if (!mounted) return;
         showAppSnackBar(
           context,
-          message: 'Зміни збережено!',
+          message: l10n.t('snack.success.updated'),
           isError: false,
         );
         if (errors.isNotEmpty && mounted) {
@@ -406,7 +414,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
         if (!mounted) return;
         showAppSnackBar(
           context,
-          message: 'Виїзд успішно збережено!',
+          message: l10n.t('snack.success.added'),
           isError: false,
         );
         if (errors.isNotEmpty && mounted) {
@@ -421,7 +429,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
       if (mounted) {
         showAppSnackBar(
           context,
-          message: 'Не вдалося зберегти виїзд: $e',
+          message: l10n.t('trips.error.save_failed', {'error': e.toString()}),
           isError: true,
         );
       }
@@ -498,6 +506,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final waterBodies = context.watch<WaterBodiesProvider>();
     final tackles = context.watch<TackleProvider>();
     final waterBodyNames = waterBodies.waterBodies.map((wb) => wb.name).toList();
@@ -526,19 +535,19 @@ class _AddTripScreenState extends State<AddTripScreen> {
                     InkWell(
                       onTap: () => Navigator.pop(context),
                       borderRadius: BorderRadius.circular(8),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.chevron_left,
                               color: AppColors.primaryTeal,
                               size: 20,
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
-                              'До списку виїздів',
+                              l10n.t('trips.back_to_list'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -561,8 +570,8 @@ class _AddTripScreenState extends State<AddTripScreen> {
                             children: [
                               Text(
                                 widget.trip != null
-                                    ? 'Редагувати виїзд'
-                                    : 'Новий виїзд',
+                                    ? l10n.t('trips.edit_trip')
+                                    : l10n.t('trips.add.title'),
                                 style: TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.w800,
@@ -572,7 +581,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                               ),
                               SizedBox(height: 6),
                               Text(
-                                'Збережіть деталі та спогади про риболовлю',
+                                l10n.t('trips.add_trip_desc'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColors.textSecondary,
@@ -659,7 +668,9 @@ class _AddTripScreenState extends State<AddTripScreen> {
                     ),
                     icon: const Icon(Icons.set_meal_outlined, size: 20),
                     label: Text(
-                      widget.trip != null ? 'Зберегти зміни' : 'Зберегти виїзд',
+                      widget.trip != null
+                          ? l10n.t('trips.add.save_changes')
+                          : l10n.t('trips.add.save_trip'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

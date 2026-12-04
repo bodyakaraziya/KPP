@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/models/tackle.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import 'trip_form_helpers.dart';
 
@@ -31,6 +32,19 @@ class _TackleStepState extends State<TackleStep> {
   final _searchCtrl = TextEditingController();
   String _query = '';
   String? _categoryFilter;
+
+  static final Map<String, String> _categoryKeyMap = {
+    'вудка': 'rod',
+    'котушка': 'reel',
+    'приманка': 'lure',
+    'наживка': 'bait',
+    'інше': 'other',
+  };
+
+  String _localizedCategory(String category, AppLocalizations l10n) {
+    final key = _categoryKeyMap[category.toLowerCase()];
+    return key != null ? l10n.t('tackle.category.$key') : category;
+  }
 
   /// Базовий порядок категорій.
   static const List<String> _categoryOrder = [
@@ -134,11 +148,12 @@ class _TackleStepState extends State<TackleStep> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final visible = _visibleDefaultTackles;
 
     return TripSectionCard(
       stepNumber: '3',
-      title: 'Спорядження',
+      title: l10n.t('trips.add.step3.title'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -146,8 +161,8 @@ class _TackleStepState extends State<TackleStep> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Снасті',
+              Text(
+                l10n.t('tackle.title'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -174,8 +189,8 @@ class _TackleStepState extends State<TackleStep> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${widget.selectedTackle.length} вибрано',
-                          style: const TextStyle(
+                          l10n.t('tackle.step.selected', {'count': widget.selectedTackle.length.toString()}),
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primaryTeal,
@@ -204,8 +219,8 @@ class _TackleStepState extends State<TackleStep> {
                       ),
                     ),
                     icon: const Icon(Icons.add, size: 15),
-                    label: const Text(
-                      'Нова снасть',
+                    label: Text(
+                      l10n.t('trips.add.tackle_new'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -220,7 +235,7 @@ class _TackleStepState extends State<TackleStep> {
 
           // Найпопулярніші снасті — завжди видимі
           if (visible.isNotEmpty) ...[
-            TripFieldLabel(label: 'Популярні снасті'),
+            TripFieldLabel(label: l10n.t('trips.add.tackle_popular')),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -252,7 +267,7 @@ class _TackleStepState extends State<TackleStep> {
                 size: 18,
               ),
               label: Text(
-                _showAll ? 'Приховати усі снасті' : 'Показати усі снасті',
+                _showAll ? l10n.t('trips.add.tackle_hide_all') : l10n.t('trips.add.tackle_show_all'),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -264,24 +279,24 @@ class _TackleStepState extends State<TackleStep> {
 
           if (_showAll) ...[
             // Фільтр за типом снасті
-            TripFieldLabel(label: 'Тип снасті'),
+            TripFieldLabel(label: l10n.t('trips.add.tackle_type')),
             AppFilterDropdown<String>(
               label: null,
-              hint: 'Оберіть тип снасті',
-              allOptionLabel: 'Усі типи',
+              hint: l10n.t('trips.add.tackle_type_hint'),
+              allOptionLabel: l10n.t('trips.add.tackle_type_all'),
               value: _categoryFilter,
               items: _tackleFilterCategories()
-                  .map((c) => AppFilterItem(value: c, label: c))
+                  .map((c) => AppFilterItem(value: c, label: _localizedCategory(c, l10n)))
                   .toList(),
               onChanged: (val) => setState(() => _categoryFilter = val),
             ),
             const SizedBox(height: 16),
 
             // Пошук по назві снасті
-            TripFieldLabel(label: 'Пошук снасті'),
+            TripFieldLabel(label: l10n.t('trips.add.tackle_search')),
             TripInputField(
               controller: _searchCtrl,
-              hintText: 'Назва або модель снасті',
+              hintText: l10n.t('trips.add.tackle_search_hint'),
               onChanged: (_) => setState(() => _query = _searchCtrl.text),
             ),
             const SizedBox(height: 16),
@@ -292,8 +307,8 @@ class _TackleStepState extends State<TackleStep> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
                     _query.isNotEmpty || _categoryFilter != null
-                        ? 'Снасті за такими фільтрами не знайдено'
-                        : 'Інших снастей ще не додано',
+                        ? l10n.t('trips.add.tackle_no_match')
+                        : l10n.t('trips.add.tackle_none'),
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -308,7 +323,7 @@ class _TackleStepState extends State<TackleStep> {
                   TripTackleCategoryHeader(
                     icon: _categoryIcon(category),
                     color: color,
-                    title: category.toUpperCase(),
+                    title: _localizedCategory(category, l10n).toUpperCase(),
                   ),
                   ..._allByCategory[category]!.map((tackle) {
                     return TripTackleChip(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 
 /// Панель фільтрів виїздів (Водойма, Дата, Вид риби) зі сховаючим розгортанням.
@@ -44,14 +45,22 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final customRange = widget.customDateRange;
-    final periodItems = const <String>['За тиждень', 'За місяць', 'За рік'];
+    final periodItems = [
+      l10n.t('trips.filters.period_week'),
+      l10n.t('trips.filters.period_month'),
+      l10n.t('trips.filters.period_year'),
+    ];
 
     String periodHint;
     if (customRange != null) {
-      periodHint = 'З ${_fmt(customRange.start)} по ${_fmt(customRange.end)}';
+      periodHint = l10n.t('trips.filters.period_custom', {
+        'start': _fmt(customRange.start),
+        'end': _fmt(customRange.end),
+      });
     } else {
-      periodHint = 'Оберіть період';
+      periodHint = l10n.t('trips.filters.period_hint');
     }
 
     return Container(
@@ -92,8 +101,8 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Фільтри виїздів',
+                        Text(
+                          l10n.t('trips.filters.title'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -103,8 +112,8 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                         const SizedBox(height: 2),
                         Text(
                           isExpanded
-                              ? 'Оберіть потрібні параметри'
-                              : 'Показано всі виїзди',
+                              ? l10n.t('trips.filters.expanded_sub')
+                              : l10n.t('trips.filters.sub'),
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -138,9 +147,9 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                 children: [
                   // Фільтр за водоймою
                   AppFilterDropdown<String>(
-                    label: 'Водойма',
-                    hint: 'Оберіть водойму',
-                    allOptionLabel: 'Усі водойми',
+                    label: l10n.t('trips.filters.water_body'),
+                    hint: l10n.t('trips.filters.water_body_hint'),
+                    allOptionLabel: l10n.t('trips.filters.water_body_all'),
                     value: widget.waterBody,
                     items: widget.waterBodyItems,
                     onChanged: widget.onWaterBodyChanged,
@@ -150,8 +159,8 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Період',
+                      Text(
+                        l10n.t('trips.filters.period'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -166,7 +175,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                             child: AppFilterDropdown<String>(
                               label: null,
                               hint: periodHint,
-                              allOptionLabel: 'За весь час',
+                              allOptionLabel: l10n.t('trips.filters.period_all'),
                               value: widget.period,
                               forceActiveColor: widget.customDateRange != null,
                               items: periodItems
@@ -194,9 +203,9 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                   ),
                   const SizedBox(height: 14),
                   AppFilterDropdown<String>(
-                    label: 'Вид риби',
-                    hint: 'Оберіть вид риби',
-                    allOptionLabel: 'Усі види',
+                    label: l10n.t('trips.filters.fish_type'),
+                    hint: l10n.t('trips.filters.fish_type_hint'),
+                    allOptionLabel: l10n.t('trips.filters.fish_type_all'),
                     value: widget.fishType,
                     items: widget.fishTypeItems,
                     onChanged: widget.onFishTypeChanged,
@@ -215,11 +224,10 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const SizedBox(
-                            // height: 48,
+                          child: SizedBox(
                             child: Center(
                               child: Text(
-                                'Скинути',
+                                l10n.t('reset'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -241,8 +249,8 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const Text(
-                            'Застосувати',
+                          child: Text(
+                            l10n.t('apply'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -286,6 +294,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
 
   /// Вибір власного проміжку дат через календар.
   Future<void> _pickCustomDateRange() async {
+    final l10n = AppLocalizations.of(context);
     final picked = await showDateRangePicker(
       context: context,
       initialDateRange: widget.customDateRange ??
@@ -295,9 +304,9 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
           ),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      cancelText: 'СКАСУВАТИ',
-      confirmText: 'ОБРАТИ',
-      helpText: 'ОБЕРІТЬ ПРОМІЖОК ДАТ',
+      cancelText: l10n.t('statistics.date_picker.cancel'),
+      confirmText: l10n.t('statistics.date_picker.confirm'),
+      helpText: l10n.t('statistics.date_picker.help'),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(

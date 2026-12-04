@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'trip_form_helpers.dart';
 
 /// Крок 4: Нотатки (текстове поле з лімітом 500 символів).
@@ -12,16 +13,17 @@ class NotesStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return TripSectionCard(
       stepNumber: '5',
-      title: 'Нотатки',
+      title: l10n.t('trips.add.step5.title'),
       child: TextFormField(
         controller: notesCtrl,
         textCapitalization: TextCapitalization.sentences,
         maxLines: 4,
         inputFormatters: [LengthLimitingTextInputFormatter(500)],
         decoration: InputDecoration(
-          hintText: "Де клювало, на що, що варто пам'ятати наступного разу...",
+          hintText: l10n.t('trips.add.notes_hint'),
           hintStyle: const TextStyle(
             fontSize: 14,
             color: AppColors.textSecondary,

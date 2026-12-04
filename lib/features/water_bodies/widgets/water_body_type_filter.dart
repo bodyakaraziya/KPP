@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../features/profile/providers/settings_provider.dart';
 
@@ -23,12 +24,13 @@ class WaterBodyTypeFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Фільтр за типом',
+          l10n.t('water_bodies.filter_title'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -38,8 +40,8 @@ class WaterBodyTypeFilter extends StatelessWidget {
         const SizedBox(height: 8),
         AppFilterDropdown<String>(
           label: null,
-          hint: 'Оберіть тип водойми',
-          allOptionLabel: 'Усі типи',
+          hint: l10n.t('water_bodies.filter_hint'),
+          allOptionLabel: l10n.t('water_bodies.filter_all'),
           value: type,
           searchable: items.length > 6,
           items: items,

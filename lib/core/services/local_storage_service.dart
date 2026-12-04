@@ -26,8 +26,8 @@ class LocalStorageService {
   bool get isDarkTheme => _instance.getBool(_themeKey) ?? false;
   set isDarkTheme(bool value) => _instance.setBool(_themeKey, value);
 
-  /// Поточна мова інтерфейсу (наприклад 'УК' / 'EN').
-  String get language => _instance.getString(_langKey) ?? 'УК';
+  /// Поточна мова інтерфейсу ('uk' / 'en').
+  String get language => _instance.getString(_langKey) ?? 'uk';
   set language(String value) => _instance.setString(_langKey, value);
 
   /// Зберегти довільне рядкове значення.

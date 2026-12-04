@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/tackle_card.dart';
 import '../../trips/widgets/trip_form_helpers.dart';
 import '../providers/tackle_provider.dart';
 import '../widgets/tackle_category_filters.dart';
-import '../../../core/utils/ukrainian_plural.dart';
 import '../../profile/providers/settings_provider.dart';
 
 class TackleScreen extends StatefulWidget {
@@ -36,6 +36,7 @@ class _TackleScreenState extends State<TackleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Снасті беруться з TackleProvider.
     // Фільтрація керується локально на цьому екрані.
     final provider = context.watch<TackleProvider>();
@@ -81,7 +82,7 @@ class _TackleScreenState extends State<TackleScreen> {
                   onTap: () => Navigator.pop(context),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 6),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -90,9 +91,9 @@ class _TackleScreenState extends State<TackleScreen> {
                           color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           size: 20,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
-                          'Назад',
+                          l10n.t('back'),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -118,10 +119,10 @@ class _TackleScreenState extends State<TackleScreen> {
                 const SizedBox(height: 18),
 
                 // 3. Пошук снасті за назвою (стан керується локально)
-                TripFieldLabel(label: 'Пошук снасті'),
+                TripFieldLabel(label: l10n.t('tackle.search')),
                 TripInputField(
                   controller: _searchCtrl,
-                  hintText: 'Назва або модель снасті',
+                  hintText: l10n.t('tackle.name_hint'),
                   onChanged: (val) => setState(() => _searchQuery = val),
                 ),
                 const SizedBox(height: 20),
@@ -136,7 +137,7 @@ class _TackleScreenState extends State<TackleScreen> {
                 Row(
                   children: [
                     Text(
-                      'Мій арсенал',
+                      l10n.t('tackle.subtitle'),
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -182,7 +183,7 @@ class _TackleScreenState extends State<TackleScreen> {
                       category: t.category,
                       name: t.name,
                       notes: t.notes,
-                      tripsCount: '${t.tripsCount} ${pluralize(t.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
+                      tripsCount: '${t.tripsCount} ${_pluralizeTripCount(t.tripsCount, l10n)}',
                       onTap: () => showTackleFormSheet(
                         context,
                         isEditing: true,
@@ -222,6 +223,7 @@ class _TackleScreenState extends State<TackleScreen> {
   }
 
   Widget _buildHeader(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -229,7 +231,7 @@ class _TackleScreenState extends State<TackleScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Снасті',
+              l10n.t('tackle.title'),
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
@@ -241,7 +243,7 @@ class _TackleScreenState extends State<TackleScreen> {
             ),
             SizedBox(height: 6),
             Text(
-              'Ваше спорядження завжди під рукою',
+              l10n.t('tackle.subtitle_desc'),
               style: TextStyle(
                 fontSize: 14,
                 color: settings.isDarkTheme
@@ -254,5 +256,22 @@ class _TackleScreenState extends State<TackleScreen> {
         ),
       ],
     );
+  }
+
+  String _pluralizeTripCount(int count, AppLocalizations l10n) {
+    final locale = l10n.locale.languageCode;
+    final n = count.abs();
+    if (locale == 'uk') {
+      if (n % 100 >= 11 && n % 100 <= 14) return l10n.t('trip_count_many');
+      switch (n % 10) {
+        case 1: return l10n.t('trip_count_one');
+        case 2:
+        case 3:
+        case 4: return l10n.t('trip_count_few');
+        default: return l10n.t('trip_count_many');
+      }
+    } else {
+      return l10n.t(n == 1 ? 'trip_count_one' : 'trip_count_many');
+    }
   }
 }

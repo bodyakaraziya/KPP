@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../../core/models/catch_item.dart';
@@ -23,8 +24,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   int _selectedPeriodIndex = 3; // За замовчуванням 'Весь час' (індекс 3)
   DateTimeRange? _customDateRange;
 
-  final List<String> _periods = const ['Тиждень', 'Місяць', 'Рік', 'Весь час'];
-
   Future<Map<String, List<CatchItem>>>? _catchesFuture;
   String? _catchesKey;
 
@@ -44,8 +43,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
   }
 
+  List<String> _periods(AppLocalizations l10n) => [
+        l10n.t('statistics.period_week'),
+        l10n.t('statistics.period_month'),
+        l10n.t('statistics.period_year'),
+        l10n.t('statistics.period_all'),
+      ];
+
   /// Горизонтальний сегментований вибір періоду з плавним пересуванням виділення.
-  Widget _buildPeriodSegmentedControl(SettingsProvider settings) {
+  Widget _buildPeriodSegmentedControl(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
+    final periods = _periods(l10n);
     return Container(
       decoration: BoxDecoration(
         color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
@@ -57,10 +65,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final itemWidth = constraints.maxWidth / _periods.length;
+          final itemWidth = constraints.maxWidth / periods.length;
           return Stack(
             children: [
-              // Плавносуvable підсвічування вибраного періоду (під кнопками)
               // Плавносуvable підсвічування вибраного періоду (під кнопками)
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 280),
@@ -78,7 +85,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
               // Самі кнопки періоду (наверху, над підсвічуванням)
               Row(
-                children: List.generate(_periods.length, (index) {
+                children: List.generate(periods.length, (index) {
                   final isSelected = _selectedPeriodIndex == index;
                   return SizedBox(
                     width: itemWidth,
@@ -101,7 +108,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               )
                             : null,
                         child: Text(
-                          _periods[index],
+                          periods[index],
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
@@ -126,11 +133,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tripsProvider = context.watch<TripsProvider>();
     final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.trips;
 
-    // Перезавантажуємо улови для виїздів, якщо список виїздів змінився.
+    // Перезавантажуємо улова для виїздів, якщо список виїздів змінився.
     final tripsKey = trips.map((t) => t.id).join('|');
     if (_catchesFuture == null || _catchesKey != tripsKey) {
       _catchesKey = tripsKey;
@@ -141,7 +149,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       future: _catchesFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return _buildLoading(settings);
+          return _buildLoading(context, settings);
         }
         final catchesByTripId = snapshot.data ?? const <String, List<CatchItem>>{};
         final stats = computeStats(
@@ -150,132 +158,135 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           customStart: _customDateRange?.start,
           customEnd: _customDateRange?.end,
           catchesByTripId: catchesByTripId,
+          t: l10n.t,
         );
 
         return Scaffold(
-      backgroundColor: settings.isDarkTheme
-          ? AppColors.backgroundBottomDark
-          : AppColors.backgroundBottom,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
-              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
-            ],
-            stops: [0.0, 0.3],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Кнопка "< Назад"
-                InkWell(
-                  onTap: () => Navigator.pop(context),
-                  borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.chevron_left,
-                          color: AppColors.primaryTeal,
-                          size: 20,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Назад',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeal,
+            backgroundColor: settings.isDarkTheme
+                ? AppColors.backgroundBottomDark
+                : AppColors.backgroundBottom,
+            body: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+                    settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+                  ],
+                  stops: [0.0, 0.3],
+                ),
+              ),
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Кнопка "< Назад"
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.chevron_left,
+                                color: AppColors.primaryTeal,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.t('back'),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primaryTeal,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // 1. Шапка
+                      _buildHeader(context, settings),
+                      const SizedBox(height: 20),
+
+                      // 2. Горизонтальний вибір періоду + кнопка календаря
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildPeriodSegmentedControl(context, settings),
+                          ),
+                          const SizedBox(width: 12),
+                          GestureDetector(
+                            onTap: _pickCustomDateRange,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: _selectedPeriodIndex == -1
+                                    ? AppColors.primaryTeal
+                                    : (settings.isDarkTheme
+                                        ? AppColors.cardBackgroundDark.withValues(alpha: 0.55)
+                                        : Colors.white.withValues(alpha: 0.55)),
+                                borderRadius: BorderRadius.circular(16),
+                                border: _selectedPeriodIndex == -1
+                                    ? null
+                                    : Border.all(
+                                        color: settings.isDarkTheme
+                                            ? AppColors.cardBorderDark
+                                            : AppColors.cardBorder,
+                                        width: 1.2,
+                                      ),
+                              ),
+                              child: Icon(
+                                Icons.date_range_rounded,
+                                size: 20,
+                                color: _selectedPeriodIndex == -1
+                                    ? Colors.white
+                                    : (settings.isDarkTheme
+                                        ? AppColors.textSecondaryDark
+                                        : AppColors.textSecondary),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // 3. Перша велика картка
+                      TripsHeroCard(stats: stats),
+                      const SizedBox(height: 16),
+
+                      // 4. Друга велика картка
+                      BestWaterBodyCard(stats: stats),
+                      const SizedBox(height: 16),
+
+                      // 5. Виправлена картка зі стовпчастою діаграмою
+                      ActivityChartCard(stats: stats),
+                      const SizedBox(height: 16),
+
+                      // 6. Додаткова картка знизу: Рекорди за видами риби
+                      SpeciesBreakdownCard(stats: stats),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-
-                // 1. Шапка
-                _buildHeader(settings),
-                const SizedBox(height: 20),
-
-                // 2. Горизонтальний вибір періоду + кнопка календаря
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildPeriodSegmentedControl(settings),
-                    ),
-                    const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: _pickCustomDateRange,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: _selectedPeriodIndex == -1
-                              ? AppColors.primaryTeal
-                              : (settings.isDarkTheme
-                                  ? AppColors.cardBackgroundDark.withValues(alpha: 0.55)
-                                  : Colors.white.withValues(alpha: 0.55)),
-                          borderRadius: BorderRadius.circular(16),
-                          border: _selectedPeriodIndex == -1
-                              ? null
-                              : Border.all(
-                                  color: settings.isDarkTheme
-                                      ? AppColors.cardBorderDark
-                                      : AppColors.cardBorder,
-                                  width: 1.2,
-                                ),
-                        ),
-                        child: Icon(
-                          Icons.date_range_rounded,
-                          size: 20,
-                          color: _selectedPeriodIndex == -1
-                              ? Colors.white
-                              : (settings.isDarkTheme
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSecondary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // 3. Перша велика картка
-                TripsHeroCard(stats: stats),
-                const SizedBox(height: 16),
-
-                // 4. Друга велика картка
-                BestWaterBodyCard(stats: stats),
-                const SizedBox(height: 16),
-
-                // 5. Виправлена картка зі стовпчастою діаграмою
-                ActivityChartCard(stats: stats),
-                const SizedBox(height: 16),
-
-                // 6. Додаткова картка знизу: Рекорди за видами риби
-                SpeciesBreakdownCard(stats: stats),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
-    );
+          );
       },
     );
   }
 
-  Widget _buildLoading(SettingsProvider settings) => Scaffold(
+  Widget _buildLoading(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
         backgroundColor: settings.isDarkTheme
             ? AppColors.backgroundBottomDark
             : AppColors.backgroundBottom,
@@ -287,7 +298,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 const CircularProgressIndicator(),
                 const SizedBox(height: 12),
                 Text(
-                  'Завантаження улову...',
+                  l10n.t('statistics.loading'),
                   style: TextStyle(
                     fontSize: 14,
                     color: settings.isDarkTheme
@@ -300,6 +311,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
         ),
       );
+  }
 
   /// Завантажує улов для кожного виїзду з підколекції `trips/{tripId}/catches`
   /// і повертає мапу, ключовану за id виїзду.
@@ -315,7 +327,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return result;
   }
 
-  Widget _buildHeader(SettingsProvider settings) {
+  Widget _buildHeader(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -325,7 +338,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Статистика',
+                l10n.t('statistics.title'),
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
@@ -337,7 +350,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
               SizedBox(height: 6),
               Text(
-                'Ваш сезон у цифрах',
+                l10n.t('statistics.subtitle'),
                 style: TextStyle(
                   fontSize: 14,
                   color: settings.isDarkTheme
@@ -353,6 +366,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Future<void> _pickCustomDateRange() async {
+    final l10n = AppLocalizations.of(context);
     final picked = await showDateRangePicker(
       context: context,
       initialDateRange:
@@ -363,9 +377,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
       firstDate: DateTime(2020), // Найстаріша доступна дата
       lastDate: DateTime.now(), // Не можна вибрати дати в майбутньому
-      cancelText: 'СКАСУВАТИ',
-      confirmText: 'ОБРАТИ',
-      helpText: 'ОБЕРІТЬ ПРОМІЖОК ДАТ',
+      cancelText: l10n.t('statistics.date_picker.cancel'),
+      confirmText: l10n.t('statistics.date_picker.confirm'),
+      helpText: l10n.t('statistics.date_picker.help'),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(

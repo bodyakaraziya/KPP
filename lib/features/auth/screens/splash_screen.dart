@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import 'login_screen.dart';
 import '../../main/screens/main_screen.dart';
 import '../repositories/auth_repository.dart';
@@ -111,6 +112,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -202,8 +204,8 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(height: 32),
 
                       // Напис "ВАШ РИБАЛЬСЬКИЙ ЩОДЕННИК"
-                      const Text(
-                        'ВАШ РИБАЛЬСЬКИЙ ЩОДЕННИК',
+                      Text(
+                        l10n.t('splash.tagline'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -214,8 +216,8 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(height: 14),
 
                       // Заголовок "Щоденник риболовлі"
-                      const Text(
-                        'Щоденник',
+                      Text(
+                        l10n.t('splash.title_part1'),
                         style: TextStyle(
                           fontSize: 38,
                           fontWeight: FontWeight.w800,
@@ -223,8 +225,8 @@ class _SplashScreenState extends State<SplashScreen> {
                           height: 1.1,
                         ),
                       ),
-                      const Text(
-                        'риболовлі',
+                      Text(
+                        l10n.t('splash.title_part2'),
                         style: TextStyle(
                           fontSize: 38,
                           fontWeight: FontWeight.w800,
@@ -236,7 +238,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
                       // Підзаголовок
                       Text(
-                        'Улови · Водойми · Спогади',
+                        l10n.t('splash.subtitle'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -265,7 +267,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(height: 14),
 
                       Text(
-                        'Завантаження...',
+                        l10n.t('splash.loading'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,

@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, lab07]
+    branches: [main]
   pull_request:
-    branches: [main, lab07]
+    branches: [main]
   workflow_dispatch:
     inputs:
       flavor:

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../statistics/models/statistics_data.dart';
-import '../../../core/utils/ukrainian_plural.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Статистика сезону" на екрані Головна.
@@ -42,6 +42,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tripsProvider = context.watch<TripsProvider>();
     final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.trips;
@@ -73,6 +74,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
           trips: trips,
           period: StatPeriod.allTime,
           catchesByTripId: catchesByTripId,
+          t: l10n.t,
         );
         final records = stats['records'] as List;
         final topRecord = records.isNotEmpty ? records.first as Map<String, dynamic> : null;
@@ -93,7 +95,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Статистика сезону',
+                    l10n.t('home.season_stats'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -102,7 +104,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Ваші досягнення та динаміка улову',
+                    l10n.t('home.season_stats_subtitle'),
                     style: TextStyle(fontSize: 13, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                   ),
                 ],
@@ -116,7 +118,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       icon: Icons.calendar_today_outlined,
                       iconBgColor: AppColors.lightTealBg,
                       iconColor: AppColors.primaryTeal,
-                      label: '${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів').toUpperCase()} ЗА ВЕСЬ ЧАС',
+                      label: l10n.t('home.season_stats_sub'),
                       value: stats['tripsCount'] as String,
                       isDark: settings.isDarkTheme,
                     ),
@@ -127,7 +129,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       icon: Icons.set_meal_outlined,
                       iconBgColor: AppColors.lightGreenBg,
                       iconColor: AppColors.accentGreen,
-                      label: 'ЗАГАЛЬНИЙ УЛОВ',
+                      label: l10n.t('home.total_catch'),
                       value: stats['totalWeight'] as String,
                       isDark: settings.isDarkTheme,
                     ),
@@ -163,7 +165,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'НАЙКРАЩИЙ ТРОФЕЙ',
+                            l10n.t('home.best_trophy'),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -217,11 +219,11 @@ class _StatisticsCardState extends State<StatisticsCard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Детальна статистика',
+                        l10n.t('home.detailed_stats'),
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                       SizedBox(width: 6),

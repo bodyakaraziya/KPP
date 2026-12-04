@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Шапка профілю: заголовок + кнопка розгортання меню.
@@ -18,6 +19,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 70.0,
       child: Stack(
@@ -30,7 +32,7 @@ class ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Профіль',
+                  l10n.t('profile.title'),
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
@@ -39,7 +41,7 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Налаштування та особисті дані',
+                  l10n.t('profile.subtitle'),
                   style: TextStyle(fontSize: 14, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                 ),
               ],

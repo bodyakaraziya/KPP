@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -54,8 +55,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       showAppSnackBar(
         context,
-        message:
-            'Посилання для скидання пароля надіслано на вашу пошту. Відкрийте лист і перейдіть за посиланням.',
+        message: AppLocalizations.of(context).t('auth.password_reset_sent'),
         isError: false,
       );
     } catch (e) {
@@ -63,8 +63,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       showAppSnackBar(
         context,
-        title: 'Помилка відновлення пароля',
-        message: authErrorMessage(e),
+        title: AppLocalizations.of(context).t('auth.error.password_reset_failed'),
+        message: authErrorMessage(context, e),
         isError: true,
       );
     } finally {
@@ -75,6 +75,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return AuthBackground(
       child: Form(
         key: _formKey,
@@ -97,7 +98,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Назад до входу',
+                      l10n.t('back'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -111,7 +112,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 12),
 
             Text(
-              'Відновлення пароля',
+              l10n.t('auth.forgot_password.title'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -121,7 +122,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Введіть вашу електронну пошту, і ми надішлемо посилання, яке відкриє додаток для скидання пароля',
+              l10n.t('auth.forgot_password.subtitle'),
               style: TextStyle(
                 fontSize: 14,
                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -131,14 +132,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 24),
 
             AppTextField(
-              label: 'Email',
+              label: l10n.t('auth.forgot_password.email_label'),
               hintText: 'you@example.com',
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               controller: _emailController,
               textCapitalization: TextCapitalization.none,
               maxLength: 254,
-              validator: emailValidator(),
+              validator: (val) => emailValidator(context)(val),
             ),
             const SizedBox(height: 24),
 
@@ -149,7 +150,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                   )
                 : AppButton(
-                    text: 'Надіслати посилання',
+                    text: l10n.t('auth.forgot_password.send'),
                     onPressed: _handleResetPassword,
                   ),
           ],

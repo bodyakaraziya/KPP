@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../core/widgets/water_body_card.dart';
 import '../providers/water_bodies_provider.dart';
 import '../widgets/water_body_type_filter.dart';
-import '../../../core/utils/ukrainian_plural.dart';
 import '../../profile/providers/settings_provider.dart';
 
 class WaterBodiesScreen extends StatefulWidget {
@@ -22,6 +22,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final provider = context.watch<WaterBodiesProvider>();
     final settings = context.watch<SettingsProvider>();
     final waterBodies = provider.filterWaterBodies(type: _filterType);
@@ -55,7 +56,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -64,9 +65,9 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                             color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             size: 20,
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
-                            'Назад',
+                            l10n.t('back'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -88,7 +89,9 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                 WaterBodyTypeFilter(
                   type: _filterType,
                   items: provider.types
-                      .map((type) => AppFilterItem(value: type, label: type))
+                      .map((type) => AppFilterItem(
+                          value: type,
+                          label: WaterBodyCard.localizedType(type, l10n)))
                       .toList(),
                   onChanged: (val) => setState(() => _filterType = val),
                 ),
@@ -96,7 +99,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
 
                 // Лічильник записів
                 Text(
-                  '${provider.totalCount} ${pluralize(provider.totalCount, 'запис', 'записи', 'записів')}',
+                  '${provider.totalCount} ${_pluralizeWaterBodyCount(provider.totalCount, l10n)}',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -120,7 +123,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
                       location: wb.location,
                       notes: wb.notes,
                       tripsCount:
-                          '${wb.tripsCount} ${pluralize(wb.tripsCount, 'виїзд', 'виїзди', 'виїздів')}',
+                          '${wb.tripsCount} ${_pluralizeTripCount(wb.tripsCount, l10n)}',
                       onTap: () => showWaterBodyFormSheet(
                             context,
                             isEditing: true,
@@ -176,11 +179,12 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
   }
 
   Widget _buildHeader(BuildContext context, SettingsProvider settings) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Водойми',
+          l10n.t('water_bodies.title'),
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w800,
@@ -192,7 +196,7 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
         ),
         SizedBox(height: 6),
         Text(
-          'Місця, куди хочеться повертатися',
+          l10n.t('water_bodies.subtitle'),
           style: TextStyle(
             fontSize: 14,
             color: settings.isDarkTheme
@@ -203,5 +207,39 @@ class _WaterBodiesScreenState extends State<WaterBodiesScreen> {
         ),
       ],
     );
+  }
+
+  String _pluralizeWaterBodyCount(int count, AppLocalizations l10n) {
+    final locale = l10n.locale.languageCode;
+    final n = count.abs();
+    if (locale == 'uk') {
+      if (n % 100 >= 11 && n % 100 <= 14) return l10n.t('water_body_count_many');
+      switch (n % 10) {
+        case 1: return l10n.t('water_body_count_one');
+        case 2:
+        case 3:
+        case 4: return l10n.t('water_body_count_few');
+        default: return l10n.t('water_body_count_many');
+      }
+    } else {
+      return l10n.t(n == 1 ? 'water_body_count_one' : 'water_body_count_many');
+    }
+  }
+
+  String _pluralizeTripCount(int count, AppLocalizations l10n) {
+    final locale = l10n.locale.languageCode;
+    final n = count.abs();
+    if (locale == 'uk') {
+      if (n % 100 >= 11 && n % 100 <= 14) return l10n.t('trip_count_many');
+      switch (n % 10) {
+        case 1: return l10n.t('trip_count_one');
+        case 2:
+        case 3:
+        case 4: return l10n.t('trip_count_few');
+        default: return l10n.t('trip_count_many');
+      }
+    } else {
+      return l10n.t(n == 1 ? 'trip_count_one' : 'trip_count_many');
+    }
   }
 }

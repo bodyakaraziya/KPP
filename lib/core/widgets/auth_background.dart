@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/l10n/app_localizations.dart';
+
 class AuthBackground extends StatelessWidget {
   final Widget child;
 
@@ -8,6 +10,7 @@ class AuthBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -74,27 +77,12 @@ class AuthBackground extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              RichText(
-                                text: const TextSpan(
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'Щоденник ',
-                                      style: TextStyle(
-                                        color: Color(0xFF0D2223),
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: 'риболовлі',
-                                      style: TextStyle(
-                                        color: Color(0xFF66D1C1),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
+                              Text(
+                                l10n.t('app.title'),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
                                 ),
                               ),
                             ],

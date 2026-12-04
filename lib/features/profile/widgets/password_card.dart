@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Пароль": розгортається у форму зміни пароля з оком-перемикачем.
@@ -40,6 +41,7 @@ class PasswordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
@@ -80,7 +82,7 @@ class PasswordCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Пароль',
+                            l10n.t('profile.password'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -90,7 +92,8 @@ class PasswordCard extends StatelessWidget {
                           if (lastUpdated != null) ...[
                             const SizedBox(height: 2),
                             Text(
-                              'Оновлено ${formatRelativeTime(lastUpdated!)}',
+                              l10n.t('profile.password_updated',
+                                  {'time': formatRelativeTime(context, lastUpdated!)}),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -124,8 +127,7 @@ class PasswordCard extends StatelessWidget {
                 children: [
                   if (!hasPassword) ...[
                     Text(
-                      'Для облікового запису без пароля використовуйте '
-                      'відновлення паролю через пошту.',
+                      l10n.t('profile.password_no_password_note'),
                       style: TextStyle(
                         fontSize: 13,
                         color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -135,8 +137,8 @@ class PasswordCard extends StatelessWidget {
                     const SizedBox(height: 18),
                   ],
                   AppTextField(
-                    label: 'Поточний пароль',
-                    hintText: 'Ваш пароль',
+                    label: l10n.t('profile.current_password'),
+                    hintText: l10n.t('profile.current_password_hint'),
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
@@ -148,8 +150,8 @@ class PasswordCard extends StatelessWidget {
                   const SizedBox(height: 14),
 
                   AppTextField(
-                    label: 'Новий пароль',
-                    hintText: 'Щонайменше 8 символів',
+                    label: l10n.t('profile.new_password'),
+                    hintText: l10n.t('profile.new_password_hint'),
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
@@ -161,8 +163,8 @@ class PasswordCard extends StatelessWidget {
                   const SizedBox(height: 14),
 
                   AppTextField(
-                    label: 'Повторіть пароль',
-                    hintText: 'Паролі мають збігатися',
+                    label: l10n.t('profile.confirm_password'),
+                    hintText: l10n.t('profile.confirm_password_hint'),
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
@@ -187,8 +189,8 @@ class PasswordCard extends StatelessWidget {
                         ),
                       ),
                       icon: const Icon(Icons.check, size: 18),
-                      label: const Text(
-                        'Оновити пароль',
+                      label: Text(
+                        l10n.t('profile.update_password'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -201,8 +203,8 @@ class PasswordCard extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: onForgotPassword,
-                      child: const Text(
-                        'Забули пароль?',
+                      child: Text(
+                        l10n.t('profile.forgot_password'),
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColors.primaryTeal,

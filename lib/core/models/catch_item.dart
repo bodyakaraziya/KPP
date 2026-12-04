@@ -60,20 +60,24 @@ class CatchItem {
     return double.tryParse(cleaned) ?? 0;
   }
 
-  /// Вага з одиницею виміру (кг), без зайвих нулів і подвійного «кг».
-  static String formatWeight(String w) {
+  /// Вага з одиницею виміру, без зайвих нулів і подвійного «кг».
+  /// Параметр [unit] дозволяє передати локалізовану одиницю (наприклад, із `l10n.t('unit.kg')`).
+  static String formatWeight(String w, {String? unit}) {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
     final numeric = trimmed.replaceAll(RegExp(r'кг', caseSensitive: false), '').trim();
-    return '${_formatDecimal(numeric)} кг';
+    final unitLabel = unit ?? 'кг';
+    return '${_formatDecimal(numeric)} $unitLabel';
   }
 
-  /// Довжина з одиницею виміру (см), без зайвих нулів і подвійного «см».
-  static String formatLength(String w) {
+  /// Довжина з одиницею виміру, без зайвих нулів і подвійного «см».
+  /// Параметр [unit] дозволяє передати локалізовану одиницю (наприклад, із `l10n.t('unit.cm')`).
+  static String formatLength(String w, {String? unit}) {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
     final numeric = trimmed.replaceAll(RegExp(r'см', caseSensitive: false), '').trim();
-    return '${_formatDecimal(numeric)} см';
+    final unitLabel = unit ?? 'см';
+    return '${_formatDecimal(numeric)} $unitLabel';
   }
 
   /// Форматує десяткове число з до 3 знаків після коми, прибираючи зайві нулі.
