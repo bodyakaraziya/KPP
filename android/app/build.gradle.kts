@@ -92,5 +92,6 @@ flutter {
 
 // Disable Crashlytics mapping file upload tasks to avoid AGP 8.11.x Groovy XmlSlurper failure.
 // Crashlytics SDK remains active for runtime crash reporting.
-tasks.named("uploadCrashlyticsMappingFileDevRelease") { enabled = false }
-tasks.named("uploadCrashlyticsMappingFileProdRelease") { enabled = false }
+tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") } {
+    enabled = false
+}
