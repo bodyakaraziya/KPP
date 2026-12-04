@@ -38,7 +38,7 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Конфігурація середовища (dev / prod)
-  print(
+  debugPrint(
     'FishLog environment: ${AppConfig.env} '
     '(api: ${AppConfig.apiBaseUrl}, logging: ${AppConfig.enableLogging})',
   );
