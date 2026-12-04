@@ -65,7 +65,7 @@ class CatchItem {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
     final numeric = trimmed.replaceAll(RegExp(r'кг', caseSensitive: false), '').trim();
-    return _formatDecimal(numeric) + ' кг';
+    return '${_formatDecimal(numeric)} кг';
   }
 
   /// Довжина з одиницею виміру (см), без зайвих нулів і подвійного «см».
@@ -73,7 +73,7 @@ class CatchItem {
     final trimmed = w.trim();
     if (trimmed.isEmpty) return '';
     final numeric = trimmed.replaceAll(RegExp(r'см', caseSensitive: false), '').trim();
-    return _formatDecimal(numeric) + ' см';
+    return '${_formatDecimal(numeric)} см';
   }
 
   /// Форматує десяткове число з до 3 знаків після коми, прибираючи зайві нулі.

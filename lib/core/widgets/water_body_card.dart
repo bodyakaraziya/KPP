@@ -543,9 +543,8 @@ class _WaterBodyFormSheetContentState
                       );
                     } catch (e) {
                       if (!mounted) return;
-                      // ignore: use_build_context_synchronously
-                      showAppSnackBar(
-                        context,
+                                      showAppSnackBar(
+                        context, // ignore: use_build_context_synchronously
                         message: 'Помилка завантаження фото: $e',
                         isError: true,
                       );
@@ -593,9 +592,8 @@ class _WaterBodyFormSheetContentState
                   );
                   widget.onSave?.call(body);
                   if (!mounted) return;
-                  // ignore: use_build_context_synchronously
                   showAppSnackBar(
-                    context,
+                    context, // ignore: use_build_context_synchronously
                     message: widget.isEditing
                         ? 'Зміни збережено!'
                         : 'Нову водойму додано!',

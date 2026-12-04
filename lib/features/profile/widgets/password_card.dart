@@ -21,7 +21,7 @@ class PasswordCard extends StatelessWidget {
   final FormFieldValidator<String>? newPasswordValidator;
   final FormFieldValidator<String>? confirmPasswordValidator;
 
-  PasswordCard({
+  const PasswordCard({
     super.key,
     required this.isOpen,
     required this.hasPassword,
