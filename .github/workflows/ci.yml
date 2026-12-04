@@ -1,0 +1,72 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, lab07]
+  pull_request:
+    branches: [main, lab07]
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: 'Який flavor zbірати (dev / prod)'
+        required: false
+        default: 'prod'
+        type: string
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+      - run: flutter pub get
+      - run: flutter build apk --flavor ${{ github.event.inputs.flavor || 'prod' }} --release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: build/app/outputs/flutter-apk/app-${{ github.event.inputs.flavor || 'prod' }}-release.apk
+          retention-days: 30
+
+  distribute:
+    needs: build
+    runs-on: ubuntu-latest
+    if: ${{ secrets.FIREBASE_TOKEN != '' && secrets.FIREBASE_APP_ID_PROD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-apk
+          path: build/app/outputs/flutter-apk/
+      - name: Distribute to Firebase App Distribution
+        run: |
+          firebase appdistribution:distribute \
+            build/app/outputs/flutter-apk/app-${{ github.event.inputs.flavor || 'prod' }}-release.apk \
+            --app ${{ secrets.FIREBASE_APP_ID_PROD }} \
+            --token ${{ secrets.FIREBASE_TOKEN }} \
+            --groups testers \
+            --release-notes "Automated build from ${{ github.ref }}"
