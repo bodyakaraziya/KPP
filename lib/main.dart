@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/config/app_config.dart';
 import 'core/repositories/catch_repository.dart';
 import 'core/repositories/storage_repository.dart';
 import 'core/repositories/tackle_repository.dart';
@@ -35,6 +36,12 @@ void main() async {
 
   // Ініціалізація Firebase (Auth + Firestore)
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Конфігурація середовища (dev / prod)
+  print(
+    'FishLog environment: ${AppConfig.env} '
+    '(api: ${AppConfig.apiBaseUrl}, logging: ${AppConfig.enableLogging})',
+  );
 
   // Ініціалізація Supabase Storage (фото уловів)
   await Supabase.initialize(url: kSupabaseUrl, anonKey: kSupabaseAnonKey);
