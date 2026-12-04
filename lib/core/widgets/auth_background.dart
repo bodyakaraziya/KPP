@@ -3,10 +3,21 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 
+/// Становий фон для екранів автентифікації (вхід / реєстрація / відновлення паролю).
+///
+/// Зміни, які прибирають білий блиск при переходах:
+/// - `Scaffold` малює прозорий фон, тому під час анімації маршрута не з'являється білий екран.
+/// - Фонове зображення завантажується з мережі, але під час завантаження (або при помилці)
+///   не малюється білого/сірого заборони — під ним одразу видно темний градієнт, тому екран
+///   ніколи не блимає білим. Адреса зображення константна, тому Flutter кешує його після
+///   першого завантаження і при перебудові між екранами картина з'являється миттєво.
 class AuthBackground extends StatelessWidget {
   final Widget child;
 
   const AuthBackground({super.key, required this.child});
+
+  static const String _backgroundImageUrl =
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80';
 
   @override
   Widget build(BuildContext context) {
@@ -19,16 +30,19 @@ class AuthBackground extends StatelessWidget {
         systemNavigationBarContrastEnforced: false,
       ),
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Фонове фото туманного лісу та водойми
+            // Фонове фото туманного лісу та водойми.
             Image.network(
-              'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+              _backgroundImageUrl,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(color: Colors.grey[300]);
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const SizedBox.shrink();
               },
+              errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
             ),
 
             // Глибокий смарагдово-бірюзовий градієнт поверх фото
@@ -124,4 +138,23 @@ class AuthBackground extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Маршрут між екранами автентифікації з кроссфейдом — без білого блиска під час переходу.
+Route<T> authFadeRoute<T>({
+  required WidgetBuilder builder,
+  RouteSettings? settings,
+}) {
+  return PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+        child: child,
+      );
+    },
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+  );
 }

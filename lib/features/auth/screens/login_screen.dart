@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const MainScreen()),
+      authFadeRoute(builder: (_) => const MainScreen()),
     );
   }
 
@@ -130,9 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     : () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const ForgotPasswordScreen(),
-                          ),
+                          authFadeRoute(builder: (_) => const ForgotPasswordScreen()),
                         );
                       },
                 child: Padding(
@@ -175,9 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       : () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
+                            authFadeRoute(builder: (_) => const RegisterScreen()),
                           );
                         },
                   child: Text(
