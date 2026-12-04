@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
-/// Картка з аватаром, ім'ям та статистикою користувача.
+/// Картка з аватаром, ім'ям.
 class UserSummaryCard extends StatelessWidget {
   final String name;
   final String? avatarUrl;
   final String initial;
   final VoidCallback onAvatarTap;
+  final DateTime? joinedAt;
 
   const UserSummaryCard({
     super.key,
@@ -15,6 +18,7 @@ class UserSummaryCard extends StatelessWidget {
     this.avatarUrl,
     required this.initial,
     required this.onAvatarTap,
+    this.joinedAt,
   });
 
   Widget _buildAvatar() {
@@ -51,34 +55,40 @@ class UserSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatColumn({required String value, required String label}) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-        ),
-      ],
-    );
+  /// Місяці у родовому відмінку для фразу «У спільноті з місяця року».
+  static const _monthsGenitive = {
+    1: 'січня',
+    2: 'лютого',
+    3: 'березня',
+    4: 'квітня',
+    5: 'травня',
+    6: 'червня',
+    7: 'липня',
+    8: 'серпня',
+    9: 'вересня',
+    10: 'жовтня',
+    11: 'листопада',
+    12: 'грудня',
+  };
+
+  /// «У спільноті з травня 2023» тощо.
+  String _joinedAtText(DateTime date) {
+    final month = _monthsGenitive[date.month];
+    return month != null ? 'У спільноті з $month ${date.year}' : '';
   }
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         children: [
@@ -132,64 +142,37 @@ class UserSummaryCard extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_outlined,
-                          size: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                        SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'У спільноті з травня 2023',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                    if (joinedAt != null)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 14,
+                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                          ),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _joinedAtText(joinedAt!),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 18),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          const SizedBox(height: 16),
-
-          // Статистика: 18 виїзди | 86,4 кг улов | 12 видів
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildStatColumn(value: '18', label: 'виїзди'),
-                ),
-                const VerticalDivider(
-                  color: AppColors.cardBorder,
-                  thickness: 1,
-                ),
-                Expanded(
-                  child: _buildStatColumn(value: '86,4', label: 'кг улов'),
-                ),
-                const VerticalDivider(
-                  color: AppColors.cardBorder,
-                  thickness: 1,
-                ),
-                Expanded(
-                  child: _buildStatColumn(value: '12', label: 'видів'),
-                ),
-              ],
-            ),
           ),
         ],
       ),

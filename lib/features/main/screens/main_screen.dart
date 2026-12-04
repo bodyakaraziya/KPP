@@ -10,6 +10,7 @@ import '../../home/screens/home_screen.dart';
 import '../../trips/screens/trips_screen.dart';
 import '../../water_bodies/screens/water_bodies_screen.dart';
 import '../../profile/screens/profile_screen.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../../trips/screens/add_trip_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -62,6 +63,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final settings = context.watch<SettingsProvider>();
 
     // Якщо користувач не авторизований — показуємо екран входу.
     if (auth.user == null) {
@@ -77,8 +79,8 @@ class _MainScreenState extends State<MainScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: settings.isDarkTheme ? Colors.black : Colors.white,
+        systemNavigationBarIconBrightness: settings.isDarkTheme ? Brightness.light : Brightness.dark,
         systemNavigationBarDividerColor: Colors.transparent,
         systemNavigationBarContrastEnforced: false,
       ),
@@ -98,9 +100,12 @@ class _MainScreenState extends State<MainScreen> {
             : null,
         floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(color: AppColors.cardBorder, width: 0.8),
+              top: BorderSide(
+                color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                width: 0.8,
+              ),
             ),
           ),
           child: NavigationBar(
@@ -110,7 +115,7 @@ class _MainScreenState extends State<MainScreen> {
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: 'Головна',
               ),
               NavigationDestination(

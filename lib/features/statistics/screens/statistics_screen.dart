@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../../trips/providers/trips_provider.dart';
+import '../../../core/models/catch_item.dart';
+import '../../../core/models/trip.dart';
 import '../models/statistics_data.dart';
 import '../widgets/activity_chart_card.dart';
 import '../widgets/best_water_body_card.dart';
@@ -22,6 +25,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   final List<String> _periods = const ['Тиждень', 'Місяць', 'Рік', 'Весь час'];
 
+  Future<Map<String, List<CatchItem>>>? _catchesFuture;
+  String? _catchesKey;
+
   /// Перетворює вибраний індекс періоду на StatPeriod для обчислень.
   StatPeriod get _statPeriod {
     switch (_selectedPeriodIndex) {
@@ -39,12 +45,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   /// Горизонтальний сегментований вибір періоду з плавним пересуванням виділення.
-  Widget _buildPeriodSegmentedControl() {
+  Widget _buildPeriodSegmentedControl(SettingsProvider settings) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -98,7 +107,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                             color: isSelected
                                 ? Colors.white
-                                : AppColors.textSecondary.withValues(alpha: 0.85),
+                                : (settings.isDarkTheme
+                                    ? AppColors.textSecondaryDark.withValues(alpha: 0.85)
+                                    : AppColors.textSecondary.withValues(alpha: 0.85)),
                           ),
                         ),
                       ),
@@ -116,21 +127,44 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     final tripsProvider = context.watch<TripsProvider>();
-    final stats = computeStats(
-      trips: tripsProvider.trips,
-      period: _statPeriod,
-      customStart: _customDateRange?.start,
-      customEnd: _customDateRange?.end,
-    );
+    final settings = context.watch<SettingsProvider>();
+    final trips = tripsProvider.trips;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+    // Перезавантажуємо улови для виїздів, якщо список виїздів змінився.
+    final tripsKey = trips.map((t) => t.id).join('|');
+    if (_catchesFuture == null || _catchesKey != tripsKey) {
+      _catchesKey = tripsKey;
+      _catchesFuture = _loadCatches(trips);
+    }
+
+    return FutureBuilder<Map<String, List<CatchItem>>>(
+      future: _catchesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _buildLoading(settings);
+        }
+        final catchesByTripId = snapshot.data ?? const <String, List<CatchItem>>{};
+        final stats = computeStats(
+          trips: trips,
+          period: _statPeriod,
+          customStart: _customDateRange?.start,
+          customEnd: _customDateRange?.end,
+          catchesByTripId: catchesByTripId,
+        );
+
+        return Scaffold(
+      backgroundColor: settings.isDarkTheme
+          ? AppColors.backgroundBottomDark
+          : AppColors.backgroundBottom,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.3],
           ),
         ),
@@ -170,14 +204,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 const SizedBox(height: 8),
 
                 // 1. Шапка
-                _buildHeader(),
+                _buildHeader(settings),
                 const SizedBox(height: 20),
 
                 // 2. Горизонтальний вибір періоду + кнопка календаря
                 Row(
                   children: [
                     Expanded(
-                      child: _buildPeriodSegmentedControl(),
+                      child: _buildPeriodSegmentedControl(settings),
                     ),
                     const SizedBox(width: 12),
                     GestureDetector(
@@ -189,12 +223,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         decoration: BoxDecoration(
                           color: _selectedPeriodIndex == -1
                               ? AppColors.primaryTeal
-                              : Colors.white.withValues(alpha: 0.55),
+                              : (settings.isDarkTheme
+                                  ? AppColors.cardBackgroundDark.withValues(alpha: 0.55)
+                                  : Colors.white.withValues(alpha: 0.55)),
                           borderRadius: BorderRadius.circular(16),
                           border: _selectedPeriodIndex == -1
                               ? null
                               : Border.all(
-                                  color: AppColors.cardBorder,
+                                  color: settings.isDarkTheme
+                                      ? AppColors.cardBorderDark
+                                      : AppColors.cardBorder,
                                   width: 1.2,
                                 ),
                         ),
@@ -203,7 +241,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           size: 20,
                           color: _selectedPeriodIndex == -1
                               ? Colors.white
-                              : AppColors.textSecondary,
+                              : (settings.isDarkTheme
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondary),
                         ),
                       ),
                     ),
@@ -231,14 +271,56 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ),
     );
+      },
+    );
   }
 
-  Widget _buildHeader() {
+  Widget _buildLoading(SettingsProvider settings) => Scaffold(
+        backgroundColor: settings.isDarkTheme
+            ? AppColors.backgroundBottomDark
+            : AppColors.backgroundBottom,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(
+                  'Завантаження улову...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: settings.isDarkTheme
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  /// Завантажує улов для кожного виїзду з підколекції `trips/{tripId}/catches`
+  /// і повертає мапу, ключовану за id виїзду.
+  Future<Map<String, List<CatchItem>>> _loadCatches(List<Trip> trips) async {
+    final result = <String, List<CatchItem>>{};
+    for (final t in trips) {
+      try {
+        result[t.id] = await context.read<TripsProvider>().getCatches(t.id);
+      } catch (_) {
+        result[t.id] = const <CatchItem>[];
+      }
+    }
+    return result;
+  }
+
+  Widget _buildHeader(SettingsProvider settings) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -247,14 +329,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimary,
                   letterSpacing: -0.5,
                 ),
               ),
               SizedBox(height: 6),
               Text(
                 'Ваш сезон у цифрах',
-                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: settings.isDarkTheme
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -280,11 +369,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primaryTeal,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textPrimary,
-            ),
+            colorScheme: Theme.of(context).brightness == Brightness.dark
+                ? const ColorScheme.dark(
+                    primary: AppColors.primaryTeal,
+                    onPrimary: Colors.white,
+                    onSurface: AppColors.textPrimaryDark,
+                  )
+                : const ColorScheme.light(
+                    primary: AppColors.primaryTeal,
+                    onPrimary: Colors.white,
+                    onSurface: AppColors.textPrimary,
+                  ),
           ),
           child: child!,
         );

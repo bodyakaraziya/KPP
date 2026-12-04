@@ -207,7 +207,7 @@ class TripCard extends StatelessWidget {
 }
 
 /// Модальне вікно підтвердження видалення виїзду (відповідно до макета Figma)
-Future<void> showDeleteTripDialog(BuildContext context, {VoidCallback? onDelete}) {
+Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()? onDelete}) {
   return showDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
@@ -262,14 +262,16 @@ Future<void> showDeleteTripDialog(BuildContext context, {VoidCallback? onDelete}
                   ),
                   const SizedBox(width: 24),
                   TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.pop(ctx);
-                      onDelete?.call();
-                      showAppSnackBar(
-                        context,
-                        message: 'Виїзд видалено',
-                        isError: false,
-                      );
+                      await onDelete?.call();
+                      if (context.mounted) {
+                        showAppSnackBar(
+                          context,
+                          message: 'Виїзд видалено',
+                          isError: false,
+                        );
+                      }
                     },
                     child: const Text(
                       'Видалити',

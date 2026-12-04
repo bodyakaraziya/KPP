@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/models/tackle.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Фільтри категорій снастей з лічильниками (Wrap з chips).
 ///
@@ -21,6 +23,7 @@ class TackleCategoryFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     final categories = allTackles.map((t) => t.category).toSet().toList()..sort();
     final labels = [
       'Усі',
@@ -48,13 +51,13 @@ class TackleCategoryFilters extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.lightTealBg
-                  : Colors.white.withValues(alpha: 0.7),
+                  ? (settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.lightTealBg)
+                  : (settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white.withValues(alpha: 0.7)),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isSelected
-                    ? AppColors.primaryTeal
-                    : AppColors.cardBorder,
+                    ? (settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                    : (settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder),
                 width: 1.2,
               ),
             ),
@@ -67,8 +70,8 @@ class TackleCategoryFilters extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
-                        ? AppColors.primaryTeal
-                        : AppColors.textSecondary,
+                        ? (settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                        : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -79,8 +82,8 @@ class TackleCategoryFilters extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primaryTeal
-                        : const Color(0xFFE4ECE9),
+                        ? (settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                        : (settings.isDarkTheme ? const Color(0xFF2B3A3A) : const Color(0xFFE4ECE9)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -90,7 +93,7 @@ class TackleCategoryFilters extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       color: isSelected
                           ? Colors.white
-                          : AppColors.textPrimary,
+                          : (settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary),
                     ),
                   ),
                 ),

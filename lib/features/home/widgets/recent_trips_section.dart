@@ -3,13 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/trip.dart';
-import '../../../core/models/catch_item.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../trips/screens/trip_detail_screen.dart';
 import 'recent_trip_card.dart';
 
 /// Секція "Останні виїзди" на екрані Головна.
-/// Показує реально два останні виїзди з TripsProvider; якщо виїздів немає — повідомляє користувача.
+/// Показує реально три останні виїзди з TripsProvider; якщо виїздів немає — повідомляє користувача.
 class RecentTripsSection extends StatelessWidget {
   const RecentTripsSection({super.key});
 
@@ -25,13 +24,11 @@ class RecentTripsSection extends StatelessWidget {
   }
 
   String _catchSummary(Trip trip) {
-    final best = CatchItem.maxByWeight(trip.catchItems);
-    if (best != null) {
-      return best.weight.isNotEmpty
-          ? '${best.fishName} ${best.weight} кг'
-          : best.fishName;
+    if (trip.maxWeightFishName.isNotEmpty && trip.maxWeight.isNotEmpty) {
+      return '${trip.maxWeightFishName} · ${trip.maxWeight}';
     }
-    return 'Без улову';
+    final first = trip.fishNames.isNotEmpty ? trip.fishNames.first : '';
+    return first.isNotEmpty ? first : 'Без улову';
   }
 
   @override
@@ -39,9 +36,9 @@ class RecentTripsSection extends StatelessWidget {
     final tripsProvider = context.watch<TripsProvider>();
     final allTrips = tripsProvider.trips;
 
-    // Два останні виїзди (найсвіжіші за датою)
+    // Три останні виїзди (найсвіжіші за датою)
     final sorted = List<Trip>.of(allTrips)..sort((a, b) => b.date.compareTo(a.date));
-    final recent = sorted.take(2).toList();
+    final recent = sorted.take(3).toList();
 
     Widget sectionHeader() {
       return Column(

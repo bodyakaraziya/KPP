@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/repositories/storage_repository.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/repositories/auth_repository.dart';
 import '../../statistics/screens/statistics_screen.dart';
 import '../../tackle/screens/tackle_screen.dart';
+import '../../trips/providers/trips_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/app_settings_card.dart';
 import '../widgets/email_confirmation_banner.dart';
@@ -50,6 +52,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   bool _isEditingPersonal = false;
   bool _isPasswordFormOpen = false;
   bool _isMenuOpen = false;
+
+  // Дата останньої зміни пароля (для відношеного часу "оновлено X тому")
+  DateTime? _passwordUpdatedAt;
 
   @override
   void initState() {
@@ -259,10 +264,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
       if (!mounted) return;
 
-      setState(() {
-        _isPersonalExpanded = false; // Закриваємо панельку після збереження
-      });
-
       showAppSnackBar(
         context,
         message: emailChanged
@@ -338,7 +339,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       _currentPasswordCtrl.clear();
       _newPasswordCtrl.clear();
       _confirmPasswordCtrl.clear();
-      setState(() => _isPasswordFormOpen = false);
+      setState(() {
+        _isPasswordFormOpen = false;
+        _passwordUpdatedAt = DateTime.now();
+      });
       showAppSnackBar(
         context,
         message: 'Пароль успішно змінено!',
@@ -356,6 +360,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _signOut() => context.read<AuthProvider>().signOut();
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -380,11 +387,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     final hasPassword = _authRepository.usesPasswordProvider;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+          colors: [
+            settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+            settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+          ],
           stops: [0.0, 0.3],
         ),
       ),
@@ -395,7 +405,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: ProfileHeader(
                     onMenuTap: () => setState(() => _isMenuOpen = !_isMenuOpen),
                     isMenuOpen: _isMenuOpen,
@@ -410,7 +420,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       return false;
                     },
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -418,9 +428,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                             name: firstName,
                             avatarUrl: avatarUrl,
                             initial: initial,
+                            joinedAt: auth.user!.metadata.creationTime,
                             onAvatarTap: () => _showPickPhotoDialog(),
                           ),
+
                           const SizedBox(height: 14),
+
                           PersonalDataCard(
                             name: firstName,
                             email: email,
@@ -463,21 +476,26 @@ class _ProfileScreenState extends State<ProfileScreen>
                             const SizedBox(height: 14),
                             EmailConfirmationBanner(pendingEmail: _pendingEmail!),
                           ],
+
                           const SizedBox(height: 14),
+
                           AppSettingsCard(
                             isDarkTheme: settings.isDarkTheme,
                             selectedLang: settings.language,
                             onThemeLight: () =>
                                 settings.setTheme(false),
                             onThemeDark: () =>
-                                settings.setTheme(true),
+                                settings.setTheme(true), // вимкнення темної теми (false) або увімкнення (true)
                             onLangChanged: (lang) =>
                                 settings.setLanguage(lang),
                           ),
+
                           const SizedBox(height: 14),
+
                           PasswordCard(
                             isOpen: _isPasswordFormOpen,
                             hasPassword: hasPassword,
+                            lastUpdated: _passwordUpdatedAt,
                             onToggle: () => setState(
                               () => _isPasswordFormOpen = !_isPasswordFormOpen,
                             ),
@@ -496,14 +514,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                               fieldName: 'Повторіть пароль',
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton.icon(
                               onPressed: _signOut,
                               style: TextButton.styleFrom(
-                                backgroundColor: const Color(0xFFFCEEEE),
-                                foregroundColor: const Color(0xFFB3261E),
+                                backgroundColor: settings.isDarkTheme
+                                    ? const Color(0xFF2B1A1A)
+                                    : const Color(0xFFFCEEEE),
+                                foregroundColor: settings.isDarkTheme
+                                    ? const Color(0xFFFF6B6B)
+                                    : const Color(0xFFB3261E),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 13,
@@ -560,11 +584,34 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   void _showPickPhotoDialog() {
+    final storage = SupabaseStorageRepository();
+    final auth = context.read<AuthProvider>();
     showPhotoPickerDialog(
       context: context,
       onSelect: (url) async {
         try {
-          await context.read<AuthProvider>().updateAvatar(url);
+          // Запам'ятовуємо старий аватар перед оновленням профілю.
+          final oldAvatar = auth.profile?.photoURL ?? auth.user?.photoURL;
+
+          // Спочатку зберігаємо новий URL аватара у профілі, щоб при помилці
+          // старий файл залишався на місці (не було ситуації, коли аватар
+          // видалився, а новий не встановився).
+          await auth.updateAvatar(url);
+
+          // Після успішного оновлення профілю видаляємо попередній файл зі сховища
+          // (коли встановлюємо новий аватар або при повному скиданні — url == null).
+          // Не видаляємо файл, який щойно завантажили як новий аватар.
+          if (oldAvatar != null && oldAvatar.isNotEmpty && oldAvatar != url) {
+            final path = TripsProvider.storagePathFromUrl(oldAvatar);
+            if (path != null) {
+              try {
+                await storage.deleteFile(path);
+              } catch (_) {
+                // Фото вже видалене або недоступне — продовжуємо.
+              }
+            }
+          }
+
           if (!mounted) return;
           setState(() {});
           showAppSnackBar(
@@ -582,6 +629,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           );
         }
       },
+      storage: storage,
+      userId: context.read<AuthProvider>().user?.uid ?? '',
     );
   }
 

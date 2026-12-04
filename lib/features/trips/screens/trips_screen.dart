@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/models/catch_item.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
 import '../../../core/widgets/trip_card.dart';
 import '../../tackle/providers/tackle_provider.dart';
 import '../../water_bodies/providers/water_bodies_provider.dart';
 import '../providers/trips_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../widgets/trips_filters_bar.dart';
 import 'add_trip_screen.dart';
 import 'trip_detail_screen.dart';
+import '../../../core/utils/ukrainian_plural.dart';
 
 class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
@@ -49,6 +50,7 @@ class _TripsScreenState extends State<TripsScreen> {
     // Список виїздів беремо із провайдера стану (лаба №5, завдання 3.3).
     // Фільтрація керується локально на цьому екрані, щоб не просочуватися на інші екрани.
     final tripsProvider = context.watch<TripsProvider>();
+    final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.filterTrips(
       waterBody: _filterWaterBody,
       period: _filterPeriod,
@@ -59,13 +61,16 @@ class _TripsScreenState extends State<TripsScreen> {
     final bool canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+      backgroundColor: settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              settings.isDarkTheme ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              settings.isDarkTheme ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.35],
           ),
         ),
@@ -129,17 +134,54 @@ class _TripsScreenState extends State<TripsScreen> {
                       setState(() => _customDateRange = val),
                   onFishTypeChanged: (val) =>
                       setState(() => _fishType = val),
+                  onReset: () => setState(() {
+                    _filterWaterBody = null;
+                    _filterPeriod = null;
+                    _customDateRange = null;
+                    _fishType = null;
+                  }),
                 ),
                 const SizedBox(height: 20),
 
                 // 3. Лічильник записів (реактивно з провайдера)
-                Text(
-                  '${trips.length} записи',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${trips.length} ${pluralize(trips.length, 'виїзд', 'виїзди', 'виїздів')}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                      ),
+                    ),
+                    if (_filterWaterBody != null ||
+                        _filterPeriod != null ||
+                        _fishType != null ||
+                        _customDateRange != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTeal.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: AppColors.primaryTeal.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Text(
+                          'фільтри активні',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryTeal,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
 
@@ -151,14 +193,18 @@ class _TripsScreenState extends State<TripsScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
                     final trip = trips[index];
-                    final bestCatch = CatchItem.maxByWeight(trip.catchItems);
+                    final fishName =
+                        trip.maxWeightFishName.isNotEmpty
+                            ? trip.maxWeightFishName
+                            : (trip.fishNames.isNotEmpty ? trip.fishNames.first : '');
+                    final weight = trip.maxWeight.isNotEmpty ? trip.maxWeight : '';
                     return TripCard(
                       imageUrl: trip.imageUrl,
                       temperature: trip.temperature,
                       date: _formatDate(trip.date),
-                      location: trip.location,
-                      fishName: bestCatch?.fishName ?? '',
-                      weight: CatchItem.formatWeight(bestCatch?.weight ?? ''),
+                      location: trip.waterBodyName,
+                      fishName: fishName,
+                      weight: weight,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -179,15 +225,17 @@ class _TripsScreenState extends State<TripsScreen> {
                       },
                       onDelete: () => showDeleteTripDialog(
                         context,
-                        onDelete: () {
-                          context
-                              .read<WaterBodiesProvider>()
-                              .decrementTripsCount(trip.waterBodyName);
+                        onDelete: () async {
+                          final waterBodiesProvider =
+                              context.read<WaterBodiesProvider>();
+                          final tackleProvider = context.read<TackleProvider>();
+                          final tripsProvider = context.read<TripsProvider>();
+                          await waterBodiesProvider.decrementTripsCount(trip.waterBodyName);
                           // Зменшуємо лічильники виїздів для всіх снастей цього виїзду.
                           for (final tackleName in trip.tackle) {
-                            context.read<TackleProvider>().decrementTripsCount(tackleName);
+                            await tackleProvider.decrementTripsCount(tackleName);
                           }
-                          context.read<TripsProvider>().deleteTrip(trip.id);
+                          await tripsProvider.deleteTrip(trip.id);
                         },
                       ),
                     );
@@ -208,6 +256,7 @@ class _TripsScreenState extends State<TripsScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -216,7 +265,7 @@ class _TripsScreenState extends State<TripsScreen> {
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
             letterSpacing: -0.5,
           ),
         ),
@@ -225,7 +274,7 @@ class _TripsScreenState extends State<TripsScreen> {
           'Усі рибальські історії в одному місці',
           style: TextStyle(
             fontSize: 14,
-            color: AppColors.textSecondary,
+            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
             height: 1.35,
           ),
         ),

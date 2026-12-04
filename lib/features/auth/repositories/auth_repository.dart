@@ -49,6 +49,7 @@ class AuthRepository {
 
     await user.updateDisplayName(name);
     await _userProfiles.doc(user.uid).set({
+      'userId': user.uid,
       'displayName': name,
       'phone': phone,
       if (email != null && email.isNotEmpty) 'email': email,
@@ -61,6 +62,7 @@ class AuthRepository {
 
     await user.updatePhotoURL(photoURL);
     await _userProfiles.doc(user.uid).set({
+      'userId': user.uid,
       'photoURL': photoURL,
     }, SetOptions(merge: true));
   }
@@ -79,7 +81,7 @@ class AuthRepository {
     final name = (fallbackName ?? user.displayName ?? '').trim();
     if (name.isEmpty) return null;
 
-    await document.set({'displayName': name}, SetOptions(merge: true));
+    await document.set({'userId': user.uid, 'displayName': name}, SetOptions(merge: true));
     return name;
   }
 
@@ -98,6 +100,7 @@ class AuthRepository {
       if (displayName != null && displayName.isNotEmpty) {
         await credential.user?.updateDisplayName(displayName);
         await _userProfiles.doc(credential.user!.uid).set({
+          'userId': credential.user!.uid,
           'displayName': displayName,
           'phone': '',
         }, SetOptions(merge: true));
@@ -242,6 +245,39 @@ class AuthRepository {
       await user.reauthenticateWithCredential(credential);
 
       await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_translateAuthError(e.code));
+    }
+  }
+
+  // Повторна автентифікація поточного користувача (потрібна перед чутливими
+  // операціями, такими як видалення облікового запису).
+  Future<void> reauthenticate({
+    required String email,
+    required String password,
+  }) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null || user.email == null) {
+      throw Exception('Користувач не авторизований');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_translateAuthError(e.code));
+    }
+  }
+
+  // Видаляє обліковий запис поточного користувача з Firebase Auth.
+  // Вимагає нещодавнього входу (спочатку викличте [reauthenticate]).
+  Future<void> deleteCurrentUser() async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) throw Exception('Користувач не авторизований');
+    try {
+      await user.delete();
     } on FirebaseAuthException catch (e) {
       throw Exception(_translateAuthError(e.code));
     }

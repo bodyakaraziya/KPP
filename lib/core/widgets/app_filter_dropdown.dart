@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
+import '../../features/profile/providers/settings_provider.dart';
 
 /// Один пункт кастомного випадаючого списку фільтра.
 class AppFilterItem<T> {
@@ -35,6 +37,7 @@ class AppFilterDropdown<T> extends StatefulWidget {
     this.allOptionLabel,
     this.searchable = false,
     this.enabled = true,
+    this.forceActiveColor = false,
     this.width,
   });
 
@@ -54,6 +57,9 @@ class AppFilterDropdown<T> extends StatefulWidget {
   final bool searchable;
   /// Чи дозволено відкривати список.
   final bool enabled;
+  /// Примусово показувати текст і стрілку активним кольором, навіть якщо
+  /// value == null (наприклад, коли обрано кастомний діапазон дат).
+  final bool forceActiveColor;
   final double? width;
 
   @override
@@ -63,6 +69,10 @@ class AppFilterDropdown<T> extends StatefulWidget {
 class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
   OverlayEntry? _overlayEntry;
   String _query = '';
+
+  /// Чи показувати поле пошуку всередині списку: якщо явно ввімкнено або
+  /// список довгий — шукування убере відчуття "забаганого" списку.
+  bool get _showSearch => widget.searchable || widget.items.length > 6;
 
   AppFilterItem<T>? _selectedItem() {
     for (final item in widget.items) {
@@ -106,6 +116,20 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
     _query = '';
+
+    // Середня висота списку, щоб розрахувати, куди йому виїхати: вниз або вгору.
+    final itemHeight = 44.0;
+    final maxVisible = 7;
+    final filtered = _filteredItems();
+    final total = filtered.length + (widget.allOptionLabel != null ? 1 : 0);
+    final visibleRows = total.clamp(0, maxVisible);
+    final searchHeight = _showSearch ? 52.0 : 0.0;
+    final dropdownHeight = searchHeight + visibleRows.toDouble() * itemHeight + 16.0;
+
+    final fieldBottom = offset.dy + size.height + 6;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final opensBelow = fieldBottom + dropdownHeight <= screenHeight;
+
     _overlayEntry = OverlayEntry(
       builder: (context) => StatefulBuilder(
         builder: (context, setDropdownState) => Stack(
@@ -120,9 +144,9 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
             ),
             Positioned(
               left: offset.dx,
-              top: offset.dy + size.height + 6,
+              top: opensBelow ? fieldBottom : offset.dy - dropdownHeight - 6,
               width: widget.width ?? size.width,
-              child: _buildDropdown(setDropdownState),
+              child: _buildDropdown(context, setDropdownState),
             ),
           ],
         ),
@@ -136,7 +160,8 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     _overlayEntry = null;
   }
 
-  Widget _buildDropdown(StateSetter setDropdownState) {
+  Widget _buildDropdown(BuildContext context, StateSetter setDropdownState) {
+    final settings = context.watch<SettingsProvider>();
     final filtered = _filteredItems();
     final hasAll = widget.allOptionLabel != null;
     final total = filtered.length + (hasAll ? 1 : 0);
@@ -144,32 +169,32 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
     final itemHeight = 44.0;
 
     return Material(
-      color: AppColors.cardBackground,
+      color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       elevation: 8,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.searchable)
+          if (_showSearch)
             Container(
               height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: TextField(
                 autofocus: true,
-                style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 14, color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Пошук',
-                  hintStyle: const TextStyle(
+                  hintStyle: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFF5F9F8),
+                  fillColor: settings.isDarkTheme ? const Color(0xFF1B2A28) : const Color(0xFFF5F9F8),
                   contentPadding: const EdgeInsets.symmetric(vertical: 2),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.cardBorder, width: 1),
+                    borderSide: BorderSide(color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder, width: 1),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -187,21 +212,21 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
               ),
             ),
           if (total == 0)
-            const SizedBox(
+            SizedBox(
               height: 44,
               child: Center(
                 child: Text(
                   'Немає варіантів',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 13, color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                 ),
               ),
             )
           else
             SizedBox(
-              height: (total < maxVisible ? total : maxVisible).toDouble() * itemHeight,
+              height: (total < maxVisible ? total : maxVisible).toDouble() * itemHeight + 16,
               child: ScrollbarTheme(
                 data: ScrollbarThemeData(
-                  thickness: WidgetStateProperty.all(6.0),
+                  thickness: WidgetStateProperty.all(5.0),
                   radius: const Radius.circular(4),
                   thumbColor: WidgetStateProperty.all(AppColors.primaryTeal),
                   trackColor: WidgetStateProperty.all(
@@ -215,6 +240,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                   child: ListView.builder(
                     shrinkWrap: true,
                     physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
                     itemCount: total,
                     itemBuilder: (context, index) {
                   final isAll = hasAll && index == 0;
@@ -233,7 +259,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                     child: Container(
                       height: itemHeight,
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.lightTealBg : Colors.white,
+                        color: selected ? AppColors.lightTealBg : (settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white),
                         borderRadius: BorderRadius.circular(selected ? 12 : 0),
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -257,7 +283,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                                     selected ? FontWeight.w700 : FontWeight.w600,
                                 color: selected
                                     ? AppColors.primaryTeal
-                                    : AppColors.textPrimary,
+                                    : (settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -284,6 +310,7 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -291,10 +318,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
         if (widget.label != null) ...[
           Text(
             widget.label!,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 6),
@@ -307,10 +334,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _isOpen ? AppColors.primaryTeal : AppColors.cardBorder,
+                  color: _isOpen ? AppColors.primaryTeal : (settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder),
                   width: 1.2,
                 ),
                 boxShadow: _isOpen
@@ -336,9 +363,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: _selectedItem() != null || widget.value != null
-                              ? AppColors.textPrimary
-                              : const Color(0xFF9AA8A7),
+                          color: widget.forceActiveColor ||
+                              _selectedItem() != null || widget.value != null
+                              ? (settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary)
+                              : (settings.isDarkTheme ? const Color(0xFF6B7A78) : const Color(0xFF9AA8A7)),
                         ),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
@@ -348,9 +376,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                     Icon(
                       Icons.keyboard_arrow_down,
                       color:
-                          _isOpen || _selectedItem() != null || widget.value != null
+                          _isOpen || widget.forceActiveColor ||
+                              _selectedItem() != null || widget.value != null
                               ? AppColors.primaryTeal
-                              : AppColors.textSecondary,
+                              : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                       size: 20,
                     ),
                   ],

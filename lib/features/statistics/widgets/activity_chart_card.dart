@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка зі стовпчастою діаграмою активності виїздів.
 class ActivityChartCard extends StatelessWidget {
@@ -10,6 +12,7 @@ class ActivityChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     final List<Map<String, dynamic>> bars = List<Map<String, dynamic>>.from(
       stats['bars'] as List,
     );
@@ -23,9 +26,12 @@ class ActivityChartCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,12 +39,12 @@ class ActivityChartCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Активність виїздів',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               Row(
@@ -52,12 +58,12 @@ class ActivityChartCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Text(
+                  Text(
                     'Виїзди',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -67,9 +73,9 @@ class ActivityChartCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             stats['chartSubtitle'] as String,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 24),
@@ -93,10 +99,10 @@ class ActivityChartCard extends StatelessWidget {
                       children: yLabels.map((val) {
                         return Text(
                           '$val-',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 1.0,
-                            color: AppColors.textSecondary,
+                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                           ),
                         );
                       }).toList(),
@@ -120,7 +126,7 @@ class ActivityChartCard extends StatelessWidget {
                             children: yLabels.map((_) {
                               return Container(
                                 height: 1,
-                                color: AppColors.cardBorder.withValues(
+                                color: (settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder).withValues(
                                   alpha: 0.5,
                                 ),
                               );
@@ -157,8 +163,8 @@ class ActivityChartCard extends StatelessWidget {
                                         height: 1.0,
                                         fontWeight: FontWeight.w700,
                                         color: value > 0
-                                            ? AppColors.textPrimary
-                                            : AppColors.textSecondary
+                                            ? (settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary)
+                                            : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary)
                                                   .withValues(alpha: 0.6),
                                       ),
                                     ),
@@ -177,7 +183,7 @@ class ActivityChartCard extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     color: value > 0
                                         ? AppColors.primaryTeal
-                                        : const Color(0xFFDCE5E3),
+                                        : (settings.isDarkTheme ? const Color(0xFF2B3A3A) : const Color(0xFFDCE5E3)),
                                     borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(8),
                                       bottom: Radius.circular(3),
@@ -192,11 +198,11 @@ class ActivityChartCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       height: 1.1,
                                       fontWeight: FontWeight.w500,
-                                      color: AppColors.textSecondary,
+                                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                                     ),
                                   ),
                                 ),

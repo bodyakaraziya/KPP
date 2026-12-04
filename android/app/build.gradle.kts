@@ -1,8 +1,18 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.codehaus.groovy:groovy:3.0.9")
+    }
+}
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
-    id("com.google.gms.google-services") 
-    id("com.google.firebase.crashlytics")
+    id("com.google.gms.google-services") version "4.5.0"
+    id("com.google.firebase.crashlytics") version "2.9.9"
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
@@ -16,7 +26,7 @@ dependencies {
   // TODO: Add the dependencies for Firebase products you want to use
   // When using the BoM, don't specify versions in Firebase dependencies
   implementation("com.google.firebase:firebase-analytics")
-
+  implementation("com.google.firebase:firebase-crashlytics")
 
   // Add the dependencies for any other desired Firebase products
   // https://firebase.google.com/docs/android/setup#available-libraries
@@ -47,6 +57,20 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "FishLog Dev")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "FishLog")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -64,4 +88,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Disable Crashlytics mapping file upload tasks to avoid AGP 8.11.x Groovy XmlSlurper failure.
+// Crashlytics SDK remains active for runtime crash reporting.
+tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") }.configureEach {
+    enabled = false
 }

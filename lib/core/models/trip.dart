@@ -1,8 +1,11 @@
-import 'package:fishlog/core/models/catch_item.dart';
-
-/// Модель одного рибальського виїзду (додаткове завдання №2 і №3 лаби №5).
+/// Модель одного рибальського виїзду.
+///
+/// Улов більше не зберігається всередині документа виїзду — кожна позиція
+/// улову lives у підколекції `trips/{tripId}/catches/{catchId}` (див.
+/// [CatchItem] і [CatchRepository]).
 class Trip {
   final String id;
+  final String userId; // власник запису (для правила безпеки «лише свої дані»)
   final String waterBodyName;
   final String location;
   final DateTime date;
@@ -15,11 +18,14 @@ class Trip {
   final String pressure;
   final String imageUrl;
   final List<String> tackle;
-  final List<CatchItem> catchItems;
+  final List<String> fishNames; // види риби улову (для фільтрації без завантаження підколекції)
+  final String maxWeightFishName; // назва риби із найбільшою вагою (для попереднього перегляду картки)
+  final String maxWeight; // вага найвагомішої риби (для попереднього перегляду картки)
   final String notes;
 
   Trip({
     required this.id,
+    required this.userId,
     required this.waterBodyName,
     required this.location,
     required this.date,
@@ -32,12 +38,15 @@ class Trip {
     required this.pressure,
     required this.imageUrl,
     this.tackle = const [],
-    this.catchItems = const [],
+    this.fishNames = const [],
+    this.maxWeightFishName = '',
+    this.maxWeight = '',
     this.notes = '',
   });
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'userId': userId,
         'waterBodyName': waterBodyName,
         'location': location,
         'date': date.toIso8601String(),
@@ -50,12 +59,15 @@ class Trip {
         'pressure': pressure,
         'imageUrl': imageUrl,
         'tackle': tackle,
-        'catchItems': catchItems.map((e) => e.toJson()).toList(),
+        'fishNames': fishNames,
+        'maxWeightFishName': maxWeightFishName,
+        'maxWeight': maxWeight,
         'notes': notes,
       };
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
         id: json['id'] as String,
+        userId: json['userId'] as String? ?? '',
         waterBodyName: json['waterBodyName'] as String,
         location: json['location'] as String,
         date: DateTime.parse(json['date'] as String),
@@ -68,9 +80,9 @@ class Trip {
         pressure: json['pressure'] as String,
         imageUrl: json['imageUrl'] as String,
         tackle: List<String>.from(json['tackle'] as List? ?? []),
-        catchItems: (json['catchItems'] as List? ?? [])
-            .map((e) => CatchItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
+        fishNames: List<String>.from(json['fishNames'] as List? ?? []),
+        maxWeightFishName: json['maxWeightFishName'] as String? ?? '',
+        maxWeight: json['maxWeight'] as String? ?? '',
         notes: json['notes'] as String? ?? '',
       );
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Рекорди за видами" із прогрес-барами найвагомих трофейів.
 class SpeciesBreakdownCard extends StatelessWidget {
@@ -10,6 +12,7 @@ class SpeciesBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     final List<Map<String, dynamic>> records = List<Map<String, dynamic>>.from(
       stats['records'] as List,
     );
@@ -17,9 +20,12 @@ class SpeciesBreakdownCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,12 +33,12 @@ class SpeciesBreakdownCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Рекорди за видами',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               Icon(
@@ -43,9 +49,12 @@ class SpeciesBreakdownCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Найвагоміші трофеї (особистий рекорд)',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: 13,
+              color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 18),
           ...records.asMap().entries.map((entry) {
@@ -69,10 +78,10 @@ class SpeciesBreakdownCard extends StatelessWidget {
                           children: [
                             Text(
                               item['name'] as String,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -81,10 +90,10 @@ class SpeciesBreakdownCard extends StatelessWidget {
                                 '• ${item['spot']}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.textSecondary,
+                                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -100,7 +109,7 @@ class SpeciesBreakdownCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isTopRecord
                               ? AppColors.primaryTeal.withValues(alpha: 0.12)
-                              : const Color(0xFFF3F7F6),
+                              : (settings.isDarkTheme ? const Color(0xFF2B3A3A) : const Color(0xFFF3F7F6)),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -110,7 +119,7 @@ class SpeciesBreakdownCard extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             color: isTopRecord
                                 ? AppColors.primaryTeal
-                                : AppColors.textPrimary,
+                                : (settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary),
                           ),
                         ),
                       ),
@@ -130,7 +139,9 @@ class SpeciesBreakdownCard extends StatelessWidget {
                         return LinearProgressIndicator(
                           value: value,
                           minHeight: 8,
-                          backgroundColor: const Color(0xFFE9EFED),
+                          backgroundColor: settings.isDarkTheme
+                              ? const Color(0xFF2B3A3A)
+                              : const Color(0xFFE9EFED),
                           color: isTopRecord
                               ? AppColors.primaryTeal
                               : AppColors.primaryTeal.withValues(alpha: 0.65),

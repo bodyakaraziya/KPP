@@ -1,11 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/catch_item.dart';
 import '../../../core/utils/app_snackbar.dart';
 import 'trip_form_helpers.dart';
-import 'fish_photo_dialog.dart';
+import 'photo_picker_dialog.dart';
 
 /// Крок 4: Улов.
 class CatchStep extends StatefulWidget {
@@ -14,6 +18,10 @@ class CatchStep extends StatefulWidget {
   final ValueChanged<int> onRemoveFish;
   /// Редагувати існуючу позицію улову за індексом.
   final ValueChanged<int>? onEditFish;
+  /// Чи розгорнута панель зараз (керується батьківським екраном).
+  final bool expanded;
+  /// Викликається при натисканні на заголовок (розгорнути / згорнути).
+  final VoidCallback? onToggle;
 
   const CatchStep({
     super.key,
@@ -21,6 +29,8 @@ class CatchStep extends StatefulWidget {
     required this.onAddFish,
     required this.onRemoveFish,
     this.onEditFish,
+    this.expanded = false,
+    this.onToggle,
   });
 
   @override
@@ -28,8 +38,6 @@ class CatchStep extends StatefulWidget {
 }
 
 class _CatchStepState extends State<CatchStep> {
-  bool _expanded = false;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -42,7 +50,7 @@ class _CatchStepState extends State<CatchStep> {
         children: [
           // Заголовок — клік згортає / розгортає секцію
           InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: widget.onToggle ?? () => setState(() {}),
             borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -80,24 +88,35 @@ class _CatchStepState extends State<CatchStep> {
                       ),
                     ],
                   ),
-                  TextButton.icon(
-                    onPressed: widget.onAddFish,
-                    style: TextButton.styleFrom(
-                      backgroundColor: AppColors.lightTealBg,
-                      foregroundColor: AppColors.primaryTeal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton.icon(
+                        onPressed: widget.onAddFish,
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.lightTealBg,
+                          foregroundColor: AppColors.primaryTeal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text(
+                          'Додати рибу',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      const SizedBox(width: 8),
+                      Icon(
+                        widget.expanded ? Icons.expand_less : Icons.expand_more,
+                        color: AppColors.textSecondary,
+                        size: 20,
                       ),
-                    ),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text(
-                      'Додати рибу',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -107,7 +126,7 @@ class _CatchStepState extends State<CatchStep> {
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            child: _expanded
+            child: widget.expanded
                 ? Padding(
                     padding: const EdgeInsets.only(
                       left: 18,
@@ -231,13 +250,18 @@ class _CatchStepState extends State<CatchStep> {
           borderRadius: BorderRadius.circular(10),
           child: SizedBox.fromSize(
             size: const Size(56, 56),
-            child: item.imageUrl.isNotEmpty
-                ? Image.network(
-                    item.imageUrl,
+            child: item.imageFile != null
+                ? Image.file(
+                    File(item.imageFile!.path),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _fishPhotoPlaceholder(),
                   )
-                : _fishPhotoPlaceholder(),
+                : item.imageUrl.isNotEmpty
+                    ? Image.network(
+                        item.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _fishPhotoPlaceholder(),
+                      )
+                    : _fishPhotoPlaceholder(),
           ),
         ),
         const SizedBox(width: 12),
@@ -257,7 +281,7 @@ class _CatchStepState extends State<CatchStep> {
               Text(
                 [
                   if (item.weight.isNotEmpty) CatchItem.formatWeight(item.weight),
-                  if (item.length.isNotEmpty) '${item.length} см',
+                  if (item.length.isNotEmpty) CatchItem.formatLength(item.length),
                   if (item.time.isNotEmpty) item.time,
                 ].join(' · '),
                 style: const TextStyle(
@@ -313,7 +337,8 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   late final TextEditingController _weightCtrl;
   late final TextEditingController _lengthCtrl;
   late final TextEditingController _timeCtrl;
-  String? _imageUrl;
+  String? _imageUrl; // існуюче посилання (з initialImageUrl або item)
+  XFile? _imageFile; // ново вибране локальне фото (ще не завантажене у хмару)
 
   @override
   void initState() {
@@ -356,12 +381,19 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   }
 
   Future<void> _pickPhoto() async {
-    final url = await showDialog<String?>(
+    final file = await showDialog<XFile?>(
       context: context,
-      builder: (_) => const FishPhotoDialog(),
+      builder: (_) => PhotoPickerDialog(
+        onReset: () {
+          setState(() {
+            _imageFile = null;
+            _imageUrl = null;
+          });
+        },
+      ),
     );
-    if (mounted && url != null) {
-      setState(() => _imageUrl = url);
+    if (mounted && file != null) {
+      setState(() => _imageFile = file);
     }
   }
 
@@ -390,8 +422,8 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
       );
       return;
     }
-    final weight = _weightCtrl.text.trim();
-    final length = _lengthCtrl.text.trim();
+    final weight = _weightCtrl.text.trim().replaceAll(RegExp(r'\s*кг\s*$', caseSensitive: false), '').replaceAll('.', ',');
+    final length = _lengthCtrl.text.trim().replaceAll(RegExp(r'\s*см\s*$', caseSensitive: false), '').replaceAll('.', ',');
     if (weight.isNotEmpty && !_isNumeric(weight)) {
       showAppSnackBar(
         context,
@@ -421,11 +453,14 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     Navigator.pop(
       context,
       CatchItem(
+        id: widget.item?.id ?? const Uuid().v4(),
+        tripId: widget.item?.tripId ?? '',
         fishName: name,
         weight: weight,
         length: length,
         time: _timeCtrl.text.trim(),
-        imageUrl: _imageUrl ?? '',
+        imageUrl: _imageUrl ?? widget.item?.imageUrl ?? '',
+        imageFile: _imageFile,
       ),
     );
   }
@@ -517,17 +552,16 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.cardBorder, width: 1.2),
                 ),
-                child: (_imageUrl ?? '').isNotEmpty
+                child: (_imageFile != null)
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(18),
                         child: Stack(
                           children: [
-                            Image.network(
-                              _imageUrl!,
+                            Image.file(
+                              File(_imageFile!.path),
                               fit: BoxFit.cover,
                               width: double.infinity,
                               height: 150,
-                              errorBuilder: (_, _, _) => _photoPlaceholder(),
                             ),
                             Positioned.fill(
                               child: Container(
@@ -557,7 +591,18 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                           ],
                         ),
                       )
-                    : _photoPlaceholder(),
+                    : (_imageUrl ?? '').isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.network(
+                              _imageUrl!,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 150,
+                              errorBuilder: (_, _, _) => _photoPlaceholder(),
+                            ),
+                          )
+                        : _photoPlaceholder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -608,7 +653,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             ),
             const SizedBox(height: 22),
 
-            // Кнопки дій verтикально: «Додати улов» і «Скасувати» під ним
+            // Кнопки дій
             SizedBox(
               width: double.infinity,
               height: 52,

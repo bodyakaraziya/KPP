@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Картка "Пароль": розгортається у форму зміни пароля з оком-перемикачем.
 class PasswordCard extends StatelessWidget {
   final bool isOpen;
   final bool hasPassword;
+  final DateTime? lastUpdated;
   final VoidCallback onToggle;
   final VoidCallback onForgotPassword;
   final VoidCallback onChangePassword;
@@ -21,6 +25,7 @@ class PasswordCard extends StatelessWidget {
     super.key,
     required this.isOpen,
     required this.hasPassword,
+    this.lastUpdated,
     required this.onToggle,
     required this.onForgotPassword,
     required this.onChangePassword,
@@ -34,11 +39,15 @@ class PasswordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         children: [
@@ -49,14 +58,14 @@ class PasswordCard extends StatelessWidget {
               onTap: onToggle,
               borderRadius: BorderRadius.circular(22),
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
                     Container(
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.lightTealBg,
+                        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -66,7 +75,7 @@ class PasswordCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -75,17 +84,19 @@ class PasswordCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Оновлено 3 місяці тому',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
+                          if (lastUpdated != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Оновлено ${formatRelativeTime(lastUpdated!)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -93,7 +104,7 @@ class PasswordCard extends StatelessWidget {
                       isOpen
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
-                      color: AppColors.textSecondary,
+                      color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ],
                 ),
@@ -102,19 +113,22 @@ class PasswordCard extends StatelessWidget {
           ),
 
           if (isOpen) ...[
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(
+              color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+              height: 1,
+            ),
             Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!hasPassword) ...[
-                    const Text(
+                    Text(
                       'Для облікового запису без пароля використовуйте '
                       'відновлення паролю через пошту.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -127,6 +141,7 @@ class PasswordCard extends StatelessWidget {
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
                     controller: currentPasswordCtrl,
+                    textCapitalization: TextCapitalization.none,
                     maxLength: 128,
                     validator: currentPasswordValidator,
                   ),
@@ -139,6 +154,7 @@ class PasswordCard extends StatelessWidget {
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
                     controller: newPasswordCtrl,
+                    textCapitalization: TextCapitalization.none,
                     maxLength: 128,
                     validator: newPasswordValidator,
                   ),
@@ -151,6 +167,7 @@ class PasswordCard extends StatelessWidget {
                     obscureText: true,
                     suffixIcon: Icons.visibility_off,
                     controller: confirmPasswordCtrl,
+                    textCapitalization: TextCapitalization.none,
                     maxLength: 128,
                     validator: confirmPasswordValidator,
                   ),

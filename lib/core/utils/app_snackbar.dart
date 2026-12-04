@@ -23,9 +23,11 @@ void showAppSnackBar(
 }) {
   _dismissCurrentToast();
 
-  final bottomPadding = MediaQuery.viewPaddingOf(context).bottom;
-  // Відступ знизу: панель навігації (~70 px) + зазор, щоб не перекривати її
-  final bottomMargin = 80.0 + bottomPadding;
+  final mediaQuery = MediaQuery.of(context);
+
+  final bottomPadding = mediaQuery.viewPadding.bottom;
+  // Відступ над нижньою навігацією
+  final bottomMargin = bottomPadding + 120.0;
 
   _activeToastEntry = OverlayEntry(
     builder: (_) => Positioned(

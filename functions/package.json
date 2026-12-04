@@ -1,0 +1,21 @@
+{
+  "name": "fishlog-functions",
+  "description": "Firebase Cloud Functions for FishLog (очищення даних при видаленні облікового запису)",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "firebase-admin": "^12.4.0",
+    "firebase-functions": "^4.11.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  },
+  "private": true
+}

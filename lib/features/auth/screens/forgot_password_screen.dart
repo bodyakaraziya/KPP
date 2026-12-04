@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -7,6 +8,7 @@ import '../../../core/widgets/auth_background.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/validators.dart';
 import '../repositories/auth_repository.dart';
+import '../../profile/providers/settings_provider.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   final AuthRepository? authRepository;
@@ -72,6 +74,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
     return AuthBackground(
       child: Form(
         key: _formKey,
@@ -82,14 +85,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             InkWell(
               onTap: _isLoading ? null : () => Navigator.pop(context),
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.chevron_left,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       size: 20,
                     ),
                     SizedBox(width: 4),
@@ -98,7 +101,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ],
@@ -107,21 +110,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 12),
 
-            const Text(
+            Text(
               'Відновлення пароля',
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Введіть вашу електронну пошту, і ми надішлемо посилання, яке відкриє додаток для скидання пароля',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                 height: 1.35,
               ),
             ),
@@ -133,15 +136,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               controller: _emailController,
+              textCapitalization: TextCapitalization.none,
               maxLength: 254,
               validator: emailValidator(),
             ),
             const SizedBox(height: 24),
 
             _isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   )
                 : AppButton(

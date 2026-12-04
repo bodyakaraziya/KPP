@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/models/catch_item.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Один елемент улову з фото, назвою, вагою, довжиною та часом.
@@ -68,15 +69,18 @@ class TripDetailCatchItem extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    TripDetailCatchSubChip(
-                      icon: Icons.set_meal_outlined,
-                      label: weight,
-                    ),
-                    TripDetailCatchSubChip(label: length),
-                    TripDetailCatchSubChip(
-                      icon: Icons.access_time,
-                      label: time,
-                    ),
+                    if (weight.isNotEmpty)
+                      TripDetailCatchSubChip(
+                        icon: Icons.set_meal_outlined,
+                        label: CatchItem.formatWeight(weight),
+                      ),
+                    if (length.isNotEmpty)
+                      TripDetailCatchSubChip(label: CatchItem.formatLength(length)),
+                    if (time.isNotEmpty)
+                      TripDetailCatchSubChip(
+                        icon: Icons.access_time,
+                        label: time,
+                      ),
                   ],
                 ),
               ],
