@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       flavor:
-        description: 'Який flavor zbірати (dev / prod)'
+        description: 'Який flavor зібрати (dev / prod)'
         required: false
         default: 'prod'
         type: string
