@@ -88,5 +88,4 @@ jobs:
             build/app/outputs/flutter-apk/app-${{ github.event.inputs.flavor || 'prod' }}-release.apk \
             --app ${{ secrets.FIREBASE_APP_ID_PROD }} \
             --token ${{ secrets.FIREBASE_TOKEN }} \
-            --groups testers \
             --release-notes "Automated build from ${{ github.ref }}"
