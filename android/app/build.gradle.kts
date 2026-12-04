@@ -1,3 +1,13 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.codehaus.groovy:groovy:3.0.9")
+    }
+}
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
