@@ -73,108 +73,125 @@ class _TackleScreenState extends State<TackleScreen> {
           ),
         ),
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-            children: [
-              // Кнопка "< Головна"
-              InkWell(
-                onTap: () => Navigator.pop(context),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.chevron_left,
-                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.t('back'),
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                      // Кнопка "< Головна"
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.chevron_left,
+                                color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.t('back'),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+
+                      // 1. Шапка: Заголовок "Снасті" + Кнопка "+ Додати снасть"
+                      _buildHeader(context, settings),
+                      const SizedBox(height: 20),
+
+                      // 2. Фільтри категорій з лічильниками (стан керується локально)
+                      TackleCategoryFilters(
+                        category: _filterCategory,
+                        allTackles: provider.allTackles,
+                        onChanged: (val) => setState(() => _filterCategory = val),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // 3. Пошук снасті за назвою (стан керується локально)
+                      TripFieldLabel(label: l10n.t('tackle.search')),
+                      TripInputField(
+                        controller: _searchCtrl,
+                        hintText: l10n.t('tackle.name_hint'),
+                        onChanged: (val) => setState(() => _searchQuery = val),
+                      ),
+                      const SizedBox(height: 20),
+
+                      Divider(
+                        color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                        height: 1,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // 4. Заголовок "Мій арсенал [N]"
+                      Row(
+                        children: [
+                          Text(
+                            l10n.t('tackle.subtitle'),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: settings.isDarkTheme
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: settings.isDarkTheme
+                                  ? AppColors.cardBackgroundDark
+                                  : AppColors.lightTealBg,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '${tackles.length}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-
-              // 1. Шапка: Заголовок "Снасті" + Кнопка "+ Додати снасть"
-              _buildHeader(context, settings),
-              const SizedBox(height: 20),
-
-              // 2. Фільтри категорій з лічильниками (стан керується локально)
-              TackleCategoryFilters(
-                category: _filterCategory,
-                allTackles: provider.allTackles,
-                onChanged: (val) => setState(() => _filterCategory = val),
-              ),
-              const SizedBox(height: 18),
-
-              // 3. Пошук снасті за назвою (стан керується локально)
-              TripFieldLabel(label: l10n.t('tackle.search')),
-              TripInputField(
-                controller: _searchCtrl,
-                hintText: l10n.t('tackle.name_hint'),
-                onChanged: (val) => setState(() => _searchQuery = val),
-              ),
-              const SizedBox(height: 20),
-
-              Divider(
-                color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
-                height: 1,
-              ),
-              const SizedBox(height: 20),
-
-              // 4. Заголовок "Мій арсенал [N]"
-              Row(
-                children: [
-                  Text(
-                    l10n.t('tackle.subtitle'),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: settings.isDarkTheme
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
-                    ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      if (index.isOdd) return const SizedBox(height: 14);
+                      final tackleIndex = index ~/ 2;
+                      return _buildTackleCard(context, l10n, tackles[tackleIndex]);
+                    },
+                    childCount: tackles.isEmpty ? 0 : tackles.length * 2 - 1,
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: settings.isDarkTheme
-                          ? AppColors.cardBackgroundDark
-                          : AppColors.lightTealBg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '${tackles.length}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 16),
-
-              // 5. Картки снастей (даних з TackleProvider)
-              for (int i = 0; i < tackles.length; i++) ...[
-                _buildTackleCard(context, l10n, tackles[i]),
-                if (i < tackles.length - 1) const SizedBox(height: 14),
-              ],
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
         ),

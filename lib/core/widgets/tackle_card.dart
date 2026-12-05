@@ -702,10 +702,10 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
 /// Діалогове вікно підтвердження видалення снасті (відповідно до макета Figma)
 Future<void> showDeleteTackleDialog(
   BuildContext context, {
-  VoidCallback? onDelete,
+  Future<void> Function()? onDelete,
 }) {
   final l10n = AppLocalizations.of(context);
-  final settings = context.watch<SettingsProvider>();
+  final settings = context.read<SettingsProvider>();
   return showDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.65),
@@ -770,14 +770,24 @@ Future<void> showDeleteTackleDialog(
                   ),
                   const SizedBox(width: 24),
                   TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.pop(ctx);
-                      onDelete?.call();
-                      showAppSnackBar(
-                        context,
-                        message: l10n.t('tackle.deleted'),
-                        isError: false,
-                      );
+                      try {
+                        await onDelete?.call();
+                        if (!context.mounted) return;
+                        showAppSnackBar(
+                          context,
+                          message: l10n.t('tackle.deleted'),
+                          isError: false,
+                        );
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        showAppSnackBar(
+                          context,
+                          message: l10n.t('tackle.error.delete_failed', {'error': e.toString()}),
+                          isError: true,
+                        );
+                      }
                     },
                     child: Text(
                       l10n.t('delete'),

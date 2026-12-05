@@ -26,6 +26,7 @@ void showAppSnackBar(
   _dismissCurrentToast();
 
   final mediaQuery = MediaQuery.of(context);
+  final isDarkTheme = context.read<SettingsProvider>().isDarkTheme;
 
   final bottomPadding = mediaQuery.viewPadding.bottom;
   // Відступ над нижньою навігацією
@@ -41,6 +42,7 @@ void showAppSnackBar(
         child: _ToastCard(
           message: message,
           title: title,
+          isDarkTheme: isDarkTheme,
           isError: isError,
           onDismiss: _dismissCurrentToast,
         ),
@@ -67,19 +69,20 @@ class _ToastCard extends StatelessWidget {
   const _ToastCard({
     required this.message,
     this.title,
+    required this.isDarkTheme,
     required this.isError,
     required this.onDismiss,
   });
 
   final String message;
   final String? title;
+  final bool isDarkTheme;
   final bool isError;
   final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>();
-    final isDark = settings.isDarkTheme;
+    final isDark = isDarkTheme;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onDismiss,
