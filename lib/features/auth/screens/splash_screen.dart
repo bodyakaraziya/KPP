@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/auth_background.dart';
 import 'login_screen.dart';
 import '../../main/screens/main_screen.dart';
 import '../repositories/auth_repository.dart';
@@ -96,7 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
+      authFadeRoute(
         builder: (_) => _resolvedUser != null
             ? const MainScreen()
             : const LoginScreen(),

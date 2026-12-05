@@ -87,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      authFadeRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
   }
