@@ -87,7 +87,7 @@ class TackleCategoryFilters extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
-                        ? (settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                        ? (settings.isDarkTheme ? Colors.white : AppColors.primaryTeal)
                         : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
                   ),
                 ),
