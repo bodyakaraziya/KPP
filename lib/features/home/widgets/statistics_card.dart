@@ -47,8 +47,9 @@ class _StatisticsCardState extends State<StatisticsCard> {
     final settings = context.watch<SettingsProvider>();
     final trips = tripsProvider.trips;
 
-    // Перезавантажуємо улови, якщо список виїздів змінився або оновився улов.
-    final key = '${trips.map((t) => t.id).join('|')}|${tripsProvider.catchUpdateVersion}';
+    // Перезавантажуємо улови, якщо список виїздів змінився, оновився улов або змінився період статистики.
+    final period = StatPeriod.yearToDate;
+    final key = '${trips.map((t) => t.id).join('|')}|${tripsProvider.catchUpdateVersion}|$period';
     if (_catchesFuture == null || _tripsKey != key) {
       _tripsKey = key;
       _catchesFuture = _loadCatches(trips);
@@ -72,7 +73,7 @@ class _StatisticsCardState extends State<StatisticsCard> {
         final catchesByTripId = snapshot.data ?? const <String, List<CatchItem>>{};
         final stats = computeStats(
           trips: trips,
-          period: StatPeriod.allTime,
+          period: period,
           catchesByTripId: catchesByTripId,
           t: l10n.t,
         );

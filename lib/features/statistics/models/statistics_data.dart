@@ -6,7 +6,7 @@ import '../../../core/models/catch_item.dart';
 import '../../../core/models/trip.dart';
 
 /// Період, за який рахують статистику.
-enum StatPeriod { week, month, year, allTime, custom }
+enum StatPeriod { week, month, year, allTime, custom, yearToDate }
 
 
 /// Чисельне значення ваги з рядка типу '4,8 кг' або '5 кг'.
@@ -230,6 +230,13 @@ Map<String, dynamic> computeStats({
       bars = _monthBarsInRange(filtered, rangeStart, rangeEnd, t);
       periodLabel = t('statistics.period_year_label');
       chartSubtitle = t('statistics.period_year_subtitle');
+      break;
+    case StatPeriod.yearToDate:
+      rangeStart = DateTime(now.year, 1, 1);
+      rangeEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      bars = _monthBarsInRange(filtered, rangeStart, rangeEnd, t);
+      periodLabel = t('statistics.period_year_to_date_label');
+      chartSubtitle = t('statistics.period_year_to_date_subtitle');
       break;
     case StatPeriod.allTime:
       bars = _monthBarsInRange(filtered, null, null, t);
