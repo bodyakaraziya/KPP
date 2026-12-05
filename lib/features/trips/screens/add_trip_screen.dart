@@ -454,8 +454,8 @@ class _AddTripScreenState extends State<AddTripScreen> {
   Future<void> _onAddTackle() async {
     await showTackleFormSheet(
       context,
-      onSave: (item) {
-        context.read<TackleProvider>().addTackle(item);
+      onSave: (item) async {
+        await context.read<TackleProvider>().addTackle(item);
         setState(() => _selectedTackle.add(item.name));
       },
     );

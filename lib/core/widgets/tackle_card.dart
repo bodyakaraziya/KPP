@@ -100,10 +100,14 @@ class TackleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
       decoration: BoxDecoration(
-        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        color: settings.isDarkTheme
+            ? AppColors.cardBackgroundDark
+            : Colors.white,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+          color: settings.isDarkTheme
+              ? AppColors.cardBorderDark
+              : AppColors.cardBorder,
           width: 1.2,
         ),
       ),
@@ -113,99 +117,111 @@ class TackleCard extends StatelessWidget {
           // Ділова частина картки (іконка + інформація) — дотик відкриває редагування.
           // Умисно знаходиться поза GestureDetector-кнопками дій, щоб тап по «Видалити»
           // не потрапляв в одну gesture-arenu з картковим onTap і не блокувався ним.
-          GestureDetector(
-            onTap: onTap,
-            child: Row(
-              children: [
-                // Іконка категорії зліва
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: style.bgColor,
-                    borderRadius: BorderRadius.circular(16),
+          Expanded(
+            child: GestureDetector(
+              onTap: onTap,
+              child: Row(
+                children: [
+                  // Іконка категорії зліва
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: style.bgColor,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(style.icon, color: style.accentColor, size: 24),
                   ),
-                  child: Icon(style.icon, color: style.accentColor, size: 24),
-                ),
-                const SizedBox(width: 14),
+                  const SizedBox(width: 14),
 
-                // Основна інформація посередині
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Верхній рядок: Бейдж категорії + кількість виїздів
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: style.bgColor,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              localizedCategory.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: style.accentColor,
-                                letterSpacing: 0.5,
+                  // Основна інформація посередині
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Верхній рядок: Бейдж категорії + кількість виїздів
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
                               ),
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                size: 13,
-                                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                              decoration: BoxDecoration(
+                                color: style.bgColor,
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                tripsCount,
+                              child: Text(
+                                localizedCategory.toUpperCase(),
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: style.accentColor,
+                                  letterSpacing: 0.5,
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-
-                      // Назва снасті
-                      Text(
-                        name,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                            ),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 13,
+                                  color: settings.isDarkTheme
+                                      ? AppColors.textSecondaryDark
+                                      : AppColors.textSecondary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  tripsCount,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: settings.isDarkTheme
+                                        ? AppColors.textSecondaryDark
+                                        : AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                      if (notes.isNotEmpty) ...[
-                        // Нотатки / опис
+                        const SizedBox(height: 6),
+
+                        // Назва снасті
                         Text(
-                          notes,
-                          maxLines: 2,
+                          name,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
-                            color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
-                            height: 1.35,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: settings.isDarkTheme
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimary,
                           ),
                         ),
+                        if (notes.isNotEmpty) ...[
+                          // Нотатки / опис
+                          Text(
+                            notes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: settings.isDarkTheme
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 4),
@@ -220,7 +236,9 @@ class TackleCard extends StatelessWidget {
                 icon: Icon(
                   Icons.edit_outlined,
                   size: 20,
-                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                  color: settings.isDarkTheme
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimary,
                 ),
                 visualDensity: VisualDensity.compact,
               ),
@@ -248,7 +266,7 @@ Future<void> showTackleFormSheet(
   bool isEditing = false,
   String? id,
   int initialTripsCount = 0,
-  ValueChanged<Tackle>? onSave,
+  Future<void> Function(Tackle item)? onSave,
   String? initialCategory,
   String? initialName,
   String? initialNotes,
@@ -277,7 +295,7 @@ class _TackleFormSheetContent extends StatefulWidget {
   final bool isEditing;
   final String? id;
   final int initialTripsCount;
-  final ValueChanged<Tackle>? onSave;
+  final Future<void> Function(Tackle item)? onSave;
   final String? initialCategory;
   final String? initialName;
   final String? initialNotes;
@@ -341,7 +359,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
       margin: const EdgeInsets.only(top: 60),
       padding: EdgeInsets.fromLTRB(22, 12, 22, bottomInset),
       decoration: BoxDecoration(
-        color: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        color: settings.isDarkTheme
+            ? AppColors.cardBackgroundDark
+            : Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -355,7 +375,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                  color: settings.isDarkTheme
+                      ? AppColors.cardBorderDark
+                      : AppColors.cardBorder,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -367,11 +389,15 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  widget.isEditing ? l10n.t('tackle.add_editing') : l10n.t('tackle.add'),
+                  widget.isEditing
+                      ? l10n.t('tackle.add_editing')
+                      : l10n.t('tackle.add'),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
-                    color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                    color: settings.isDarkTheme
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimary,
                   ),
                 ),
                 InkWell(
@@ -381,7 +407,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                     padding: EdgeInsets.all(4),
                     child: Icon(
                       Icons.close_rounded,
-                      color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                      color: settings.isDarkTheme
+                          ? AppColors.textPrimaryDark
+                          : AppColors.textPrimary,
                       size: 24,
                     ),
                   ),
@@ -395,7 +423,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   : l10n.t('tackle.add_sub'),
               style: TextStyle(
                 fontSize: 13,
-                color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                color: settings.isDarkTheme
+                    ? AppColors.textSecondaryDark
+                    : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
@@ -417,12 +447,18 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected ? catStyle.bgColor : (settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white),
+                      color: isSelected
+                          ? catStyle.bgColor
+                          : (settings.isDarkTheme
+                                ? AppColors.cardBackgroundDark
+                                : Colors.white),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
                             ? catStyle.accentColor
-                            : (settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder),
+                            : (settings.isDarkTheme
+                                  ? AppColors.cardBorderDark
+                                  : AppColors.cardBorder),
                         width: 1.2,
                       ),
                     ),
@@ -434,7 +470,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                           size: 16,
                           color: isSelected
                               ? catStyle.accentColor
-                              : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
+                              : (settings.isDarkTheme
+                                    ? AppColors.textSecondaryDark
+                                    : AppColors.textSecondary),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -446,7 +484,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                                 : FontWeight.w500,
                             color: isSelected
                                 ? catStyle.accentColor
-                                : (settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary),
+                                : (settings.isDarkTheme
+                                      ? AppColors.textSecondaryDark
+                                      : AppColors.textSecondary),
                           ),
                         ),
                       ],
@@ -487,7 +527,7 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton.icon(
-                onPressed: () {
+                onPressed: () async {
                   final name = _nameCtrl.text.trim();
                   if (name.isEmpty) {
                     showAppSnackBar(
@@ -498,25 +538,41 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                     return;
                   }
                   final item = Tackle(
-                    id: widget.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                    id:
+                        widget.id ??
+                        DateTime.now().millisecondsSinceEpoch.toString(),
                     userId: context.read<AuthProvider>().user?.uid ?? '',
                     category: _selectedCategory,
                     name: name,
                     notes: _notesCtrl.text.trim(),
                     tripsCount: widget.initialTripsCount,
                   );
-                  widget.onSave?.call(item);
-                  showAppSnackBar(
-                    context,
-                    message: widget.isEditing
-                        ? l10n.t('tackle.saved_updated')
-                        : l10n.t('tackle.saved_added'),
-                    isError: false,
-                  );
-                  Navigator.pop(context);
+                  try {
+                    await widget.onSave?.call(item);
+                    if (!context.mounted) return;
+                    showAppSnackBar(
+                      context,
+                      message: widget.isEditing
+                          ? l10n.t('tackle.saved_updated')
+                          : l10n.t('tackle.saved_added'),
+                      isError: false,
+                    );
+                    Navigator.pop(context);
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    showAppSnackBar(
+                      context,
+                      message: l10n.t('tackle.error.save_failed', {
+                        'error': e.toString(),
+                      }),
+                      isError: true,
+                    );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                  backgroundColor: settings.isDarkTheme
+                      ? AppColors.primaryTealDark
+                      : AppColors.primaryTeal,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -528,7 +584,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   size: 20,
                 ),
                 label: Text(
-                  widget.isEditing ? l10n.t('tackle.save_editing') : l10n.t('tackle.save'),
+                  widget.isEditing
+                      ? l10n.t('tackle.save_editing')
+                      : l10n.t('tackle.save'),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -549,7 +607,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                    color: settings.isDarkTheme
+                        ? AppColors.primaryTealDark
+                        : AppColors.primaryTeal,
                   ),
                 ),
               ),
@@ -568,7 +628,9 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+          color: settings.isDarkTheme
+              ? AppColors.textSecondaryDark
+              : AppColors.textSecondary,
         ),
       ),
     );
@@ -592,17 +654,23 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
       style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+        color: settings.isDarkTheme
+            ? AppColors.textPrimaryDark
+            : AppColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+          color: settings.isDarkTheme
+              ? AppColors.textSecondaryDark
+              : AppColors.textSecondary,
         ),
         filled: true,
-        fillColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        fillColor: settings.isDarkTheme
+            ? AppColors.cardBackgroundDark
+            : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
@@ -610,14 +678,18 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+            color: settings.isDarkTheme
+                ? AppColors.cardBorderDark
+                : AppColors.cardBorder,
             width: 1.2,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+            color: settings.isDarkTheme
+                ? AppColors.primaryTealDark
+                : AppColors.primaryTeal,
             width: 1.5,
           ),
         ),
@@ -638,8 +710,12 @@ Future<void> showDeleteTackleDialog(
     barrierColor: Colors.black.withValues(alpha: 0.65),
     builder: (ctx) {
       return Dialog(
-        backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
-        surfaceTintColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : Colors.white,
+        backgroundColor: settings.isDarkTheme
+            ? AppColors.cardBackgroundDark
+            : Colors.white,
+        surfaceTintColor: settings.isDarkTheme
+            ? AppColors.cardBackgroundDark
+            : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -657,7 +733,9 @@ Future<void> showDeleteTackleDialog(
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                  color: settings.isDarkTheme
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -666,7 +744,9 @@ Future<void> showDeleteTackleDialog(
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                  color: settings.isDarkTheme
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -681,7 +761,9 @@ Future<void> showDeleteTackleDialog(
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                        color: settings.isDarkTheme
+                            ? AppColors.primaryTealDark
+                            : AppColors.primaryTeal,
                       ),
                     ),
                   ),

@@ -28,19 +28,36 @@ class FirestoreTackleRepository implements TackleRepository {
   CollectionReference<Map<String, dynamic>> get _tackle =>
       _db.collection('tackle');
 
-  Tackle _tackleFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
-      Tackle.fromJson(doc.data()!);
+  /// Перетворює документ Firestore у [Tackle].
+  /// Повертає `null`, якщо документ не містить даних або його поля не
+  /// зрівнянні з моделлю: один пошкоджений документ не повинен ламати
+  /// увесь стрім списку снастей.
+  Tackle? _tackleFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data();
+    if (data == null) return null;
+    try {
+      return Tackle.fromJson(data);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Stream<List<Tackle>> watchTackle(String userId) => _tackle
       .where('userId', isEqualTo: userId)
       .snapshots()
-      .map((snapshot) => snapshot.docs.map((doc) => _tackleFromDoc(doc)).toList());
+      .map((snapshot) => snapshot.docs
+          .map((doc) => _tackleFromDoc(doc))
+          .whereType<Tackle>()
+          .toList());
 
   @override
   Future<List<Tackle>> getTackle(String userId) async {
     final snapshot = await _tackle.where('userId', isEqualTo: userId).get();
-    return snapshot.docs.map((doc) => _tackleFromDoc(doc)).toList();
+    return snapshot.docs
+        .map((doc) => _tackleFromDoc(doc))
+        .whereType<Tackle>()
+        .toList();
   }
 
   @override

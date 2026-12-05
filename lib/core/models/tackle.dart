@@ -25,13 +25,18 @@ class Tackle {
         'tripsCount': tripsCount,
       };
 
+  /// Створює [Tackle] з даних Firestore. Поля, яких немає або які мають
+  /// неочікуваний тип, приймаються як порожні/нульові значення, щоб один
+  /// пошкоджений документ не викликав TypeCastError і не ламав увесь стрім
+  /// списку снастей.
   factory Tackle.fromJson(Map<String, dynamic> json) => Tackle(
-        id: json['id'] as String,
-        userId: json['userId'] as String? ?? '',
-        category: json['category'] as String,
-        name: json['name'] as String,
-        notes: json['notes'] as String,
-        tripsCount: ((json['tripsCount'] as num?)?.toInt() ?? 0).clamp(0, 1000000),
+        id: json['id'] is String ? json['id'] : '',
+        userId: json['userId'] is String ? json['userId'] : '',
+        category: json['category'] is String ? json['category'] : '',
+        name: json['name'] is String ? json['name'] : '',
+        notes: json['notes'] is String ? json['notes'] : '',
+        tripsCount: (json['tripsCount'] is num ? json['tripsCount'].toInt() : 0)
+            .clamp(0, 1000000),
       );
 
   Tackle copyWith({

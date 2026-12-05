@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/models/tackle.dart';
 import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/tackle_card.dart';
 import '../../trips/widgets/trip_form_helpers.dart';
@@ -72,150 +73,109 @@ class _TackleScreenState extends State<TackleScreen> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Кнопка "< Головна"
-                InkWell(
-                  onTap: () => Navigator.pop(context),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.chevron_left,
+            children: [
+              // Кнопка "< Головна"
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.chevron_left,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.t('back'),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
-                          size: 20,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.t('back'),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
+              ),
+              const SizedBox(height: 8),
 
-                // 1. Шапка: Заголовок "Снасті" + Кнопка "+ Додати снасть"
-                _buildHeader(context, settings),
-                const SizedBox(height: 20),
+              // 1. Шапка: Заголовок "Снасті" + Кнопка "+ Додати снасть"
+              _buildHeader(context, settings),
+              const SizedBox(height: 20),
 
-                // 2. Фільтри категорій з лічильниками (стан керується локально)
-                TackleCategoryFilters(
-                  category: _filterCategory,
-                  allTackles: provider.allTackles,
-                  onChanged: (val) => setState(() => _filterCategory = val),
-                ),
-                const SizedBox(height: 18),
+              // 2. Фільтри категорій з лічильниками (стан керується локально)
+              TackleCategoryFilters(
+                category: _filterCategory,
+                allTackles: provider.allTackles,
+                onChanged: (val) => setState(() => _filterCategory = val),
+              ),
+              const SizedBox(height: 18),
 
-                // 3. Пошук снасті за назвою (стан керується локально)
-                TripFieldLabel(label: l10n.t('tackle.search')),
-                TripInputField(
-                  controller: _searchCtrl,
-                  hintText: l10n.t('tackle.name_hint'),
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                ),
-                const SizedBox(height: 20),
+              // 3. Пошук снасті за назвою (стан керується локально)
+              TripFieldLabel(label: l10n.t('tackle.search')),
+              TripInputField(
+                controller: _searchCtrl,
+                hintText: l10n.t('tackle.name_hint'),
+                onChanged: (val) => setState(() => _searchQuery = val),
+              ),
+              const SizedBox(height: 20),
 
-                Divider(
-                  color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
-                  height: 1,
-                ),
-                const SizedBox(height: 20),
+              Divider(
+                color: settings.isDarkTheme ? AppColors.cardBorderDark : AppColors.cardBorder,
+                height: 1,
+              ),
+              const SizedBox(height: 20),
 
-                // 4. Заголовок "Мій арсенал [N]"
-                Row(
-                  children: [
-                    Text(
-                      l10n.t('tackle.subtitle'),
+              // 4. Заголовок "Мій арсенал [N]"
+              Row(
+                children: [
+                  Text(
+                    l10n.t('tackle.subtitle'),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: settings.isDarkTheme
+                          ? AppColors.textPrimaryDark
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: settings.isDarkTheme
+                          ? AppColors.cardBackgroundDark
+                          : AppColors.lightTealBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '${tackles.length}',
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: settings.isDarkTheme
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: settings.isDarkTheme
-                            ? AppColors.cardBackgroundDark
-                            : AppColors.lightTealBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${tackles.length}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
 
-                // 5. Список карток снастей (даних з TackleProvider)
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: tackles.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 14),
-                  itemBuilder: (context, index) {
-                    final t = tackles[index];
-                    return TackleCard(
-                      category: t.category,
-                      name: t.name,
-                      notes: t.notes,
-                      tripsCount: '${t.tripsCount} ${_pluralizeTripCount(t.tripsCount, l10n)}',
-                      onTap: () => showTackleFormSheet(
-                        context,
-                        isEditing: true,
-                        id: t.id,
-                        initialTripsCount: t.tripsCount,
-                        onSave: (updated) =>
-                            context.read<TackleProvider>().updateTackle(t.id, updated),
-                        initialCategory: t.category,
-                        initialName: t.name,
-                        initialNotes: t.notes,
-                      ),
-                      onEdit: () => showTackleFormSheet(
-                        context,
-                        isEditing: true,
-                        id: t.id,
-                        initialTripsCount: t.tripsCount,
-                        onSave: (updated) =>
-                            context.read<TackleProvider>().updateTackle(t.id, updated),
-                        initialCategory: t.category,
-                        initialName: t.name,
-                        initialNotes: t.notes,
-                      ),
-                      onDelete: () => showDeleteTackleDialog(
-                        context,
-                        onDelete: () =>
-                            context.read<TackleProvider>().deleteTackle(t.id),
-                      ),
-                    );
-                  },
-                ),
+              // 5. Картки снастей (даних з TackleProvider)
+              for (int i = 0; i < tackles.length; i++) ...[
+                _buildTackleCard(context, l10n, tackles[i]),
+                if (i < tackles.length - 1) const SizedBox(height: 14),
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -255,6 +215,42 @@ class _TackleScreenState extends State<TackleScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  /// Картка однієї снасті у списку на екрані.
+  Widget _buildTackleCard(BuildContext context, AppLocalizations l10n, Tackle t) {
+    return TackleCard(
+      category: t.category,
+      name: t.name,
+      notes: t.notes,
+      tripsCount: '${t.tripsCount} ${_pluralizeTripCount(t.tripsCount, l10n)}',
+      onTap: () => showTackleFormSheet(
+        context,
+        isEditing: true,
+        id: t.id,
+        initialTripsCount: t.tripsCount,
+        onSave: (updated) =>
+            context.read<TackleProvider>().updateTackle(t.id, updated),
+        initialCategory: t.category,
+        initialName: t.name,
+        initialNotes: t.notes,
+      ),
+      onEdit: () => showTackleFormSheet(
+        context,
+        isEditing: true,
+        id: t.id,
+        initialTripsCount: t.tripsCount,
+        onSave: (updated) =>
+            context.read<TackleProvider>().updateTackle(t.id, updated),
+        initialCategory: t.category,
+        initialName: t.name,
+        initialNotes: t.notes,
+      ),
+      onDelete: () => showDeleteTackleDialog(
+        context,
+        onDelete: () => context.read<TackleProvider>().deleteTackle(t.id),
+      ),
     );
   }
 

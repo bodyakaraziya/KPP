@@ -50,18 +50,15 @@ class AppLocalizations {
       'auth.register.has_account': 'Вже є обліковий запис? ',
       'auth.register.login': 'Увійти',
       'auth.error.registration_failed': 'Помилка реєстрації',
-      'auth.email_verification_sent':
-          'Лист для підтвердження пошти надіслано на {email}. Будь ласка, підтвердьте адресу перед входом.',
+      'auth.email_verification_sent': 'Лист для підтвердження пошти надіслано на {email}. Будь ласка, підтвердьте адресу перед входом.',
 
       'auth.forgot_password.title': 'Відновлення паролю',
       'auth.forgot_password.email_label': 'Електронна пошта',
       'auth.forgot_password.email_hint': 'Введіть свою електронну пошту...',
       'auth.forgot_password.send': 'Надіслати посилання',
       'auth.forgot_password.cancel': 'Скасувати',
-      'auth.forgot_password.subtitle':
-          'Введіть вашу електронну пошту, і ми надішлемо посилання, яке відкриє додаток для скидання пароля',
-      'auth.password_reset_sent':
-          'Посилання для скидання пароля надіслано на вашу пошту. Відкрийте лист і перейдіть за посиланням.',
+      'auth.forgot_password.subtitle': 'Введіть вашу електронну пошту, і ми надішлемо посилання, яке відкриє додаток для скидання пароля',
+      'auth.password_reset_sent': 'Посилання для скидання пароля надіслано на вашу пошту. Відкрийте лист і перейдіть за посиланням.',
       'auth.error.password_reset_failed': 'Помилка відновлення пароля',
 
       // --- Home screen ---
@@ -71,7 +68,8 @@ class AppLocalizations {
       'home.arsenal': 'Мій арсенал',
       'home.arsenal_sub': 'Снасті під рукою',
       'home.no_tackle': 'Снастей ще немає',
-      'home.arsenal_add_first': 'Додайте першу снасть в розділі «Снасті», і вона тут з\'явиться.',
+      'home.arsenal_add_first':
+          'Додайте першу снасть в розділі «Снасті», і вона тут з\'явиться.',
       'home.arsenal_all': 'Весь арсенал',
       'home.season_stats': 'Статистика сезону',
       'home.season_stats_sub': 'Виїзди ЗА ВЕСЬ ЧАС',
@@ -138,7 +136,8 @@ class AppLocalizations {
       'trips.add.catch': 'Улов',
       'trips.add.catch_add_fish': 'Додати рибу',
       'trips.add.catch_empty': 'Ще немає улову',
-      'trips.add.catch_empty_sub': 'Натисніть «Додати рибу», щоб записати перший улов',
+      'trips.add.catch_empty_sub':
+          'Натисніть «Додати рибу», щоб записати перший улов',
       'trips.add.catch_photo': 'Фото риби',
       'trips.add.catch_change_photo': 'Змінити фото',
       'trips.add.catch_add_photo': 'Додати фото риби',
@@ -153,14 +152,14 @@ class AppLocalizations {
       'trips.add.catch_save': 'Додати улов',
       'trips.add.catch_save_editing': 'Зберегти зміни',
       'trips.add.notes': 'Нотатки',
-      'trips.add.notes_hint': "Де клювало, на що, що варто пам'ятати наступного разу...",
+      'trips.add.notes_hint':
+          "Де клювало, на що, що варто пам'ятати наступного разу...",
       'trips.detail.weather': 'Погода',
       'trips.detail.tackle': 'Снасті',
       'trips.detail.catch': 'Улов',
       'trips.detail.notes': 'Нотатки',
       'trips.delete.title': 'Видалити виїзд?',
-      'trips.delete.message':
-          "Запис про виїзд, улов і пов'язані фотографії буде видалено без можливості відновлення.",
+      'trips.delete.message': "Запис про виїзд, улов і пов'язані фотографії буде видалено без можливості відновлення.",
       'trips.delete.deleted': 'Виїзд видалено',
       'trips.error.time_future': 'Час не може бути пізнішим за зараз',
       'trips.month.jan': 'Січ',
@@ -232,12 +231,12 @@ class AppLocalizations {
       'tackle.save_editing': 'Зберегти зміни',
       'tackle.cancel': 'Скасувати',
       'tackle.error.name_required': 'Введіть назву снасті',
+      'tackle.error.save_failed': 'Не вдалося зберегти снасть: {error}',
       'tackle.saved_added': 'Нову снасть додано до арсеналу!',
       'tackle.saved_updated': 'Снасть оновлено!',
       'tackle.deleted': 'Снасть видалено з довідника',
       'tackle.delete.title': 'Видалити снасть?',
-      'tackle.delete.message':
-          'Снасть буде видалено з вашого довідника. Виїзди, де вона використовувалась, залишаться без змін.',
+      'tackle.delete.message': 'Снасть буде видалено з вашого довідника. Виїзди, де вона використовувалась, залишаться без змін.',
       'tackle.category.rod': 'Вудка',
       'tackle.category.reel': 'Котушка',
       'tackle.category.lure': 'Приманка',
@@ -311,8 +310,7 @@ class AppLocalizations {
       'profile.confirm_password': 'Повторіть пароль',
       'profile.update_password': 'Оновити пароль',
       'profile.forgot_password': 'Забули пароль?',
-      'profile.password_no_password_note':
-          'Для облікового запису без пароля використовуйте відновлення паролю через пошту.',
+      'profile.password_no_password_note': 'Для облікового запису без пароля використовуйте відновлення паролю через пошту.',
       'profile.current_password_hint': 'Ваш пароль',
       'profile.new_password_hint': 'Щонайменше 8 символів',
       'profile.confirm_password_hint': 'Паролі мають збігатися',
@@ -329,7 +327,8 @@ class AppLocalizations {
       'statistics.best_catch': 'Найкращий улов:',
       'home.recent_trips': 'Останні виїзди',
       'home.recent_trips_sub': 'Ваші найсвіжіші пригоди на воді',
-      'home.add_first_trip': 'Додайте свій перший виїзд, щоб він тут з\'явився.',
+      'home.add_first_trip':
+          'Додайте свій перший виїзд, щоб він тут з\'явився.',
       'home.no_catch': 'Без улову',
       'tackle.category.all': 'Усі',
       'profile.personal_data.community': 'У спільноті з {month} {year}',
@@ -343,7 +342,8 @@ class AppLocalizations {
       'auth.error.user_disabled': 'Обліковий запис заблоковано.',
       'auth.error.too_many_requests': 'Занадто спроб. Спробуйте пізніше.',
       'auth.error.operation_not_allowed': 'Цей метод входу увімкнено.',
-      'auth.error.requires_recent_login': 'Потрібно нещодавно увійти в систему.',
+      'auth.error.requires_recent_login':
+          'Потрібно нещодавно увійти в систему.',
       'auth.error.invalid_credential': 'Невірні облікові дані.',
       'auth.error.account_exists_with_different_credential':
           'Обліковий запис уже існує з іншими обліковими даними.',
@@ -355,7 +355,8 @@ class AppLocalizations {
       'auth.error.credential_already_in_use':
           "Цей обліковий запис уже пов'язаний з іншим користувачем.",
       'auth.error.invalid_verification_code': 'Невірний код підтвердження.',
-      'auth.error.invalid_verification_id': 'Невірний ідентифікатор підтвердження.',
+      'auth.error.invalid_verification_id':
+          'Невірний ідентифікатор підтвердження.',
       'auth.error.session_expired': 'Сесія закінчилася. Увійдіть знову.',
       'auth.error.token_expired': 'Токен закінчився. Увійдіть знову.',
       'auth.error.user_mismatch': 'Користувач не співпадає.',
@@ -386,7 +387,8 @@ class AppLocalizations {
       'validation.password_min': 'Пароль має містити щонайменше {min} символів',
       'validation.confirm_required': 'Будь ласка, підтвердіть пароль',
       'validation.password_mismatch': 'Паролі не збігаються',
-      'validation.phone_invalid': 'Номер телефону має містити 9 цифр після коду +380',
+      'validation.phone_invalid':
+          'Номер телефону має містити 9 цифр після коду +380',
 
       // --- Splash ---
       'splash.tagline': 'ВАШ РИБАЛЬСЬКИЙ ЩОДЕННИК',
@@ -449,8 +451,10 @@ class AppLocalizations {
       // --- Add trip screen ---
       'trips.add.save_trip': 'Зберегти виїзд',
       'trips.add.save_changes': 'Зберегти зміни',
-      'trips.error.end_time_after_start': 'Час закінчення має бути пізніше за час початку',
-      'trips.error.date_not_future': 'Дата та час початку не можуть бути в майбутньому',
+      'trips.error.end_time_after_start':
+          'Час закінчення має бути пізніше за час початку',
+      'trips.error.date_not_future':
+          'Дата та час початку не можуть бути в майбутньому',
       'trips.error.save_failed': 'Не вдалося зберегти виїзд: {error}',
 
       // --- Tackle screen ---
@@ -464,8 +468,7 @@ class AppLocalizations {
 
       // --- Profile ---
       'forgot_password.title': 'Скидання паролю',
-      'forgot_password.subtitle':
-          'Введіть свою електронну пошту, і ми надішлемо посилання для скидання паролю',
+      'forgot_password.subtitle': 'Введіть свою електронну пошту, і ми надішлемо посилання для скидання паролю',
       'forgot_password.error_invalid': 'Введіть коректну електронну пошту',
 
       // --- Password confirmation ---
@@ -484,8 +487,10 @@ class AppLocalizations {
       'photo_picker.url_label': 'Посилання на аватар',
       'photo_picker.set_avatar': 'Встановити аватар',
       'photo_picker.reset': 'Скинути',
-      'photo_picker.error_select': 'Не вдалося обрати зображення. Спробуйте ще раз.',
-      'photo_picker.error_upload': 'Не вдалося завантажити фото. Спробуйте ще раз.',
+      'photo_picker.error_select':
+          'Не вдалося обрати зображення. Спробуйте ще раз.',
+      'photo_picker.error_upload':
+          'Не вдалося завантажити фото. Спробуйте ще раз.',
       'photo_picker.error_url':
           'Введіть коректне посилання, що починається з https://',
       'photo_picker.avatar_hint': 'example.com/avatar.jpg',
@@ -568,18 +573,15 @@ class AppLocalizations {
       'auth.register.has_account': 'Already have an account? ',
       'auth.register.login': 'Sign in',
       'auth.error.registration_failed': 'Registration error',
-      'auth.email_verification_sent':
-          'Email confirmation letter sent to {email}. Please confirm the address before logging in.',
+      'auth.email_verification_sent': 'Email confirmation letter sent to {email}. Please confirm the address before logging in.',
 
       'auth.forgot_password.title': 'Password recovery',
       'auth.forgot_password.email_label': 'Email',
       'auth.forgot_password.email_hint': 'Enter your email...',
       'auth.forgot_password.send': 'Send link',
       'auth.forgot_password.cancel': 'Cancel',
-      'auth.forgot_password.subtitle':
-          'Enter your email and we will send you a link to open the app for password reset',
-      'auth.password_reset_sent':
-          'Password reset link has been sent to your email. Open the letter and follow the link.',
+      'auth.forgot_password.subtitle': 'Enter your email and we will send you a link to open the app for password reset',
+      'auth.password_reset_sent': 'Password reset link has been sent to your email. Open the letter and follow the link.',
       'auth.error.password_reset_failed': 'Password reset error',
 
       // --- Home screen ---
@@ -671,14 +673,14 @@ class AppLocalizations {
       'trips.add.catch_save': 'Add catch',
       'trips.add.catch_save_editing': 'Save changes',
       'trips.add.notes': 'Notes',
-      'trips.add.notes_hint': 'Where it bit, on what, worth remembering next time...',
+      'trips.add.notes_hint':
+          'Where it bit, on what, worth remembering next time...',
       'trips.detail.weather': 'Weather',
       'trips.detail.tackle': 'Tackle',
       'trips.detail.catch': 'Catch',
       'trips.detail.notes': 'Notes',
       'trips.delete.title': 'Delete trip?',
-      'trips.delete.message':
-          'The trip record, catch, and related photos will be deleted without possibility of recovery.',
+      'trips.delete.message': 'The trip record, catch, and related photos will be deleted without possibility of recovery.',
       'trips.delete.deleted': 'Trip deleted',
       'trips.error.time_future': 'Time cannot be later than now',
       'trips.month.jan': 'Jan',
@@ -718,8 +720,7 @@ class AppLocalizations {
       'water_bodies.save': 'Add water body',
       'water_bodies.save_editing': 'Save changes',
       'water_bodies.delete.title': 'Delete water body?',
-      'water_bodies.delete.message':
-          'The water body will be removed from the directory. Trips remain unchanged.',
+      'water_bodies.delete.message': 'The water body will be removed from the directory. Trips remain unchanged.',
       'water_bodies.delete.deleted': 'Water body removed from directory',
       'water_bodies.error.name_required': 'Enter the water body name',
       'water_bodies.error.photo_upload': 'Photo upload error: {error}',
@@ -750,12 +751,12 @@ class AppLocalizations {
       'tackle.save_editing': 'Save changes',
       'tackle.cancel': 'Cancel',
       'tackle.error.name_required': 'Enter tackle name',
+      'tackle.error.save_failed': 'Failed to save tackle: {error}',
       'tackle.saved_added': 'New tackle added to arsenal!',
       'tackle.saved_updated': 'Tackle updated!',
       'tackle.deleted': 'Tackle removed from directory',
       'tackle.delete.title': 'Delete tackle?',
-      'tackle.delete.message':
-          'Tackle will be removed from your directory. Trips where it was used remain unchanged.',
+      'tackle.delete.message': 'Tackle will be removed from your directory. Trips where it was used remain unchanged.',
       'tackle.category.rod': 'Rod',
       'tackle.category.reel': 'Reel',
       'tackle.category.lure': 'Lure',
@@ -850,7 +851,8 @@ class AppLocalizations {
       'home.add_first_trip': 'Add your first trip for it to appear here.',
       'home.no_catch': 'No catch',
       'tackle.category.all': 'All',
-      'profile.personal_data.community': 'In the community since {month} {year}',
+      'profile.personal_data.community':
+          'In the community since {month} {year}',
 
       // --- Auth provider errors ---
       'auth.error.weak_password': 'Password is too weak.',
@@ -867,8 +869,7 @@ class AppLocalizations {
           'An account already exists with different credentials.',
       'auth.error.network': 'Network error. Try again later.',
       'auth.error.unknown': 'An unknown error occurred.',
-      'auth.error.email_not_verified':
-          'Email not verified. Check your inbox.',
+      'auth.error.email_not_verified': 'Email not verified. Check your inbox.',
       'auth.error.email_already_in_use': 'This email is already in use.',
       'auth.error.credential_already_in_use':
           'This account is already linked to another user.',
@@ -904,7 +905,8 @@ class AppLocalizations {
       'validation.password_min': 'Password must be at least {min} characters',
       'validation.confirm_required': 'Please confirm your password',
       'validation.password_mismatch': 'Passwords do not match',
-      'validation.phone_invalid': 'Phone number must contain 9 digits after +380 code',
+      'validation.phone_invalid':
+          'Phone number must contain 9 digits after +380 code',
 
       // --- Splash ---
       'splash.tagline': 'YOUR FISHING LOG',
@@ -967,8 +969,10 @@ class AppLocalizations {
       // --- Add trip screen ---
       'trips.add.save_trip': 'Save trip',
       'trips.add.save_changes': 'Save changes',
-      'trips.error.end_time_after_start': 'End time must be later than start time',
-      'trips.error.date_not_future': 'Start date and time cannot be in the future',
+      'trips.error.end_time_after_start':
+          'End time must be later than start time',
+      'trips.error.date_not_future':
+          'Start date and time cannot be in the future',
       'trips.error.save_failed': 'Failed to save trip: {error}',
 
       // --- Tackle screen ---
@@ -982,8 +986,7 @@ class AppLocalizations {
 
       // --- Profile ---
       'forgot_password.title': 'Password reset',
-      'forgot_password.subtitle':
-          'Enter your email address, and we will send you a link to reset your password',
+      'forgot_password.subtitle': 'Enter your email address, and we will send you a link to reset your password',
       'forgot_password.error_invalid': 'Enter a valid email address',
 
       // --- Password confirmation ---
@@ -1004,8 +1007,7 @@ class AppLocalizations {
       'photo_picker.reset': 'Reset',
       'photo_picker.error_select': 'Failed to select image. Try again.',
       'photo_picker.error_upload': 'Failed to upload photo. Try again.',
-      'photo_picker.error_url':
-          'Enter a valid link starting with https://',
+      'photo_picker.error_url': 'Enter a valid link starting with https://',
       'photo_picker.avatar_hint': 'example.com/avatar.jpg',
       'preview': 'Preview',
 
@@ -1028,10 +1030,8 @@ class AppLocalizations {
       'catch.add_title': 'Add fish to catch',
       'catch.fill_data': 'Fill in catch data',
       'catch.error.name_required': 'Enter fish name',
-      'catch.error.weight_invalid':
-          'Weight must be a number (e.g. 5 or 5.5)',
-      'catch.error.length_invalid':
-          'Length must be a number (e.g. 30 or 30.5)',
+      'catch.error.weight_invalid': 'Weight must be a number (e.g. 5 or 5.5)',
+      'catch.error.length_invalid': 'Length must be a number (e.g. 30 or 30.5)',
       'catch.error.time_range':
           'Catch time must be within trip time ({start}–{end})',
 
@@ -1073,19 +1073,32 @@ class AppLocalizations {
 
   static String _monthKey(int month) {
     switch (month) {
-      case 1: return 'jan';
-      case 2: return 'feb';
-      case 3: return 'mar';
-      case 4: return 'apr';
-      case 5: return 'may';
-      case 6: return 'jun';
-      case 7: return 'jul';
-      case 8: return 'aug';
-      case 9: return 'sep';
-      case 10: return 'oct';
-      case 11: return 'nov';
-      case 12: return 'dec';
-      default: return 'jan';
+      case 1:
+        return 'jan';
+      case 2:
+        return 'feb';
+      case 3:
+        return 'mar';
+      case 4:
+        return 'apr';
+      case 5:
+        return 'may';
+      case 6:
+        return 'jun';
+      case 7:
+        return 'jul';
+      case 8:
+        return 'aug';
+      case 9:
+        return 'sep';
+      case 10:
+        return 'oct';
+      case 11:
+        return 'nov';
+      case 12:
+        return 'dec';
+      default:
+        return 'jan';
     }
   }
 }
