@@ -120,6 +120,7 @@ class TackleCard extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               onTap: onTap,
+              behavior: HitTestBehavior.opaque,
               child: Row(
                 children: [
                   // Іконка категорії зліва
