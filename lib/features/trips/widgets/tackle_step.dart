@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/models/tackle.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 import 'trip_form_helpers.dart';
 
 /// Крок 3: Спорядження (снасті).
@@ -110,10 +112,11 @@ class _TackleStepState extends State<TackleStep> {
     return ordered;
   }
 
-  Color _categoryColor(String category) {
+  Color _categoryColor(String category, bool isDark) {
+    final teal = isDark ? AppColors.primaryTealDark : AppColors.primaryTeal;
     switch (category) {
       case 'Вудка':
-        return AppColors.primaryTeal;
+        return teal;
       case 'Котушка':
         return AppColors.accentGreen;
       case 'Приманка':
@@ -121,7 +124,7 @@ class _TackleStepState extends State<TackleStep> {
       case 'Наживка':
         return const Color(0xFF5E4B8B);
       default:
-        return AppColors.primaryTeal;
+        return teal;
     }
   }
 
@@ -149,6 +152,8 @@ class _TackleStepState extends State<TackleStep> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     final visible = _visibleDefaultTackles;
 
     return TripSectionCard(
@@ -166,7 +171,7 @@ class _TackleStepState extends State<TackleStep> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                 ),
               ),
               Row(
@@ -177,15 +182,15 @@ class _TackleStepState extends State<TackleStep> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.lightTealBg,
+                      color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check,
                           size: 14,
-                          color: AppColors.primaryTeal,
+                          color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -193,7 +198,7 @@ class _TackleStepState extends State<TackleStep> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeal,
+                            color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           ),
                         ),
                       ],
@@ -203,9 +208,9 @@ class _TackleStepState extends State<TackleStep> {
                   OutlinedButton.icon(
                     onPressed: widget.onAddTackle,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryTeal,
-                      side: const BorderSide(
-                        color: AppColors.primaryTeal,
+                      foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                      side: BorderSide(
+                        color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         width: 1,
                       ),
                       padding: const EdgeInsets.symmetric(
@@ -257,7 +262,7 @@ class _TackleStepState extends State<TackleStep> {
             child: TextButton.icon(
               onPressed: () => setState(() => _showAll = !_showAll),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primaryTeal,
+                foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -311,14 +316,14 @@ class _TackleStepState extends State<TackleStep> {
                         : l10n.t('trips.add.tackle_none'),
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ),
                 ),
               )
             else
               ..._sortedCategories().expand((category) {
-                final color = _categoryColor(category);
+                final color = _categoryColor(category, isDark);
                 return [
                   TripTackleCategoryHeader(
                     icon: _categoryIcon(category),

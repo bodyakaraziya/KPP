@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/models/trip.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 import '../../trips/providers/trips_provider.dart';
 import '../../trips/screens/trip_detail_screen.dart';
 import 'recent_trip_card.dart';
@@ -33,6 +34,8 @@ class RecentTripsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     final tripsProvider = context.watch<TripsProvider>();
     final allTrips = tripsProvider.trips;
 
@@ -49,13 +52,13 @@ class RecentTripsSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.t('home.recent_trips_sub'),
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 13, color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary),
           ),
         ],
       );
@@ -71,9 +74,12 @@ class RecentTripsSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: isDark ? AppColors.cardBackgroundDark : AppColors.cardBackground,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(
+                color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                width: 1.2,
+              ),
             ),
             child: Column(
               children: [
@@ -88,7 +94,7 @@ class RecentTripsSection extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -96,7 +102,7 @@ class RecentTripsSection extends StatelessWidget {
                   l10n.t('home.add_first_trip'),
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),

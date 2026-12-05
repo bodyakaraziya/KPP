@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
+import '../../features/profile/providers/settings_provider.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -20,6 +22,9 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
+
     if (isSecondary) {
       return SizedBox(
         width: double.infinity,
@@ -27,15 +32,19 @@ class AppButton extends StatelessWidget {
         child: TextButton(
           onPressed: onPressed,
           style: TextButton.styleFrom(
-            backgroundColor: AppColors.lightTealBg,
-            foregroundColor: AppColors.primaryTeal,
+            backgroundColor: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+            foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
           ),
           child: Text(
             text,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
+            ),
           ),
         ),
       );
@@ -46,14 +55,18 @@ class AppButton extends StatelessWidget {
       height: 54,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [Color(0xFF00676C), Color(0xFF008B68)],
+          colors: isDark
+              ? [AppColors.primaryTealDark, AppColors.primaryTeal]
+              : [const Color(0xFF00676C), const Color(0xFF008B68)],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00676C).withValues(alpha: 0.28),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.45)
+                : const Color(0xFF00676C).withValues(alpha: 0.28),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),

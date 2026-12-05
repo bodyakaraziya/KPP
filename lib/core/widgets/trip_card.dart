@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
 import '../utils/app_snackbar.dart';
 import '../l10n/app_localizations.dart';
+import '../../features/profile/providers/settings_provider.dart';
 
 import 'action_buttons.dart';
 
@@ -214,9 +216,11 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
     barrierColor: Colors.black.withValues(alpha: 0.65),
     builder: (ctx) {
       final l10n = AppLocalizations.of(context);
+      final settings = context.watch<SettingsProvider>();
+      final isDark = settings.isDarkTheme;
       return Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
+        surfaceTintColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -234,7 +238,7 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -243,7 +247,7 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppColors.textSecondary,
+                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -258,7 +262,7 @@ Future<void> showDeleteTripDialog(BuildContext context, {Future<void> Function()
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ),

@@ -112,7 +112,7 @@ class UserSummaryCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           width: 2.2,
                         ),
                       ),
@@ -125,7 +125,7 @@ class UserSummaryCard extends StatelessWidget {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2),
                         ),

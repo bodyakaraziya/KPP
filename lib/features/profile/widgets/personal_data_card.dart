@@ -177,8 +177,8 @@ class PersonalDataCard extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primaryTeal,
+          borderSide: BorderSide(
+            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
             width: 1.5,
           ),
         ),
@@ -244,8 +244,8 @@ class PersonalDataCard extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: AppColors.primaryTeal,
+              borderSide: BorderSide(
+                color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 width: 1.5,
               ),
             ),
@@ -360,7 +360,7 @@ class PersonalDataCard extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onSave,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryTeal,
+                    backgroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -381,8 +381,8 @@ class PersonalDataCard extends StatelessWidget {
               child: TextButton(
                 onPressed: onCancel,
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColors.lightTealBg,
-                  foregroundColor: AppColors.primaryTeal,
+                  backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+                  foregroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -431,9 +431,9 @@ class PersonalDataCard extends StatelessWidget {
                         color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_outline,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         size: 22,
                       ),
                     ),

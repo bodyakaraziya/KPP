@@ -15,6 +15,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../providers/trips_provider.dart';
 import '../../water_bodies/providers/water_bodies_provider.dart';
 import '../../tackle/providers/tackle_provider.dart';
+import '../../profile/providers/settings_provider.dart';
 import '../widgets/basic_info_step.dart';
 import '../widgets/catch_step.dart';
 import '../widgets/notes_step.dart';
@@ -509,16 +510,21 @@ class _AddTripScreenState extends State<AddTripScreen> {
     final l10n = AppLocalizations.of(context);
     final waterBodies = context.watch<WaterBodiesProvider>();
     final tackles = context.watch<TackleProvider>();
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     final waterBodyNames = waterBodies.waterBodies.map((wb) => wb.name).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundBottom,
+      backgroundColor: isDark ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
+            colors: [
+              isDark ? AppColors.backgroundTopDark : AppColors.backgroundTop,
+              isDark ? AppColors.backgroundBottomDark : AppColors.backgroundBottom,
+            ],
             stops: [0.0, 0.25],
           ),
         ),
@@ -540,9 +546,9 @@ class _AddTripScreenState extends State<AddTripScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.chevron_left,
-                              color: AppColors.primaryTeal,
+                              color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                               size: 20,
                             ),
                             const SizedBox(width: 4),
@@ -551,7 +557,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primaryTeal,
+                                color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                               ),
                             ),
                           ],
@@ -575,7 +581,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                                 style: TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                                   letterSpacing: -0.5,
                                 ),
                               ),
@@ -584,7 +590,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                                 l10n.t('trips.add_trip_desc'),
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: AppColors.textSecondary,
+                                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                                   height: 1.35,
                                 ),
                               ),
@@ -659,7 +665,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                   child: ElevatedButton.icon(
                     onPressed: _saveTrip,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryTeal,
+                      backgroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       foregroundColor: Colors.white,
                       elevation: 4,
                       shape: RoundedRectangleBorder(

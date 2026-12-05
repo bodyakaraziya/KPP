@@ -146,7 +146,7 @@ class AppSettingsCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.wb_sunny_outlined,
-                color: AppColors.textPrimary,
+                color: isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 size: 20,
               ),
               SizedBox(width: 10),
@@ -155,7 +155,7 @@ class AppSettingsCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -167,7 +167,7 @@ class AppSettingsCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 10),
@@ -205,14 +205,14 @@ class AppSettingsCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.language, color: AppColors.primaryTeal, size: 22),
+                  Icon(Icons.language, color: isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal, size: 22),
                   SizedBox(width: 12),
                   Text(
                     l10n.t('profile.language'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     ),
                   ),
                 ],

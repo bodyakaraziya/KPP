@@ -616,8 +616,8 @@ class _TackleFormSheetContentState extends State<_TackleFormSheetContent> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primaryTeal,
+          borderSide: BorderSide(
+            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
             width: 1.5,
           ),
         ),
@@ -681,7 +681,7 @@ Future<void> showDeleteTackleDialog(
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ),

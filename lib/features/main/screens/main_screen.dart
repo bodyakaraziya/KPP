@@ -117,23 +117,47 @@ class _MainScreenState extends State<MainScreen> {
             onDestinationSelected: _switchTab,
             destinations: [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
+                icon: Icon(
+                  Icons.home_outlined,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                ),
+                selectedIcon: Icon(
+                  Icons.home,
+                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                ),
                 label: l10n.t('nav.home'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.calendar_today_outlined),
-                selectedIcon: Icon(Icons.calendar_today),
+                icon: Icon(
+                  Icons.calendar_today_outlined,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                ),
+                selectedIcon: Icon(
+                  Icons.calendar_today,
+                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                ),
                 label: l10n.t('nav.trips'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.water_drop_outlined),
-                selectedIcon: Icon(Icons.water_drop),
+                icon: Icon(
+                  Icons.water_drop_outlined,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                ),
+                selectedIcon: Icon(
+                  Icons.water_drop,
+                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                ),
                 label: l10n.t('nav.water_bodies'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
+                icon: Icon(
+                  Icons.person_outline,
+                  color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                ),
+                selectedIcon: Icon(
+                  Icons.person,
+                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                ),
                 label: l10n.t('nav.profile'),
               ),
             ],

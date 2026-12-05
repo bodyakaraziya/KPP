@@ -86,9 +86,9 @@ class _TripsScreenState extends State<TripsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.chevron_left,
-                            color: AppColors.primaryTeal,
+                            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             size: 20,
                           ),
                           const SizedBox(width: 4),
@@ -97,7 +97,7 @@ class _TripsScreenState extends State<TripsScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryTeal,
+                              color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             ),
                           ),
                         ],
@@ -162,10 +162,10 @@ class _TripsScreenState extends State<TripsScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryTeal.withValues(alpha: 0.1),
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark.withValues(alpha: 0.1) : AppColors.primaryTeal.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: AppColors.primaryTeal.withValues(alpha: 0.4),
+                            color: settings.isDarkTheme ? AppColors.primaryTealDark.withValues(alpha: 0.4) : AppColors.primaryTeal.withValues(alpha: 0.4),
                             width: 1,
                           ),
                         ),
@@ -174,7 +174,7 @@ class _TripsScreenState extends State<TripsScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeal,
+                            color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           ),
                         ),
                       ),

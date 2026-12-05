@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/models/catch_item.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../profile/providers/settings_provider.dart';
 
 /// Один елемент улову з фото, назвою, вагою, довжиною та часом.
 class TripDetailCatchItem extends StatelessWidget {
@@ -24,10 +26,12 @@ class TripDetailCatchItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F7F6),
+        color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F7F6),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -60,10 +64,10 @@ class TripDetailCatchItem extends StatelessWidget {
               children: [
                 Text(
                   fishName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -103,26 +107,28 @@ class TripDetailCatchSubChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF2F0),
+        color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFEAF2F0),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: AppColors.textPrimary),
+            Icon(icon, size: 14, color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary),
             const SizedBox(width: 5),
           ],
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
           ),
         ],

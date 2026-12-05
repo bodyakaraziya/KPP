@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Модальне вікно "Вибрати фото".
 /// Дозволяє зняти фото камерою або обрати з галереї, повертаючи вибраний
@@ -45,6 +47,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
     required IconData icon,
     required String label,
     required ImageSource source,
+    required bool isDark,
   }) {
     return Expanded(
       child: TextButton.icon(
@@ -55,8 +58,8 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
           }
         },
         style: TextButton.styleFrom(
-          backgroundColor: AppColors.lightTealBg,
-          foregroundColor: AppColors.primaryTeal,
+          backgroundColor: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+          foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -77,9 +80,11 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
+      surfaceTintColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
       ),
@@ -93,7 +98,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -102,7 +107,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 18),
@@ -112,12 +117,14 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   icon: Icons.camera_alt_outlined,
                   label: l10n.t('photo_picker.camera'),
                   source: ImageSource.camera,
+                  isDark: isDark,
                 ),
                 const SizedBox(width: 10),
                 _buildActionButton(
                   icon: Icons.image_outlined,
                   label: l10n.t('photo_picker.gallery'),
                   source: ImageSource.gallery,
+                  isDark: isDark,
                 ),
               ],
             ),
@@ -159,7 +166,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
+                      foregroundColor: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -170,7 +177,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTeal,
+                        color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       ),
                     ),
                   ),

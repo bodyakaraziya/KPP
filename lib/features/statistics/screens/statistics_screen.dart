@@ -78,7 +78,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 child: Container(
                   width: itemWidth - 6,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryTeal.withValues(alpha: 0.4),
+                    color: settings.isDarkTheme ? AppColors.primaryTealDark.withValues(alpha: 0.4) : AppColors.primaryTeal.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -103,7 +103,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         alignment: Alignment.center,
                         decoration: isSelected
                             ? BoxDecoration(
-                                color: AppColors.primaryTeal,
+                                color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                                 borderRadius: BorderRadius.circular(10),
                               )
                             : null,
@@ -194,7 +194,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             children: [
                               Icon(
                                 Icons.chevron_left,
-                                color: AppColors.primaryTeal,
+                                color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                                 size: 20,
                               ),
                               const SizedBox(width: 4),
@@ -203,7 +203,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryTeal,
+                                  color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                                 ),
                               ),
                             ],

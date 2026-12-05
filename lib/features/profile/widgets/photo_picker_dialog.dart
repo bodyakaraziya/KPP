@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/repositories/storage_repository.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 class PhotoPickerDialog extends StatefulWidget {
   final ValueChanged<String?> onSelect;
@@ -106,11 +108,12 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
     Navigator.pop(context);
   }
 
-  Widget _buildPreview() {
+  Widget _buildPreview({required bool isDark}) {
     final picked = _pickedImage;
     if (picked != null) {
       return _imagePreview(
         Image.file(File(picked.path), width: 120, height: 120, fit: BoxFit.cover),
+        isDark: isDark,
       );
     }
     final text = _urlController.text.trim();
@@ -121,20 +124,24 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
       if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
         return _imagePreview(
           Image.network(value, width: 120, height: 120, fit: BoxFit.cover),
+          isDark: isDark,
         );
       }
     }
     return const SizedBox.shrink();
   }
 
-  Widget _imagePreview(Image image) {
+  Widget _imagePreview(Image image, {required bool isDark}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           AppLocalizations.of(context).t('preview'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(
+            fontSize: 13,
+            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
+          ),
         ),
         const SizedBox(height: 8),
         ClipOval(
@@ -148,13 +155,14 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
     required IconData icon,
     required String label,
     required ImageSource source,
+    required bool isDark,
   }) {
     return Expanded(
       child: TextButton.icon(
         onPressed: _isUploading ? null : () => _pickFromSource(source),
         style: TextButton.styleFrom(
-          backgroundColor: AppColors.lightTealBg,
-          foregroundColor: AppColors.primaryTeal,
+          backgroundColor: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+          foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -178,9 +186,11 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
+      surfaceTintColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: SingleChildScrollView(
         child: Padding(
@@ -195,7 +205,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -206,7 +216,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                   l10n.t('photo_picker.subtitle'),
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -217,12 +227,14 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                     icon: Icons.camera_alt_outlined,
                     label: l10n.t('photo_picker.camera'),
                     source: ImageSource.camera,
+                    isDark: isDark,
                   ),
                   const SizedBox(width: 10),
                   _buildSourceButton(
                     icon: Icons.image_outlined,
                     label: l10n.t('photo_picker.gallery'),
                     source: ImageSource.gallery,
+                    isDark: isDark,
                   ),
                 ],
               ),
@@ -238,10 +250,14 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                     labelText: l10n.t('photo_picker.url_label'),
                     labelStyle: const TextStyle(fontSize: 12),
                     hintText: l10n.t('photo_picker.avatar_hint'),
-                    prefixIcon: const Icon(Icons.link, size: 20),
+                    prefixIcon: Icon(
+                      Icons.link,
+                      size: 20,
+                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                    ),
                     errorText: _urlError,
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -256,14 +272,14 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              _buildPreview(),
+              _buildPreview(isDark: isDark),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _hasSelection && !_isUploading ? _setAvatar : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryTeal,
+                    backgroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -293,7 +309,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                         ),
                       ),
                       icon: const Icon(
-                        Icons.delete_outline, 
+                        Icons.delete_outline,
                         color: Color(0xFFB3261E),
                         size: 18),
                       label: Text(
@@ -311,7 +327,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                     child: TextButton(
                       onPressed: _isUploading ? null : () => Navigator.pop(context),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
+                        foregroundColor: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -322,7 +338,7 @@ class _PhotoPickerDialogState extends State<PhotoPickerDialog> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryTeal,
+                          color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         ),
                       ),
                     ),

@@ -79,7 +79,7 @@ class ArsenalCard extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.set_meal_outlined,
-                    color: AppColors.primaryTeal,
+                    color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     size: 32,
                   ),
                   SizedBox(height: 10),
@@ -88,7 +88,7 @@ class ArsenalCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                     ),
                   ),
                   SizedBox(height: 4),
@@ -114,8 +114,8 @@ class ArsenalCard extends StatelessWidget {
             child: TextButton(
               onPressed: onTackleTap,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.lightTealBg,
-                foregroundColor: AppColors.primaryTeal,
+                backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+                foregroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

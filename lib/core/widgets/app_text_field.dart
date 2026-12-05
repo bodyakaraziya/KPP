@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
+import '../../features/profile/providers/settings_provider.dart';
 
 class AppTextField extends StatefulWidget {
   final String label;
@@ -48,15 +50,17 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 8),
@@ -73,22 +77,22 @@ class _AppTextFieldState extends State<AppTextField> {
               LengthLimitingTextInputFormatter(widget.maxLength),
               ...?widget.inputFormatters,
             ],
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
             decoration: InputDecoration(
               hintText: widget.hintText,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w400,
-                color: Color(0xFF7B8B8A),
+                color: isDark ? AppColors.textSecondaryDark : const Color(0xFF7B8B8A),
               ),
               prefixIcon: widget.prefixIcon != null
                   ? Icon(
                       widget.prefixIcon!,
-                      color: const Color(0xFF6B7B7A),
+                      color: isDark ? AppColors.textSecondaryDark : const Color(0xFF6B7B7A),
                       size: 20,
                     )
                   : null,
@@ -96,7 +100,7 @@ class _AppTextFieldState extends State<AppTextField> {
                   ? IconButton(
                       icon: Icon(
                         _obscureText ? Icons.visibility_off : Icons.visibility,
-                        color: const Color(0xFF6B7B7A),
+                        color: isDark ? AppColors.textSecondaryDark : const Color(0xFF6B7B7A),
                         size: 20,
                       ),
                       onPressed: () {
@@ -105,22 +109,22 @@ class _AppTextFieldState extends State<AppTextField> {
                     )
                   : null,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 15,
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: AppColors.cardBorder,
+                borderSide: BorderSide(
+                  color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
                   width: 1.2,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: AppColors.primaryTeal,
+                borderSide: BorderSide(
+                  color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   width: 1.5,
                 ),
               ),

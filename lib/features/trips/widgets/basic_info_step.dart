@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 import 'trip_form_helpers.dart';
 
 /// Крок 1: Основна інформація (водойма, дата, час).
@@ -93,6 +95,7 @@ class BasicInfoStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
     return TripSectionCard(
       stepNumber: '1',
       title: l10n.t('trips.add.step1.title'),
@@ -121,8 +124,8 @@ class BasicInfoStep extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onAddWaterBody,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.lightTealBg,
-                foregroundColor: AppColors.primaryTeal,
+                backgroundColor: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+                foregroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -170,12 +173,12 @@ class BasicInfoStep extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF3F1),
+              color: settings.isDarkTheme ? AppColors.cardBackgroundDark : const Color(0xFFEEF3F1),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
-                const Icon(Icons.access_time, color: AppColors.primaryTeal, size: 20),
+                Icon(Icons.access_time, color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal, size: 20),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +187,7 @@ class BasicInfoStep extends StatelessWidget {
                       l10n.t('trips.add.duration'),
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: settings.isDarkTheme ? AppColors.textSecondaryDark : AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -193,7 +196,7 @@ class BasicInfoStep extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: settings.isDarkTheme ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       ),
                     ),
                   ],

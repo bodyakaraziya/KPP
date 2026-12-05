@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Верхня панель навігації та дій (кнопки "Назад", "Редагувати", "Видалити").
 class TripDetailTopBar extends StatelessWidget {
@@ -13,6 +15,8 @@ class TripDetailTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -24,14 +28,18 @@ class TripDetailTopBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.chevron_left, color: AppColors.primaryTeal, size: 22),
+                Icon(
+                  Icons.chevron_left,
+                  color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
+                  size: 22,
+                ),
                 SizedBox(width: 4),
                 Text(
                   l10n.t('back'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+                    color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   ),
                 ),
               ],
@@ -40,9 +48,9 @@ class TripDetailTopBar extends StatelessWidget {
         ),
         Row(
           children: [
-            _buildActionIconButton(icon: Icons.edit_outlined, onTap: onEdit),
+            _buildActionIconButton(icon: Icons.edit_outlined, onTap: onEdit, isDark: isDark),
             const SizedBox(width: 8),
-            _buildActionIconButton(icon: Icons.delete_outline, onTap: onDelete),
+            _buildActionIconButton(icon: Icons.delete_outline, onTap: onDelete, isDark: isDark),
           ],
         ),
       ],
@@ -52,6 +60,7 @@ class TripDetailTopBar extends StatelessWidget {
   Widget _buildActionIconButton({
     required IconData icon,
     required VoidCallback onTap,
+    required bool isDark,
   }) {
     return InkWell(
       onTap: onTap,
@@ -60,11 +69,18 @@ class TripDetailTopBar extends StatelessWidget {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? AppColors.cardBackgroundDark : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(
+            color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
-        child: Icon(icon, size: 20, color: AppColors.textPrimary),
+        child: Icon(
+          icon,
+          size: 20,
+          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+        ),
       ),
     );
   }

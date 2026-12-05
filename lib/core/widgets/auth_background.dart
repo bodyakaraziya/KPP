@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 class AuthBackground extends StatelessWidget {
   final Widget child;
@@ -11,6 +14,8 @@ class AuthBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -46,7 +51,7 @@ class AuthBackground extends StatelessWidget {
               ),
             ),
 
-            // Контент: Логотип у шапці + Біла картка форми
+            // Контент: Логотип у шапці + Картка форми
             SafeArea(
               child: CustomScrollView(
                 slivers: [
@@ -90,7 +95,7 @@ class AuthBackground extends StatelessWidget {
 
                           const Spacer(),
 
-                          // Центральна біла картка
+                          // Центральна картка форми
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
@@ -98,7 +103,7 @@ class AuthBackground extends StatelessWidget {
                               vertical: 16,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: isDark ? AppColors.cardBackgroundDark : Colors.white,
                               borderRadius: BorderRadius.circular(30),
                               boxShadow: [
                                 BoxShadow(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Картка кроку з номером, заголовком та можливістю згортатися/розгортатися.
 class TripSectionCard extends StatefulWidget {
@@ -33,11 +35,16 @@ class _TripSectionCardState extends State<TripSectionCard> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,19 +62,19 @@ class _TripSectionCardState extends State<TripSectionCard> {
                   Expanded(
                     child: Text(
                       widget.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       ),
                     ),
                   ),
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),
-                    child: const Icon(
+                    child: Icon(
                       Icons.expand_more,
-                      color: AppColors.textSecondary,
+                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                       size: 20,
                     ),
                   ),
@@ -104,20 +111,22 @@ class TripStepBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       width: 32,
       height: 32,
       decoration: BoxDecoration(
-        color: AppColors.lightTealBg,
+        color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
         borderRadius: BorderRadius.circular(10),
       ),
       alignment: Alignment.center,
       child: Text(
         number,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppColors.primaryTeal,
+          color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
         ),
       ),
     );
@@ -132,14 +141,16 @@ class TripFieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
       ),
     );
@@ -177,6 +188,8 @@ class TripInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return TextFormField(
       controller: controller,
       initialValue: initialValue,
@@ -189,35 +202,38 @@ class TripInputField extends StatelessWidget {
         LengthLimitingTextInputFormatter(maxLength),
         ...?additionalInputFormatters,
       ],
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.textSecondary,
+          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: AppColors.textSecondary, size: 20)
+            ? Icon(prefixIcon, color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary, size: 20)
             : null,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: isDark ? AppColors.cardBackgroundDark : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+          borderSide: BorderSide(
+            color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primaryTeal,
+          borderSide: BorderSide(
+            color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
             width: 1.5,
           ),
         ),
@@ -277,6 +293,8 @@ class TripTackleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
@@ -285,10 +303,14 @@ class TripTackleChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.lightTealBg : Colors.white,
+            color: isSelected
+                ? (isDark ? AppColors.primaryTealDark.withValues(alpha: 0.35) : AppColors.lightTealBg)
+                : (isDark ? AppColors.cardBackgroundDark : Colors.white),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppColors.primaryTeal : AppColors.cardBorder,
+              color: isSelected
+                  ? (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                  : (isDark ? AppColors.cardBorderDark : AppColors.cardBorder),
               width: 1.2,
             ),
           ),
@@ -296,7 +318,7 @@ class TripTackleChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isSelected) ...[
-                const Icon(Icons.check, size: 16, color: AppColors.primaryTeal),
+                Icon(Icons.check, size: 16, color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal),
                 const SizedBox(width: 8),
               ],
               Text(
@@ -305,8 +327,8 @@ class TripTackleChip extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected
-                      ? AppColors.primaryTeal
-                      : AppColors.textSecondary,
+                      ? (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                      : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondary),
                 ),
               ),
             ],

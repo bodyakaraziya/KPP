@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_filter_dropdown.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Панель фільтрів виїздів (Водойма, Дата, Вид риби) зі сховаючим розгортанням.
 ///
@@ -46,6 +48,8 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     final customRange = widget.customDateRange;
     final periodItems = [
       l10n.t('trips.filters.period_week'),
@@ -65,9 +69,12 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,12 +94,12 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.lightTealBg,
+                      color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.filter_alt_outlined,
-                      color: AppColors.primaryTeal,
+                      color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       size: 22,
                     ),
                   ),
@@ -106,7 +113,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -114,9 +121,9 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                           isExpanded
                               ? l10n.t('trips.filters.expanded_sub')
                               : l10n.t('trips.filters.sub'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -126,7 +133,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                     isExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: AppColors.textSecondary,
+                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     size: 22,
                   ),
                 ],
@@ -136,9 +143,12 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
 
           // Розгорнута частина
           if (isExpanded) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Divider(color: AppColors.cardBorder, height: 1),
+              child: Divider(
+                color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                height: 1,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -164,7 +174,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -196,7 +206,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          _buildCalendarButton(),
+                          _buildCalendarButton(isDark: isDark),
                         ],
                       ),
                     ],
@@ -217,8 +227,11 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                         child: OutlinedButton(
                           onPressed: widget.onReset,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textSecondary,
-                            side: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+                            foregroundColor: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
+                            side: BorderSide(
+                              color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                              width: 1.2,
+                            ),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -242,7 +255,7 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
                         child: ElevatedButton(
                           onPressed: () => setState(() => isExpanded = false),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryTeal,
+                            backgroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -270,30 +283,36 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
   }
 
   /// Кнопка календаря для вибору власного періоду (свої дати).
-  Widget _buildCalendarButton() {
+  Widget _buildCalendarButton({required bool isDark}) {
     final range = widget.customDateRange;
     return InkWell(
-      onTap: _pickCustomDateRange,
+      onTap: () => _pickCustomDateRange(isDark: isDark),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: range != null ? AppColors.primaryTeal : Colors.white.withValues(alpha: 0.55),
+          color: range != null
+              ? (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal)
+              : (isDark ? AppColors.cardBackgroundDark.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.55)),
           borderRadius: BorderRadius.circular(14),
-          border: range == null ? Border.all(color: AppColors.cardBorder, width: 1.2) : null,
+          border: range == null
+              ? Border.all(color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder, width: 1.2)
+              : null,
         ),
         child: Icon(
           Icons.calendar_today,
           size: 20,
-          color: range != null ? Colors.white : AppColors.textSecondary,
+          color: range != null
+              ? Colors.white
+              : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondary),
         ),
       ),
     );
   }
 
   /// Вибір власного проміжку дат через календар.
-  Future<void> _pickCustomDateRange() async {
+  Future<void> _pickCustomDateRange({required bool isDark}) async {
     final l10n = AppLocalizations.of(context);
     final picked = await showDateRangePicker(
       context: context,
@@ -310,11 +329,17 @@ class _TripsFiltersBarState extends State<TripsFiltersBar> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primaryTeal,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textPrimary,
-            ),
+            colorScheme: isDark
+                ? const ColorScheme.dark(
+                    primary: AppColors.primaryTealDark,
+                    onPrimary: Colors.white,
+                    onSurface: AppColors.textPrimaryDark,
+                  )
+                : const ColorScheme.light(
+                    primary: AppColors.primaryTeal,
+                    onPrimary: Colors.white,
+                    onSurface: AppColors.textPrimary,
+                  ),
           ),
           child: child!,
         );

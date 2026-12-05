@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Окрема картка останнього виїзду у розділі "Останні виїзди" на екрані Головна.
 class RecentTripCard extends StatelessWidget {
@@ -19,14 +21,19 @@ class RecentTripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: isDark ? AppColors.cardBackgroundDark : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(
+            color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+            width: 1.2,
+          ),
         ),
         child: Row(
           children: [
@@ -34,12 +41,12 @@ class RecentTripCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.lightTealBg,
+                color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.place_outlined,
-                color: AppColors.primaryTeal,
+                color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
               ),
             ),
             const SizedBox(width: 14),
@@ -49,18 +56,18 @@ class RecentTripCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     date,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -75,7 +82,10 @@ class RecentTripCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(
+              Icons.chevron_right,
+              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
+            ),
           ],
         ),
       ),

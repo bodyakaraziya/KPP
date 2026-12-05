@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/models/catch_item.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 import 'trip_form_helpers.dart';
 import 'photo_picker_dialog.dart';
 
@@ -42,11 +44,16 @@ class _CatchStepState extends State<CatchStep> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         children: [
@@ -66,26 +73,26 @@ class _CatchStepState extends State<CatchStep> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: AppColors.lightTealBg,
+                          color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
+                        child: Text(
                           '4',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeal,
+                            color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         l10n.t('trips.add.catch'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -96,8 +103,8 @@ class _CatchStepState extends State<CatchStep> {
                       TextButton.icon(
                         onPressed: widget.onAddFish,
                         style: TextButton.styleFrom(
-                          backgroundColor: AppColors.lightTealBg,
-                          foregroundColor: AppColors.primaryTeal,
+                          backgroundColor: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+                          foregroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
@@ -115,7 +122,7 @@ class _CatchStepState extends State<CatchStep> {
                       const SizedBox(width: 8),
                       Icon(
                         widget.expanded ? Icons.expand_less : Icons.expand_more,
-                        color: AppColors.textSecondary,
+                        color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                         size: 20,
                       ),
                     ],
@@ -147,6 +154,8 @@ class _CatchStepState extends State<CatchStep> {
 
   Widget _buildContent(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -156,15 +165,18 @@ class _CatchStepState extends State<CatchStep> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F8F6),
+              color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F8F6),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(
+                color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                width: 1.2,
+              ),
             ),
             child: Column(
               children: [
                 Icon(
                   Icons.set_meal_outlined,
-                  color: AppColors.primaryTeal,
+                  color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   size: 32,
                 ),
                 SizedBox(height: 10),
@@ -173,7 +185,7 @@ class _CatchStepState extends State<CatchStep> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+                    color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   ),
                 ),
                 SizedBox(height: 4),
@@ -182,7 +194,7 @@ class _CatchStepState extends State<CatchStep> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -201,13 +213,18 @@ class _CatchStepState extends State<CatchStep> {
 
   Widget _buildCatchItem(BuildContext context, int index, CatchItem item) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F8F6),
+        color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F8F6),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Row(
         children: [
@@ -222,9 +239,9 @@ class _CatchStepState extends State<CatchStep> {
           ),
           if (widget.onEditFish != null)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.edit_outlined,
-                color: AppColors.primaryTeal,
+                color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 size: 20,
               ),
               color: Colors.transparent,
@@ -249,6 +266,8 @@ class _CatchStepState extends State<CatchStep> {
 
   Widget _buildCatchItemContent(BuildContext context, CatchItem item) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Row(
       children: [
         ClipRRect(
@@ -264,9 +283,9 @@ class _CatchStepState extends State<CatchStep> {
                     ? Image.network(
                         item.imageUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _fishPhotoPlaceholder(),
+                        errorBuilder: (_, _, _) => _fishPhotoPlaceholder(isDark),
                       )
-                    : _fishPhotoPlaceholder(),
+                    : _fishPhotoPlaceholder(isDark),
           ),
         ),
         const SizedBox(width: 12),
@@ -276,10 +295,10 @@ class _CatchStepState extends State<CatchStep> {
             children: [
               Text(
                 item.fishName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -289,9 +308,9 @@ class _CatchStepState extends State<CatchStep> {
                   if (item.length.isNotEmpty) CatchItem.formatLength(item.length, unit: l10n.t('unit.cm')),
                   if (item.time.isNotEmpty) item.time,
                 ].join(' · '),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                 ),
               ),
             ],
@@ -301,11 +320,11 @@ class _CatchStepState extends State<CatchStep> {
     );
   }
 
-  Widget _fishPhotoPlaceholder() => Container(
-        color: AppColors.lightTealBg,
-        child: const Icon(
+  Widget _fishPhotoPlaceholder(bool isDark) => Container(
+        color: isDark ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
+        child: Icon(
           Icons.set_meal_outlined,
-          color: AppColors.primaryTeal,
+          color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
           size: 24,
         ),
       );
@@ -482,6 +501,8 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     final media = MediaQuery.of(context);
     final bottomInset = media.viewInsets.bottom > media.viewPadding.bottom
         ? media.viewInsets.bottom
@@ -490,8 +511,8 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
     return Container(
       margin: const EdgeInsets.only(top: 32),
       padding: EdgeInsets.fromLTRB(22, 12, 22, bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -505,7 +526,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
+                  color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -518,20 +539,20 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
               children: [
                 Text(
                   isEditing ? l10n.t('catch.edit_title') : l10n.t('catch.add_title'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                   ),
                 ),
                 InkWell(
                   onTap: () => Navigator.pop(context),
                   borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
                     child: Icon(
                       Icons.chevron_right,
-                      color: AppColors.textPrimary,
+                      color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                       size: 24,
                     ),
                   ),
@@ -542,9 +563,9 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
             Text(
               l10n.t('catch.fill_data'),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 12),
@@ -557,9 +578,12 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                 height: 140,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F8F6),
+                  color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F8F6),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                  border: Border.all(
+                    color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                    width: 1.2,
+                  ),
                 ),
                 child: (_imageFile != null)
                     ? ClipRRect(
@@ -608,10 +632,10 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                               fit: BoxFit.cover,
                               width: double.infinity,
                               height: 150,
-                              errorBuilder: (_, _, _) => _photoPlaceholder(l10n),
+                              errorBuilder: (_, _, _) => _photoPlaceholder(l10n, isDark),
                             ),
                           )
-                        : _photoPlaceholder(l10n),
+                        : _photoPlaceholder(l10n, isDark),
               ),
             ),
             const SizedBox(height: 12),
@@ -669,7 +693,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
               child: ElevatedButton.icon(
                 onPressed: _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryTeal,
+                  backgroundColor: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -697,7 +721,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+                    color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                   ),
                 ),
               ),
@@ -709,26 +733,28 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
   }
 
   Widget _buildLabel(String text) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
+          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
       ),
     );
   }
 
-  Widget _photoPlaceholder(AppLocalizations l10n) => Center(
+  Widget _photoPlaceholder(AppLocalizations l10n, bool isDark) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.add_a_photo,
-              color: AppColors.primaryTeal,
+              color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
               size: 32,
             ),
             const SizedBox(height: 8),
@@ -736,7 +762,7 @@ class _FishItemFormDialogState extends State<FishItemFormDialog> {
               l10n.t('trips.add.catch_add_photo'),
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),

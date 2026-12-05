@@ -45,7 +45,7 @@ class SpeciesBreakdownCard extends StatelessWidget {
               ),
               Icon(
                 Icons.emoji_events_outlined,
-                color: AppColors.primaryTeal.withValues(alpha: 0.8),
+                color: settings.isDarkTheme ? AppColors.primaryTealDark.withValues(alpha: 0.8) : AppColors.primaryTeal.withValues(alpha: 0.8),
                 size: 22,
               ),
             ],

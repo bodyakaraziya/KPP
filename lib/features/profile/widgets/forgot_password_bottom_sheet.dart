@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Нижня панель (bottom sheet) для скидання паролю: лише поле Email.
 class ForgotPasswordBottomSheet extends StatefulWidget {
@@ -56,12 +58,14 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
         ? media.viewInsets.bottom
         : media.viewPadding.bottom;
     final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
 
     return Container(
       margin: const EdgeInsets.only(top: 60),
       padding: EdgeInsets.fromLTRB(22, 12, 22, bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.cardBackgroundDark : Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -88,7 +92,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -96,7 +100,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
             l10n.t('auth.forgot_password.subtitle'),
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -146,7 +150,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryTeal,
+                  color: isDark ? AppColors.primaryTealDark : AppColors.primaryTeal,
                 ),
               ),
             ),

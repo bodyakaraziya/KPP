@@ -70,9 +70,9 @@ class PasswordCard extends StatelessWidget {
                         color: settings.isDarkTheme ? AppColors.cardBackgroundDark : AppColors.lightTealBg,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.lock_outline_rounded,
-                        color: AppColors.primaryTeal,
+                        color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         size: 22,
                       ),
                     ),
@@ -181,7 +181,7 @@ class PasswordCard extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: onChangePassword,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryTeal,
+                        backgroundColor: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -207,7 +207,7 @@ class PasswordCard extends StatelessWidget {
                         l10n.t('profile.forgot_password'),
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppColors.primaryTeal,
+                          color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                         ),
                       ),
                     ),

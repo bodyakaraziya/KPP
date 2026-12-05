@@ -199,8 +199,8 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppColors.primaryTeal,
+                    borderSide: BorderSide(
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       width: 1.5,
                     ),
                   ),
@@ -268,10 +268,10 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                       child: Row(
                         children: [
                           if (selected) ...[
-                            const Icon(
+                            Icon(
                               Icons.check,
                               size: 16,
-                              color: AppColors.primaryTeal,
+                              color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                             ),
                             const SizedBox(width: 8),
                           ],
@@ -344,7 +344,9 @@ class _AppFilterDropdownState<T> extends State<AppFilterDropdown<T>> {
                 boxShadow: _isOpen
                     ? [
                         BoxShadow(
-                          color: AppColors.primaryTeal.withValues(alpha: 0.15),
+                          color: settings.isDarkTheme
+                              ? AppColors.primaryTealDark.withValues(alpha: 0.15)
+                              : AppColors.primaryTeal.withValues(alpha: 0.15),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),

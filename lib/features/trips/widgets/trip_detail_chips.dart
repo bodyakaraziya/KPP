@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../features/profile/providers/settings_provider.dart';
 
 /// Чіп погоди (сонячно, температура і т.п.).
 class TripDetailWeatherChip extends StatelessWidget {
@@ -17,14 +19,21 @@ class TripDetailWeatherChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: isHighlighted ? AppColors.lightTealBg : const Color(0xFFF3F7F6),
+        color: isHighlighted
+            ? (isDark ? AppColors.primaryTealDark.withValues(alpha: 0.35) : AppColors.lightTealBg)
+            : (isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F7F6)),
         borderRadius: BorderRadius.circular(12),
         border: isHighlighted
             ? null
-            : Border.all(color: AppColors.cardBorder, width: 1),
+            : Border.all(
+                color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+                width: 1,
+              ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -33,8 +42,8 @@ class TripDetailWeatherChip extends StatelessWidget {
             icon,
             size: 16,
             color: isHighlighted
-                ? AppColors.primaryTeal
-                : AppColors.textPrimary,
+                ? (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                : (isDark ? AppColors.textSecondaryDark : AppColors.textPrimary),
           ),
           const SizedBox(width: 6),
           Text(
@@ -43,8 +52,8 @@ class TripDetailWeatherChip extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isHighlighted
-                  ? AppColors.primaryTeal
-                  : AppColors.textPrimary,
+                  ? (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal)
+                  : (isDark ? AppColors.textSecondaryDark : AppColors.textPrimary),
             ),
           ),
         ],
@@ -61,12 +70,17 @@ class TripDetailGearChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F7F6),
+        color: isDark ? AppColors.cardBackgroundDark : const Color(0xFFF3F7F6),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(
+          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorder,
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -80,10 +94,10 @@ class TripDetailGearChip extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
               ),
             ),
           ),

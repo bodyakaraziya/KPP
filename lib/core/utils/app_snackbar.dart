@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
+import '../../features/profile/providers/settings_provider.dart';
 
 /// Активний запис сповіщення у Overlay (щоб сповіщення не множилося).
 OverlayEntry? _activeToastEntry;
@@ -76,6 +78,8 @@ class _ToastCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isDark = settings.isDarkTheme;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onDismiss,
@@ -85,17 +89,21 @@ class _ToastCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             // М'який пастельний червоний для помилки або світло-бірюзовий для успіху
-            color: isError ? const Color(0xFFFDEDED) : const Color(0xFFEAF5F2),
+            color: isError
+                ? (isDark ? const Color(0xFF3E1A1A) : const Color(0xFFFDEDED))
+                : (isDark ? AppColors.cardBackgroundDark : const Color(0xFFEAF5F2)),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isError
                   ? const Color(0xFFF5C2C2)
-                  : AppColors.primaryTeal.withValues(alpha: 0.3),
+                  : (isDark
+                      ? AppColors.primaryTealDark.withValues(alpha: 0.5)
+                      : AppColors.primaryTeal.withValues(alpha: 0.3)),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
+                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -109,14 +117,16 @@ class _ToastCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isError
                       ? const Color(0xFFFAD2D2)
-                      : AppColors.lightTealBg,
+                      : (isDark
+                          ? AppColors.primaryTealDark.withValues(alpha: 0.35)
+                          : AppColors.lightTealBg),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isError ? Icons.priority_high_rounded : Icons.check_rounded,
                   color: isError
                       ? const Color(0xFFD32F2F)
-                      : AppColors.primaryTeal,
+                      : (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal),
                   size: 18,
                 ),
               ),
@@ -136,7 +146,7 @@ class _ToastCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: isError
                               ? const Color(0xFFB71C1C)
-                              : AppColors.primaryTeal,
+                              : (isDark ? AppColors.primaryTealDark : AppColors.primaryTeal),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -147,8 +157,8 @@ class _ToastCard extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: isError
-                            ? const Color(0xFF5F2120)
-                            : AppColors.textPrimary,
+                            ? (isDark ? const Color(0xFFE57373) : const Color(0xFF5F2120))
+                            : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary),
                       ),
                     ),
                   ],

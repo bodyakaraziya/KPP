@@ -55,7 +55,7 @@ class ActivityChartCard extends StatelessWidget {
                     width: 11,
                     height: 11,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryTeal,
+                      color: settings.isDarkTheme ? AppColors.primaryTealDark : AppColors.primaryTeal,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
